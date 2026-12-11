@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboards — Machines &amp; Money</title>
+<meta name="description" content="Every Machines &amp; Money dashboard in one place, refreshed through the trading day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#130b07;--panel:#1c110b;--panel2:#241812;--border:#3a2915;--text:#f3ece3;--dim:#b5a596;--green:#7bd46a;--amber:#e0913f;--acc:#b87f35}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.brand{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.brand:hover{color:var(--text)}
+.clock{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim)}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:30px 0 10px;text-wrap:balance}
+.lede{color:var(--dim);max-width:62ch;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 6px}
+.chip{font:500 12.5px 'IBM Plex Mono',monospace;color:var(--dim);background:transparent;border:1px solid var(--border);border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip:hover{color:var(--text);border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.chip:focus-visible,.card:focus-visible,.sub a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{margin-top:34px}
+h2{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--border)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cell{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:12px;transition:border-color .15s,background .15s}
+.cell:hover{border-color:var(--acc);background:var(--panel2)}
+.card{display:flex;flex-direction:column;gap:8px;padding:18px 18px 14px;flex:1;border-radius:12px}
+.card h3{font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3 .go{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--acc)}
+.card p{color:var(--dim);font-size:14px;flex:1}
+.sched{font:400 11.5px 'IBM Plex Mono',monospace;color:var(--dim)}
+.stat{display:flex;align-items:center;gap:8px;font:500 12px 'IBM Plex Mono',monospace;color:var(--text);padding-top:10px;border-top:1px solid var(--border);min-height:31px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex:none}
+.dot.ok{background:var(--green)}.dot.old{background:var(--amber)}
+.stat .ago{color:var(--dim);font-weight:400}
+.sub{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 16px}
+.sub a{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--dim);border:1px solid var(--border);border-radius:6px;padding:4px 9px}
+.sub a:hover{color:var(--text);border-color:var(--acc)}
+.small .card h3{font-size:16px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--dim);font-size:12.5px;max-width:80ch}
+@media (max-width:520px){.wrap{padding:20px 14px 44px}.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/">Machines &amp; Money</a>
+    <span class="clock" id="clock"></span>
+  </div>
+  <h1>Dashboards</h1>
+  <p class="lede">Every live page in one place. The stock dashboards and the market brief refresh on their own through the trading day; each card shows when its data last changed.</p>
+  <div class="chips" role="group" aria-label="Show">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="stocks" aria-pressed="false">Stocks</button>
+    <button class="chip" data-f="backtests" aria-pressed="false">Backtests</button>
+    <button class="chip" data-f="research" aria-pressed="false">Research</button>
+    <button class="chip" data-f="news" aria-pressed="false">News</button>
+    <button class="chip" data-f="crypto" aria-pressed="false">Crypto</button>
+  </div>
+
+  <section data-g="stocks">
+    <h2>Stocks</h2>
+    <div class="grid">
+      <div class="cell">
+        <a class="card" href="/heatmap">
+          <h3>Thematic Heatmap <span class="go">&rarr;</span></h3>
+          <p>3,800+ US stocks grouped into 160 themes, with equal-weight theme indexes and momentum states.</p>
+          <div class="sched">Weekdays 10 AM, 12 PM, 2 PM, 4 PM ET</div>
+          <div class="stat" data-src="heatmap"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+        <div class="sub"><a href="/heatmap/thematic">Thematic</a><a href="/heatmap/momentum">Momentum</a><a href="/heatmap/alerts">Alerts</a><a href="/heatmap/grid">Grid</a></div>
+      </div>
+      <div class="cell">
+        <a class="card" href="/signals/perfect">
+          <h3>Perfect Trades <span class="go">&rarr;</span></h3>
+          <p>The starred setups from both signal dashboards together: perfect longs, daily&nbsp;2 shorts and six-month-low best setups.</p>
+          <div class="sched">After each signal update below</div>
+          <div class="stat" data-src="signals" data-key="perfect"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+      <div class="cell">
+        <a class="card" href="/signals/criteria">
+          <h3>Criteria Signal Explorer <span class="go">&rarr;</span></h3>
+          <p>EMA/MACD momentum-reset signals on daily&nbsp;2, weekly and monthly charts, with every trade's result under three exit plans.</p>
+          <div class="sched">Trading days, after the 4:30 PM ET update</div>
+          <div class="stat" data-src="signals" data-key="criteria"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+      <div class="cell">
+        <a class="card" href="/signals/sixmo">
+          <h3>Six-Month-Low Reversals <span class="go">&rarr;</span></h3>
+          <p>Stocks that made a new six-month low and closed back up, with the best-setup trades and their results.</p>
+          <div class="sched">Every day, after the 5 PM ET update</div>
+          <div class="stat" data-src="signals" data-key="sixmo"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section data-g="backtests" data-need="combined" hidden>
+    <h2>Backtests</h2>
+    <div class="grid">
+      <div class="cell">
+        <a class="card" href="/combined-backtest">
+          <h3>Combined Backtest <span class="go">&rarr;</span></h3>
+          <p>All the strategy sleeves run as one portfolio: pick the sleeves, risk per trade, exit plan and margin cap, and see the equity curve, monthly grid and every trade.</p>
+          <div class="sched">After each signal update (4:30 PM and 5 PM ET runs)</div>
+          <div class="stat" data-src="signals" data-key="combined"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+      <div class="cell">
+        <a class="card" href="/sleeve-regression">
+          <h3>Sleeve Combination Regression <span class="go">&rarr;</span></h3>
+          <p>All 31 ways of mixing the five sleeves since 2000, ranked, with a regression of what each sleeve adds to return and drawdown.</p>
+          <div class="sched">Recalculated from the same trade file</div>
+          <div class="stat" data-src="signals" data-key="combined"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section data-g="research">
+    <h2>Research</h2>
+    <div class="grid">
+      <div class="cell">
+        <a class="card" href="/research-dashboard">
+          <h3>Research Database <span class="go">&rarr;</span></h3>
+          <p>The industry guides and landscape maps as data: 2,800+ dated events, companies under $50B, deals between companies and a glossary, all searchable.</p>
+          <div class="sched">After each research database load (guides refresh on Saturdays)</div>
+          <div class="stat" data-src="signals" data-key="research"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section data-g="news">
+    <h2>News</h2>
+    <div class="grid">
+      <div class="cell">
+        <a class="card" href="/brief">
+          <h3>Market Brief <span class="go">&rarr;</span></h3>
+          <p>Sector news, S&amp;P 500 company news and earnings recaps in one page, with the last ten editions kept.</p>
+          <div class="sched">Weekdays, morning and afternoon editions</div>
+          <div class="stat" data-src="brief"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section data-g="crypto" class="small">
+    <h2>Crypto</h2>
+    <div class="grid">
+      <div class="cell"><a class="card" href="/defi20"><h3>DeFi20 Index <span class="go">&rarr;</span></h3><p>The 20-token DeFi basket.</p></a></div>
+      <div class="cell"><a class="card" href="/defi20tracker"><h3>DeFi20 Tracker <span class="go">&rarr;</span></h3><p>Basket performance since Apr 9, 2026.</p></a></div>
+      <div class="cell"><a class="card" href="/btccycletracker"><h3>Bitcoin Cycle Returns <span class="go">&rarr;</span></h3><p>This cycle against 2015, 2018/19, 2020 and 2022.</p></a></div>
+      <div class="cell"><a class="card" href="/sky"><h3>Sky <span class="go">&rarr;</span></h3><p>Protocol dashboard.</p></a></div>
+      <div class="cell"><a class="card" href="/maple"><h3>Maple <span class="go">&rarr;</span></h3><p>Protocol dashboard.</p></a></div>
+      <div class="cell"><a class="card" href="/aerodrome"><h3>Aerodrome <span class="go">&rarr;</span></h3><p>Protocol dashboard.</p></a></div>
+      <div class="cell"><a class="card" href="/etherfi"><h3>Ether.fi <span class="go">&rarr;</span></h3><p>Protocol dashboard.</p></a></div>
+      <div class="cell"><a class="card" href="/pendle"><h3>Pendle <span class="go">&rarr;</span></h3><p>Protocol dashboard.</p></a></div>
+    </div>
+  </section>
+
+  <footer>Research tools, not investment advice. Signals are rule-based screens and backtests; prices come from public feeds and can be delayed or wrong.</footer>
+</div>
+<script>
+"use strict";
+const RAW = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/';
+const SRC = {heatmap: RAW + 'heatmap-data/status.json', signals: RAW + 'signals-data/status.json', brief: RAW + 'brief-data/status.json'};
+const fmtT = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour:'numeric', minute:'2-digit'});
+const fmtD = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric'});
+const fmtK = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York'});
+function ago(ms){ const m = Math.round(ms/60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m/60); if (h < 36) return h + ' hr ago'; return Math.round(h/24) + ' days ago'; }
+function paint(el, iso, extra){
+  const dot = el.querySelector('.dot'), txt = el.querySelector('.txt');
+  const d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d)) { dot.className = 'dot'; txt.textContent = 'Not published yet'; return; }
+  const now = new Date(), same = fmtK.format(d) === fmtK.format(now), age = now - d;
+  dot.className = 'dot ' + (age < (el.dataset.key === 'research' ? 9*24 : 26)*3600e3 ? 'ok' : 'old');
+  txt.innerHTML = 'Updated ' + (same ? '' : fmtD.format(d) + ', ') + fmtT.format(d) + ' ET' + (extra ? ' · ' + extra : '') + ' <span class="ago">· ' + ago(age) + '</span>';
+}
+async function load(){
+  const t = Math.floor(Date.now()/60000);
+  await Promise.all(Object.keys(SRC).map(async k => {
+    let j = null;
+    try { const r = await fetch(SRC[k] + '?t=' + t, {cache:'no-store'}); if (r.ok) j = await r.json(); } catch (e) {}
+    if (k === 'signals') { HAVE = j || {}; applyFilter(); }
+    document.querySelectorAll('.stat[data-src="' + k + '"]').forEach(el => {
+      const key = el.dataset.key;
+      const iso = j && (key ? (j[key] && j[key].updated) : j.updated);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      paint(el, iso, k === 'brief' && j && j.edition ? esc(j.edition) : '');
+    });
+  }));
+}
+let HAVE = {}, FILTER = 'all';
+function applyFilter(){ document.querySelectorAll('section[data-g]').forEach(s => { s.hidden = (FILTER !== 'all' && s.dataset.g !== FILTER) || (s.dataset.need && !HAVE[s.dataset.need]); });
+  document.querySelectorAll('.chip[data-f="backtests"]').forEach(c => { c.hidden = !HAVE.combined; }); }
+function tick(){ document.getElementById('clock').textContent = fmtD.format(new Date()) + ' · ' + fmtT.format(new Date()) + ' ET'; }
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  FILTER = b.dataset.f; applyFilter();
+}));
+tick(); load(); setInterval(tick, 30000); setInterval(load, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body></html>

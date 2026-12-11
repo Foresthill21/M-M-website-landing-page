@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Database — Machines &amp; Money</title>
+<meta name="description" content="Timelines, companies, deals and glossary terms from the Machines &amp; Money industry guides and landscape maps, in one searchable dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#130b07;--panel:#1c110b;--panel2:#241812;--border:#3a2915;--text:#f3ece3;--dim:#b5a596;--acc:#b87f35;--bar:#d28e05;--grid:#2c1f14}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}a:hover{color:var(--text)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 22px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--border);font:500 12.5px 'IBM Plex Mono',monospace}
+.top a{text-decoration:none}.brand{letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:26px 0 8px;text-wrap:balance}
+.lede{color:var(--dim);max-width:70ch;font-size:15.5px}
+.stamp{font:400 12px 'IBM Plex Mono',monospace;color:var(--dim);margin-top:8px}
+.ctl{margin:22px 0 4px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:6px 6px;flex-wrap:wrap;align-items:center}
+.lab{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.chip,.btn{font:500 12px 'IBM Plex Mono',monospace;color:var(--dim);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn{border-radius:7px}
+.chip:hover,.btn:hover{color:var(--text);border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gsep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:20px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font:600 24px 'IBM Plex Mono',monospace;letter-spacing:-.02em}
+.tile span{font-size:12px;color:var(--dim)}
+section.sec{margin-top:22px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.sh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 18px 0}
+.kick{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.sh h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:2px;text-wrap:balance}
+.sh p{color:var(--dim);font-size:13.5px;margin-top:2px;max-width:86ch}
+.sh .acts{display:flex;gap:6px;flex:none}
+.sb{padding:12px 18px 18px}
+.sec.shut .sb{display:none}.sec.shut .sh{padding-bottom:16px}
+.tools{display:flex;gap:8px 8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+input[type=search]{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font:400 13px 'IBM Plex Mono',monospace;padding:7px 11px;min-width:220px;flex:1;max-width:340px}
+.count{font:400 12px 'IBM Plex Mono',monospace;color:var(--dim)}
+.chart{width:100%;overflow:hidden}.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:2px 0 8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:9px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:var(--panel2);white-space:nowrap;position:sticky;top:0}
+th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+td .tk{font:500 12px 'IBM Plex Mono',monospace;color:var(--dim)}
+tr.exp{cursor:pointer}tr.exp:hover td{background:var(--panel2)}
+tr.det td{background:var(--bg);color:var(--dim)}tr.det b{color:var(--text);font-weight:600}
+.tag{display:inline-block;font:500 10.5px 'IBM Plex Mono',monospace;border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--dim);white-space:nowrap}
+.ev{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--border)}
+.ev:last-child{border-bottom:0}
+.ev .d{font:500 12.5px 'IBM Plex Mono',monospace}.ev .t{font-size:12px;color:var(--dim)}
+.ev .w{color:var(--dim);font-size:13px;margin-top:3px}
+.more{margin-top:12px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gl div{border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--dim)}
+.gl b{color:var(--text);display:block;font-size:14px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#0c0704;border:1px solid var(--acc);border-radius:7px;padding:6px 9px;font:500 12px 'IBM Plex Mono',monospace;color:var(--text);max-width:280px}
+.msg{padding:40px 0;color:var(--dim);text-align:center}
+footer{margin-top:34px;color:var(--dim);font-size:12.5px;max-width:86ch}
+@media (max-width:640px){.wrap{padding:18px 12px 50px}.ev{grid-template-columns:1fr}.sh{flex-direction:column}.sb,.sh{padding-left:13px;padding-right:13px}input[type=search]{max-width:none}}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="/">Machines &amp; Money</a><a href="/dashboards">&larr; Dashboards</a></div>
+  <h1>Research Database</h1>
+  <p class="lede">Everything in the industry guides and landscape maps, as data: what happened and when, who the companies are, and how they are tied together. Pick topics to narrow every section at once.</p>
+  <div class="stamp" id="stamp">Loading…</div>
+  <div class="ctl">
+    <div class="row" id="topics"><span class="lab">Topics</span></div>
+    <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div id="app"><p class="msg">Loading the research data…</p></div>
+  <footer>Compiled from published sources; each timeline entry links to its source. Entries the guides could not confirm are labelled. Market caps are as of the date shown and are not live. Not investment advice.</footer>
+</div>
+<div id="tip" hidden></div>
+<script>
+"use strict";
+const RAW = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/signals-data/';
+const STATUS = ['US-listed','Listed abroad','Private','Government'];
+const SCOL = {'US-listed':'#338ced','Listed abroad':'#e76624','Private':'#00a888','Government':'#d28e05'};
+const BAR = '#d28e05', INK = '#f3ece3', DIM = '#b5a596', GRID = '#2c1f14', PANEL = '#1c110b';
+const METRICS = [['events','Timeline events'],['sources','Sources'],['terms','Glossary terms'],['words','Words'],['mapCos','Map companies'],['deals','Deals']];
+const RANGES = [['2015','Since 2015'],['1990','Since 1990'],['all','All (by decade)']];
+let D = null;
+const S = {topics:new Set(), metric:'events', range:'2015', evQ:'', evHide:false, evNew:false, evOld:false, evN:40,
+           coQ:'', coSort:'cap', coDir:-1, coOpen:new Set(), coN:60, dlQ:'', dlG:new Set(), dlN:60, mcQ:'', mcS:new Set(), mcN:60, glQ:'', glN:60, shut:new Set()};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-US');
+const kfmt = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? Math.round(n/1e3) + 'k' : fmt(n);
+const on = ti => !S.topics.size || S.topics.has(ti);
+const has = (q, ...f) => { if (!q) return true; const w = q.toLowerCase().split(/\s+/).filter(Boolean), h = f.join(' \u0001 ').toLowerCase(); return w.every(x => h.includes(x)); };
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
+
+/* ------------------------------------------------------------- charts (SVG) */
+function barH(rows, o){            // rows: [{label, value, tip}]
+  const W = o.w, lw = Math.min(190, Math.max(90, W*0.3)), rh = 24, pad = 50, H = rows.length*rh + 8;
+  const max = Math.max(1, ...rows.map(r => r.value)), pw = W - lw - pad;
+  let g = '';
+  rows.forEach((r, i) => { const y = 4 + i*rh, bw = Math.max(r.value ? 2 : 0, pw*r.value/max);
+    g += `<text x="${lw-10}" y="${y+rh/2+4}" text-anchor="end" font-size="12.5" fill="${INK}">${esc(r.label)}</text>`
+       + `<path d="M${lw} ${y+3}h${Math.max(0,bw-4)}a4 4 0 0 1 4 4v${rh-14}a4 4 0 0 1-4 4h-${Math.max(0,bw-4)}z" fill="${o.color||BAR}" data-tip="${esc(r.tip)}"/>`
+       + `<text x="${lw+bw+7}" y="${y+rh/2+4}" font-size="12" fill="${DIM}" font-family="IBM Plex Mono,monospace">${esc(o.fmt ? o.fmt(r.value) : fmt(r.value))}</text>`
+       + `<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-tip="${esc(r.tip)}"/>`; });
+  return {w:W, h:H, body:g};
+}
+function barV(rows, o){            // rows: [{label, value, tip}]
+  const W = o.w, H = 250, L = 40, B = 26, T = 18, pw = W - L - 8, ph = H - B - T;
+  const max = Math.max(1, ...rows.map(r => r.value)), step = pw/Math.max(1, rows.length), bw = Math.max(3, Math.min(46, step - 2));
+  const nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))), m = max/p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10)*p; })();
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = nice*i/4, y = T + ph - ph*v/nice;
+    g += `<line x1="${L}" x2="${W-8}" y1="${y}" y2="${y}" stroke="${GRID}"/><text x="${L-7}" y="${y+4}" text-anchor="end" font-size="11" fill="${DIM}" font-family="IBM Plex Mono,monospace">${kfmt(v)}</text>`; }
+  const every = Math.ceil(rows.length / Math.max(1, Math.floor(pw/44)));
+  rows.forEach((r, i) => { const x = L + i*step + (step-bw)/2, bh = ph*r.value/nice, y = T + ph - bh, rr = Math.min(4, bw/2, bh);
+    if (r.value) g += `<path d="M${x} ${T+ph}v-${bh-rr}a${rr} ${rr} 0 0 1 ${rr}-${rr}h${bw-2*rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}v${bh-rr}z" fill="${BAR}"/>`;
+    if (i % every === 0 || i === rows.length-1) g += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${DIM}" font-family="IBM Plex Mono,monospace">${esc(r.label)}</text>`;
+    if (r.value && step >= 30) g += `<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="11" fill="${INK}" font-family="IBM Plex Mono,monospace">${fmt(r.value)}</text>`;
+    g += `<rect x="${L+i*step}" y="${T}" width="${step}" height="${ph+B}" fill="transparent" data-tip="${esc(r.tip)}"/>`; });
+  return {w:W, h:H, body:g};
+}
+function stackH(rows, o){          // rows: [{label, parts:{status:n}}]
+  const W = o.w, lw = Math.min(190, Math.max(90, W*0.3)), rh = 24, pad = 48, H = rows.length*rh + 8, pw = W - lw - pad;
+  const max = Math.max(1, ...rows.map(r => STATUS.reduce((a, k) => a + (r.parts[k]||0), 0)));
+  let g = '';
+  rows.forEach((r, i) => { const y = 4 + i*rh; let x = lw; const tot = STATUS.reduce((a, k) => a + (r.parts[k]||0), 0);
+    g += `<text x="${lw-10}" y="${y+rh/2+4}" text-anchor="end" font-size="12.5" fill="${INK}">${esc(r.label)}</text>`;
+    STATUS.forEach(k => { const v = r.parts[k]||0; if (!v) return; const w = pw*v/max;
+      g += `<rect x="${x}" y="${y+3}" width="${Math.max(1,w-2)}" height="${rh-6}" rx="2" fill="${SCOL[k]}" data-tip="${esc(r.label+' · '+k+': '+fmt(v)+' of '+fmt(tot))}"/>`;
+      if (w >= 30) g += `<text x="${x+(w-2)/2}" y="${y+rh/2+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#0c0704" font-family="IBM Plex Mono,monospace" pointer-events="none">${fmt(v)}</text>`;
+      x += w; });
+    g += `<text x="${x+6}" y="${y+rh/2+4}" font-size="12" fill="${DIM}" font-family="IBM Plex Mono,monospace">${fmt(tot)}</text>`; });
+  return {w:W, h:H, body:g};
+}
+const svgOf = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.w} ${c.h}" font-family="IBM Plex Sans,system-ui,sans-serif" role="img">${c.body}</svg>`;
+function wrapText(t, max){ const out = []; let line = ''; String(t).split(/\s+/).forEach(w => { if ((line + ' ' + w).trim().length > max) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); }); if (line) out.push(line); return out; }
+function png(id){                  // headline + subtitle + legend + chart, no chips
+  const c = CH[id]; if (!c) return;
+  const W = 1100, ch = c.draw(W - 60), head = wrapText(c.title, 70), sub = wrapText(c.sub(), 120);
+  let y = 46, g = '';
+  head.forEach(l => { g += `<text x="30" y="${y}" font-size="26" font-weight="700" fill="${INK}">${esc(l)}</text>`; y += 32; });
+  y -= 6; sub.forEach(l => { g += `<text x="30" y="${y}" font-size="15" fill="${DIM}">${esc(l)}</text>`; y += 21; });
+  if (c.legend) { let x = 30; y += 8; STATUS.forEach(k => { g += `<rect x="${x}" y="${y-11}" width="12" height="12" rx="3" fill="${SCOL[k]}"/><text x="${x+18}" y="${y}" font-size="13.5" fill="${DIM}">${esc(k)}</text>`; x += 34 + k.length*7.6; }); y += 12; }
+  y += 14; const H = y + ch.h + 46;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial,sans-serif"><rect width="${W}" height="${H}" fill="${PANEL}"/>${g}<g transform="translate(30 ${y})">${ch.body.replace(/IBM Plex Mono,monospace/g, 'Menlo,Consolas,monospace')}</g><text x="30" y="${H-16}" font-size="12" fill="${DIM}">machinesandmoney.xyz/research-dashboard · data loaded ${esc(D.loaded||'')}</text></svg>`;
+  const img = new Image();
+  img.onload = () => { const cv = document.createElement('canvas'); cv.width = W*2; cv.height = H*2; const x = cv.getContext('2d'); x.scale(2, 2); x.drawImage(img, 0, 0);
+    cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'research-' + id + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const CH = {};                     // chart id -> {title, sub(), draw(w), legend}
+
+/* ---------------------------------------------------------------- sections */
+function sec(id, kick, title, sub, body, chart){
+  return `<section class="sec${S.shut.has(id) ? ' shut' : ''}" id="s-${id}"><div class="sh"><div><div class="kick">${kick}</div><h2>${esc(title)}</h2><p>${sub}</p></div>`
+    + `<div class="acts">${chart ? `<button class="btn" data-png="${chart}">&darr; PNG</button>` : ''}<button class="btn" data-tog="${id}">${S.shut.has(id) ? 'Show' : 'Hide'}</button></div></div><div class="sb">${body}</div></section>`;
+}
+const chips = (act, opts, cur) => opts.map(([v, l]) => `<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${cur instanceof Set ? cur.has(v) : cur === v}">${esc(l)}</button>`).join('');
+const more = (key, shown, total) => total > shown ? `<div class="more"><button class="btn" data-more="${key}">Show more (${fmt(total - shown)} left)</button></div>` : '';
+const tname = ti => ti >= 0 && D.topics[ti] ? D.topics[ti].name : '';
+
+function render(){
+  const T = D.topics, w = Math.max(300, Math.min(1200, $('#app').clientWidth - 38));
+  const sel = T.map((t, i) => i).filter(on);
+  /* tiles */
+  const ev = D.events.filter(e => on(e[0])), co = D.companies.filter(c => on(c[6]) || c[7].some(on)), dl = D.deals.filter(d => on(d[0])), mc = D.mapcos.filter(m => on(m[0])), gl = D.glossary.filter(g => on(g[0]));
+  const sum = k => sel.reduce((a, i) => a + (T[i][k]||0), 0);
+  $('#tiles').innerHTML = [[sel.filter(i => T[i].guide).length, 'industry guides'], [sel.filter(i => T[i].mapCos).length, 'landscape maps'], [ev.length, 'timeline events'], [co.length, 'companies under $50B'], [mc.length, 'companies on the maps'], [dl.length, 'deals and ties'], [gl.length, 'glossary terms'], [sum('sources'), 'source citations']]
+    .map(([n, l]) => `<div class="tile"><b>${kfmt(n)}</b><span>${l}</span></div>`).join('');
+  let h = '';
+
+  /* 1 coverage */
+  const mlab = METRICS.find(m => m[0] === S.metric)[1], cov = sel.map(i => ({label:T[i].name, value:T[i][S.metric]||0, tip:T[i].name + ' · ' + mlab + ': ' + fmt(T[i][S.metric]||0)})).filter(r => r.value > 0).sort((a, b) => b.value - a.value);
+  const top = cov[0] || {label:'', value:0};
+  CH.coverage = {title:'How much the database holds on each topic', sub:() => `${mlab} per topic. ${top.label} has the most, with ${fmt(top.value)}.`, draw:w2 => barH(cov, {w:w2, fmt:S.metric === 'words' ? kfmt : fmt})};
+  h += sec('coverage', 'Coverage', CH.coverage.title, esc(CH.coverage.sub()),
+    `<div class="tools"><span class="lab">Measure</span>${chips('metric', METRICS, S.metric)}</div><div class="chart">${svgOf(CH.coverage.draw(w))}</div>`
+    + `<div class="tw"><table><tr><th>Topic</th><th>Group</th><th class="n">Events</th><th class="n">Sources</th><th class="n">Terms</th><th class="n">Words</th><th class="n">Map cos.</th><th class="n">Deals</th><th>Updated</th></tr>`
+    + sel.map(i => `<tr><td>${esc(T[i].name)}</td><td>${esc(T[i].group)}</td><td class="n">${fmt(T[i].events)}</td><td class="n">${fmt(T[i].sources)}</td><td class="n">${fmt(T[i].terms)}</td><td class="n">${fmt(T[i].words)}</td><td class="n">${fmt(T[i].mapCos)}</td><td class="n">${fmt(T[i].deals)}</td><td class="mono">${esc(T[i].updated||'')}</td></tr>`).join('') + '</table></div>', 'coverage');
+
+  /* 2 timeline */
+  let buckets = [];
+  const nowY = new Date().getFullYear();
+  if (S.range === 'all') { const m = new Map(); ev.forEach(e => { if (e[3] == null) return; const d = e[3] < 1900 ? 1890 : Math.floor(e[3]/10)*10; m.set(d, (m.get(d)||0) + 1); });
+    buckets = [...m.keys()].sort((a, b) => a - b).map(d => ({label:d === 1890 ? '<1900' : d + 's', value:m.get(d), tip:(d === 1890 ? 'Before 1900' : d + 's') + ': ' + fmt(m.get(d)) + ' events'})); }
+  else { const from = +S.range, m = new Map(); ev.forEach(e => { if (e[3] >= from && e[3] <= nowY) m.set(e[3], (m.get(e[3])||0) + 1); });
+    for (let y = from; y <= nowY; y++) buckets.push({label:String(y), value:m.get(y)||0, tip:y + ': ' + fmt(m.get(y)||0) + ' events'}); }
+  const thisY = ev.filter(e => e[3] === nowY).length, unv = ev.filter(e => e[7] === 1).length;
+  CH.timeline = {title:'The record gets denser the closer it gets to today', sub:() => `${fmt(ev.length)} dated events${S.topics.size ? ' in the selected topics' : ''}; ${fmt(thisY)} of them fall in ${nowY}. ${RANGES.find(r => r[0] === S.range)[1]}.`, draw:w2 => barV(buckets, {w:w2})};
+  let evf = ev.filter(e => (!S.evHide || e[7] !== 1) && (!S.evNew || e[8] === D.newSince) && has(S.evQ, e[2], e[4], e[5], tname(e[0])));
+  if (S.evOld) evf = evf.slice().reverse();
+  h += sec('timeline', 'Timeline', CH.timeline.title, esc(CH.timeline.sub()),
+    `<div class="tools"><span class="lab">Years</span>${chips('range', RANGES, S.range)}</div><div class="chart">${svgOf(CH.timeline.draw(w))}</div>`
+    + `<div class="tools" style="margin-top:16px"><input type="search" id="evQ" placeholder="Search events…" value="${esc(S.evQ)}" aria-label="Search events"><span class="lab">Show</span>`
+    + `<button class="chip" data-a="evOld" aria-pressed="${S.evOld}">Oldest first</button><button class="chip" data-a="evHide" aria-pressed="${S.evHide}">Hide unconfirmed (${fmt(unv)})</button>`
+    + (D.newSince ? `<button class="chip" data-a="evNew" aria-pressed="${S.evNew}">Added ${esc(D.newSince)}</button>` : '') + `<span class="count">${fmt(evf.length)} events</span></div>`
+    + (evf.length ? evf.slice(0, S.evN).map(e => { const u = safeUrl(e[6]);
+        return `<div class="ev"><div><div class="d">${esc(e[2])}</div><div class="t">${esc(tname(e[0]))}</div></div><div>${esc(e[4])} ${e[7] === 1 ? '<span class="tag">unconfirmed</span>' : e[7] === 2 ? '<span class="tag">source not re-checked</span>' : ''} ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">source</a>` : ''}${e[5] ? `<div class="w">Why it mattered: ${esc(e[5])}</div>` : ''}</div></div>`; }).join('') : '<p class="msg">No events match.</p>')
+    + more('evN', S.evN, evf.length), 'timeline');
+
+  /* 3 companies */
+  const cs = co.filter(c => has(S.coQ, c[0], c[1], c[8], c[9], tname(c[6])));
+  const key = {name:c => c[0].toLowerCase(), cap:c => c[4] == null ? -1 : c[4], topic:c => tname(c[6]).toLowerCase()}[S.coSort];
+  cs.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * S.coDir; });
+  const arrow = k => S.coSort === k ? (S.coDir > 0 ? ' ▲' : ' ▼') : '';
+  h += sec('companies', 'Companies', 'Public companies under $50B with a solid position', `${fmt(co.length)} companies picked out of the guides${S.topics.size ? ' for the selected topics' : ''}. Click a row for what the company does, its moat and its main risk.`,
+    `<div class="tools"><input type="search" id="coQ" placeholder="Search name, ticker or moat…" value="${esc(S.coQ)}" aria-label="Search companies"><span class="count">${fmt(cs.length)} shown</span></div>`
+    + `<div class="tw"><table><tr><th data-s="name" tabindex="0">Company${arrow('name')}</th><th class="n" data-s="cap" tabindex="0">Market cap${arrow('cap')}</th><th data-s="topic" tabindex="0">Guide${arrow('topic')}</th><th>Edge in one line</th></tr>`
+    + (cs.length ? cs.slice(0, S.coN).map(c => { const id = c[0] + '|' + c[1], open = S.coOpen.has(id);
+        return `<tr class="exp" data-co="${esc(id)}"><td>${esc(c[0])} <span class="tk">${esc(c[1])}${c[2] ? ' · ' + esc(c[2]) : ''}</span></td><td class="n">${c[4] == null ? '—' : '$' + c[4].toFixed(c[4] < 10 ? 2 : 1) + 'B'}</td><td>${esc(tname(c[6]) || '—')}${c[7].length ? ' <span class="tk">+ ' + c[7].map(tname).map(esc).join(', ') + '</span>' : ''}</td><td>${esc(c[8])}</td></tr>`
+          + (open ? `<tr class="det"><td colspan="4"><p><b>What it does.</b> ${esc(c[9])}</p><p style="margin-top:6px"><b>Moat.</b> ${esc(c[10])}</p><p style="margin-top:6px"><b>Main risk.</b> ${esc(c[11])}</p><p style="margin-top:6px" class="mono">Market cap as of ${esc(c[5] || 'n/a')}${c[12] === 'near_50b_line' ? ' · close to the $50B line' : c[12] === 'borderline_pass' ? ' · borderline pick' : ''}</p></td></tr>` : ''); }).join('') : '<tr><td colspan="4" class="msg">No companies match.</td></tr>')
+    + '</table></div>' + more('coN', S.coN, cs.length));
+
+  /* 4 who is on the maps */
+  const mrows = sel.filter(i => T[i].mapCos).map(i => ({label:T[i].name, parts:T[i].mix||{}})).sort((a, b) => STATUS.reduce((s, k) => s + (b.parts[k]||0), 0) - STATUS.reduce((s, k) => s + (a.parts[k]||0), 0));
+  const tot = {}; mc.forEach(m => tot[m[2]] = (tot[m[2]]||0) + 1);
+  const pct = k => mc.length ? Math.round(100*(tot[k]||0)/mc.length) : 0;
+  CH.maps = {title:'About half the companies on the maps trade in the US', legend:true, sub:() => `${fmt(mc.length)} map entries: ${pct('US-listed')}% US-listed, ${pct('Private')}% private, ${pct('Listed abroad')}% listed abroad, ${pct('Government')}% government.`, draw:w2 => stackH(mrows, {w:w2})};
+  if (!mc.length || pct('US-listed') < 45 || pct('US-listed') > 55) CH.maps.title = 'Who is on the maps: listed, private or government';
+  const mcf = mc.filter(m => (!S.mcS.size || S.mcS.has(m[2])) && has(S.mcQ, m[1], m[3], m[6], tname(m[0])));
+  h += sec('maps', 'Landscape maps', CH.maps.title, esc(CH.maps.sub()),
+    `<div class="legend">${STATUS.map(k => `<span><i style="background:${SCOL[k]}"></i>${k}</span>`).join('')}</div><div class="chart">${svgOf(CH.maps.draw(w))}</div>`
+    + `<div class="tools" style="margin-top:16px"><input type="search" id="mcQ" placeholder="Search companies on the maps…" value="${esc(S.mcQ)}" aria-label="Search map companies"><span class="lab">Status</span>${chips('mcS', STATUS.map(k => [k, k]), S.mcS)}<span class="count">${fmt(mcf.length)} shown</span></div>`
+    + `<div class="tw"><table><tr><th>Company</th><th>Status</th><th>Map</th><th class="n">Areas</th><th class="n">Deals</th><th>What it is</th></tr>`
+    + (mcf.length ? mcf.slice(0, S.mcN).map(m => `<tr><td>${esc(m[1])} <span class="tk">${esc(m[3])}</span></td><td><span class="tag">${esc(m[2])}</span></td><td>${esc(tname(m[0]))}</td><td class="n">${m[4]}</td><td class="n">${m[5]}</td><td>${esc(m[6])}</td></tr>`).join('') : '<tr><td colspan="6" class="msg">No companies match.</td></tr>')
+    + '</table></div>' + more('mcN', S.mcN, mcf.length), 'maps');
+
+  /* 5 deals */
+  const grp = d => D.dealGroups[d[1]] || 'Other', gc = {}; dl.forEach(d => gc[grp(d)] = (gc[grp(d)]||0) + 1);
+  const grows = Object.keys(gc).map(k => ({label:k, value:gc[k], tip:k + ': ' + fmt(gc[k]) + ' ties'})).sort((a, b) => b.value - a.value);
+  const g0 = grows[0] || {label:'', value:0};
+  CH.deals = {title:'How the companies are tied together', sub:() => `${fmt(dl.length)} ties drawn on the maps${S.topics.size ? ' for the selected topics' : ''}. ${g0.label} is the most common kind, at ${dl.length ? Math.round(100*g0.value/dl.length) : 0}%.`, draw:w2 => barH(grows, {w:w2})};
+  const dlf = dl.filter(d => (!S.dlG.size || S.dlG.has(grp(d))) && has(S.dlQ, d[2], d[3], d[4], d[5], d[6], d[1], tname(d[0])));
+  h += sec('deals', 'Deals and relationships', CH.deals.title, esc(CH.deals.sub()),
+    `<div class="chart">${svgOf(CH.deals.draw(w))}</div><div class="tools" style="margin-top:16px"><input type="search" id="dlQ" placeholder="Search a company or deal…" value="${esc(S.dlQ)}" aria-label="Search deals"><span class="lab">Kind</span>${chips('dlG', grows.map(r => [r.label, r.label]), S.dlG)}<span class="count">${fmt(dlf.length)} shown</span></div>`
+    + `<div class="tw"><table><tr><th>From</th><th>To</th><th>Kind</th><th>What it is</th><th>Map</th></tr>`
+    + (dlf.length ? dlf.slice(0, S.dlN).map(d => `<tr><td>${esc(d[2])} <span class="tk">${esc(d[3])}</span></td><td>${esc(d[4])} <span class="tk">${esc(d[5])}</span></td><td><span class="tag">${esc(d[1])}</span></td><td>${esc(d[6])}</td><td>${esc(tname(d[0]))}</td></tr>`).join('') : '<tr><td colspan="5" class="msg">No deals match.</td></tr>')
+    + '</table></div>' + more('dlN', S.dlN, dlf.length), 'deals');
+
+  /* 6 glossary */
+  const glf = gl.filter(g => has(S.glQ, g[1], g[2]));
+  h += sec('glossary', 'Glossary', 'Plain-language definitions', `${fmt(gl.length)} terms from the guides${S.topics.size ? ' for the selected topics' : ''}.`,
+    `<div class="tools"><input type="search" id="glQ" placeholder="Search a term…" value="${esc(S.glQ)}" aria-label="Search glossary"><span class="count">${fmt(glf.length)} shown</span></div>`
+    + (glf.length ? `<div class="gl">${glf.slice(0, S.glN).map(g => `<div><b>${esc(g[1])}</b>${esc(g[2])} <span class="tk mono">· ${esc(tname(g[0]))}</span></div>`).join('')}</div>` : '<p class="msg">No terms match.</p>') + more('glN', S.glN, glf.length));
+
+  $('#app').innerHTML = h;
+}
+
+/* ------------------------------------------------------------------ events */
+function topicsBar(){
+  const el = $('#topics'); let h = '<span class="lab">Topics</span>' + `<button class="chip" data-t="all" aria-pressed="${!S.topics.size}">All</button>`, g = null;
+  D.topics.forEach((t, i) => { if (t.group !== g) { h += '<span class="gsep" title="' + esc(t.group) + '"></span>'; g = t.group; } h += `<button class="chip" data-t="${i}" title="${esc(t.group)}" aria-pressed="${S.topics.has(i)}">${esc(t.name)}</button>`; });
+  el.innerHTML = h;
+}
+function keepFocus(fn){ const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; fn(); if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } } }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-t],[data-a],[data-tog],[data-png],[data-more],[data-s],[data-co],#colAll,#expAll'); if (!b || !D) return;
+  if (b.dataset.t != null) { if (b.dataset.t === 'all') S.topics.clear(); else { const i = +b.dataset.t; S.topics.has(i) ? S.topics.delete(i) : S.topics.add(i); } topicsBar(); }
+  else if (b.dataset.a) { const a = b.dataset.a, v = b.dataset.v;
+    if (a === 'metric' || a === 'range') S[a] = v; else if (S[a] instanceof Set) { S[a].has(v) ? S[a].delete(v) : S[a].add(v); } else S[a] = !S[a]; }
+  else if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
+  else if (b.dataset.png) { png(b.dataset.png); return; }
+  else if (b.dataset.more) S[b.dataset.more] += b.dataset.more === 'evN' ? 60 : 120;
+  else if (b.dataset.s) { if (S.coSort === b.dataset.s) S.coDir = -S.coDir; else { S.coSort = b.dataset.s; S.coDir = b.dataset.s === 'cap' ? -1 : 1; } }
+  else if (b.dataset.co) { const id = b.dataset.co; S.coOpen.has(id) ? S.coOpen.delete(id) : S.coOpen.add(id); }
+  else if (b.id === 'colAll') ['coverage','timeline','companies','maps','deals','glossary'].forEach(x => S.shut.add(x));
+  else if (b.id === 'expAll') S.shut.clear();
+  render();
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-s]')) { e.preventDefault(); e.target.click(); } });
+let deb = null;
+document.addEventListener('input', e => { const id = e.target.id; if (!/^(evQ|coQ|dlQ|mcQ|glQ)$/.test(id)) return; S[id] = e.target.value; clearTimeout(deb); deb = setTimeout(() => keepFocus(render), 140); });
+const tip = $('#tip');
+document.addEventListener('mousemove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.getAttribute('data-tip'); tip.hidden = false;
+  const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 14) + 'px'; tip.style.top = Math.max(6, e.clientY - r.height - 10) + 'px'; });
+let rz = null; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (D) keepFocus(render); }, 200); });
+
+(async function(){
+  try {
+    let v = ''; try { const r = await fetch(RAW + 'status.json?t=' + Math.floor(Date.now()/60000), {cache:'no-store'}); if (r.ok) { const j = await r.json(); v = (j.research && j.research.updated) || j.updated || ''; } } catch (e) {}
+    const r = await fetch(RAW + 'research/data.json?v=' + encodeURIComponent(v), {cache:'no-store'}); if (!r.ok) throw new Error(r.status);
+    D = await r.json();
+    $('#stamp').textContent = 'Database last loaded ' + (D.loaded || 'n/a') + ' ET · ' + fmt(D.totals.guides) + ' guides, ' + fmt(D.totals.maps) + ' maps';
+    topicsBar(); render();
+  } catch (e) { $('#stamp').textContent = ''; $('#app').innerHTML = '<p class="msg">The research data has not been published yet, or could not be loaded. Try again in a minute.</p>'; }
+})();
+</script>
+</body></html>

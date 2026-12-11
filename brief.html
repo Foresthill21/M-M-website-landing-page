@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Brief — Machines &amp; Money</title>
+<meta name="description" content="Sector news, S&amp;P 500 company news and earnings, morning and afternoon editions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#130b07;--panel:#1c110b;--border:#3a2915;--text:#f3ece3;--dim:#b5a596;--acc:#b87f35}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--border);background:var(--panel);font:500 12px 'IBM Plex Mono',ui-monospace,monospace}
+.bar a{color:var(--acc);text-decoration:none}.bar a:hover{color:var(--text)}
+.bar .t{color:var(--text);font-weight:600}
+.bar .s{color:var(--dim);font-weight:400}
+.bar label{margin-left:auto;color:var(--dim);display:flex;align-items:center;gap:8px}
+select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;padding:5px 8px;cursor:pointer}
+select:focus-visible,.bar a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.msg{flex:1;display:flex;align-items:center;justify-content:center;color:var(--dim);padding:24px;text-align:center}
+@media (max-width:560px){.bar label{margin-left:0;width:100%}select{flex:1}}
+</style>
+</head><body>
+<div class="bar">
+  <a href="/dashboards">&larr; Dashboards</a>
+  <span class="t">Market Brief</span>
+  <span class="s" id="when"></span>
+  <label>Edition <select id="ed" aria-label="Edition"></select></label>
+</div>
+<div class="msg" id="msg">Loading the latest edition…</div>
+<iframe id="view" title="Market Brief" hidden></iframe>
+<script>
+"use strict";
+const B = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/brief-data/';
+const view = document.getElementById('view'), msg = document.getElementById('msg'), ed = document.getElementById('ed'), when = document.getElementById('when');
+const fmt = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+let STAMP = null, shown = null;
+function fail(t){ view.hidden = true; msg.hidden = false; msg.textContent = t; }
+async function show(file){
+  try {
+    const r = await fetch(B + file + '?v=' + encodeURIComponent(STAMP || ''), {cache:'no-store'});
+    if (!r.ok) throw 0;
+    view.srcdoc = await r.text(); view.hidden = false; msg.hidden = true; shown = file;
+  } catch (e) { fail('That edition could not be loaded. Try again in a minute.'); }
+}
+async function load(first){
+  let j;
+  try { const r = await fetch(B + 'status.json?t=' + Math.floor(Date.now()/60000), {cache:'no-store'}); if (!r.ok) throw 0; j = await r.json(); }
+  catch (e) { if (first) fail('No edition has been published here yet.'); return; }
+  if (j.updated === STAMP) return;
+  const wasLatest = !shown || ed.selectedIndex <= 0;
+  STAMP = j.updated;
+  const list = (j.editions && j.editions.length) ? j.editions : [{label: j.edition || 'Latest', file: 'latest.html'}];
+  ed.innerHTML = '';
+  list.forEach(e => { const o = document.createElement('option'); o.value = e.file; o.textContent = e.label; ed.appendChild(o); });
+  const d = new Date(j.updated); when.textContent = isNaN(d) ? '' : 'published ' + fmt.format(d) + ' ET';
+  if (wasLatest) { ed.selectedIndex = 0; show(list[0].file); } else { ed.value = shown; }
+}
+ed.addEventListener('change', () => show(ed.value));
+load(true); setInterval(() => load(false), 300000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
+</script>
+</body></html>
