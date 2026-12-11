@@ -1,53 +1,80 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mm-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Price Performance by Sector</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#F4F5F3;--ink:#13171C;--mut:#535C66;--faint:#8A9099;--card:#FDFDFC;--line:#C6C9C4;--line2:#E0E2DE;--hov:#EEF0EC;--link:#1C5CAB;--up:#006300;--dn:#B32B2B;--map:#13171C;color-scheme:light}
-:root.dark{--bg:#0D1013;--ink:#E8EBEE;--mut:#A3ABB4;--faint:#7D8691;--card:#1A1F25;--line:#343B44;--line2:#2A3038;--hov:#242A31;--link:#6DA7EC;--up:#4CC274;--dn:#F07070;--map:#05070A;color-scheme:dark}
+:root{--mm-bg:#0B1220;--mm-panel:#121B2D;--mm-panel2:#1A2540;--mm-line:#34425F;--mm-text:#E8ECF3;--mm-dim:#A0ACC0;--mm-acc:#E9B949;--mm-onacc:#0B1220;--mm-up:#4FD18B;--mm-down:#FF8E86;--mm-rule:#E8ECF3;--mm-disp:"Fraunces",Georgia,serif;--mm-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--mm-mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
+html[data-mm-theme="light"]{--mm-bg:#F7F8FA;--mm-panel:#ECEFF4;--mm-panel2:#E1E6EE;--mm-line:#B9C2D0;--mm-text:#0E1A2B;--mm-dim:#4C586B;--mm-acc:#7A5000;--mm-onacc:#FFFFFF;--mm-up:#0B6E3F;--mm-down:#B4261F;--mm-rule:#0E1A2B;color-scheme:light}
+
+.mm-mast{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--mm-rule);padding-bottom:8px;font-family:var(--mm-body)}
+.mm-name{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0;color:var(--mm-text);text-decoration:none}
+.mm-name:hover{color:var(--mm-text)}
+.mm-name span{font-family:var(--mm-disp);font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em}
+.mm-mast.big .mm-name span{font-size:54px}
+.mm-mark{color:var(--mm-acc);flex:none;height:26px;width:auto}
+.mm-mast.big .mm-mark{height:42px}
+.mm-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:3px double var(--mm-rule);padding-top:8px;min-height:36px}
+.mm-bar-l{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--mm-mono);font-size:12px;color:var(--mm-dim)}
+.mm-bar-l a{color:var(--mm-acc);text-decoration:none}.mm-bar-l a:hover{text-decoration:underline}
+.mm-theme{display:flex;gap:6px;align-items:center}
+.mm-lab{font-family:var(--mm-mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mm-dim)}
+.mm-pill{font-family:var(--mm-body);font-size:13px;font-weight:500;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--mm-line);background:transparent;color:var(--mm-text);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.mm-pill:hover{border-color:var(--mm-acc)}
+.mm-pill[aria-pressed="true"],.mm-pill.on{background:var(--mm-acc);border-color:var(--mm-acc);color:var(--mm-onacc);font-weight:600}
+.mm-pill:focus-visible,.mm-name:focus-visible{outline:2px solid var(--mm-acc);outline-offset:2px}
+.mm-tab{display:block;width:36px;height:4px;background:var(--mm-acc)}
+.mm-flank{display:flex;align-items:center;gap:18px}
+.mm-flank::before,.mm-flank::after{content:"";flex:1;height:1px;background:var(--mm-rule)}
+.mm-flank>*{margin:0;font-family:var(--mm-disp);font-weight:500;font-style:italic;font-size:28px;color:var(--mm-text)}
+.mm-foot{border-top:3px double var(--mm-rule);padding-top:14px;font-family:var(--mm-body);font-size:12.5px;line-height:1.6;color:var(--mm-dim)}
+
+:root{--bg:#F7F8FA;--ink:#0E1A2B;--mut:#4C586B;--faint:#6B778A;--card:#FFFFFF;--line:#B9C2D0;--line2:#D3DAE4;--hov:#E6EAF1;--link:#7A5000;--up:#006300;--dn:#B32B2B;--map:#0E1A2B;color-scheme:light}
+:root.dark{--bg:#0B1220;--ink:#E8ECF3;--mut:#A0ACC0;--faint:#8794AB;--card:#121B2D;--line:#34425F;--line2:#26324A;--hov:#1A2540;--link:#E9B949;--up:#4CC274;--dn:#F07070;--map:#060B15;color-scheme:dark}
 .pn{position:absolute;background:var(--map);border-radius:4px}
 .sh.big{height:28px;padding:0 10px;font-size:13.5px;border-radius:4px 4px 0 0}
-.sh.big span:last-child{font-size:13px;color:#F2F4F5}
+.sh.big span:last-child{font-size:13px;color:#EEF1F6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--link)}a:hover{color:var(--ink)}
-.mono{font-family:"IBM Plex Mono",monospace}
-.lbl{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-.stat{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:"DM Mono",monospace}
+.lbl{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.stat{font-family:"DM Mono",monospace;font-size:22px;font-weight:600;letter-spacing:-.02em}
 .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
-.seg button{appearance:none;border:0;border-right:1px solid var(--line2);padding:7px 16px;font:600 13px "IBM Plex Sans",sans-serif;cursor:pointer;background:var(--card);color:var(--mut)}
+.seg button{appearance:none;border:0;border-right:1px solid var(--line2);padding:7px 16px;font:600 13px "Figtree",sans-serif;cursor:pointer;background:var(--card);color:var(--mut)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--ink);color:var(--card)}
 #map{position:relative;width:100%;background:var(--map);border-radius:4px;overflow:auto;overscroll-behavior:contain}
 #layer{position:relative}
-.zb{appearance:none;border:0;border-right:1px solid var(--line2);min-width:34px;padding:7px 10px;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer;background:var(--card);color:var(--ink)}
+.zb{appearance:none;border:0;border-right:1px solid var(--line2);min-width:34px;padding:7px 10px;font:600 13px 'DM Mono',monospace;cursor:pointer;background:var(--card);color:var(--ink)}
 .zb:last-child{border-right:0}.zb:hover{background:var(--hov)}
-#zl{padding:7px 10px;font:500 12px 'IBM Plex Mono',monospace;color:var(--mut);border-right:1px solid var(--line2);min-width:52px;text-align:center}
-.t{position:absolute;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:#F2F4F5}
+#zl{padding:7px 10px;font:500 12px 'DM Mono',monospace;color:var(--mut);border-right:1px solid var(--line2);min-width:52px;text-align:center}
+.t{position:absolute;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:#EEF1F6}
 .t b{font-weight:600;white-space:nowrap;pointer-events:none}
-.t i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.72em;opacity:.92;white-space:nowrap;margin-top:2px;pointer-events:none}
-.il{position:absolute;cursor:pointer;height:14px;padding:0 4px;font:9.5px/14px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:#B3BAC2;background:#1D2126;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.il:hover{color:#6DA7EC}
-.sh{position:absolute;height:20px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--map);color:#F2F4F5;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
-.sh:hover{color:#6DA7EC}
+.t i{font-style:normal;font-family:"DM Mono",monospace;font-size:.72em;opacity:.92;white-space:nowrap;margin-top:2px;pointer-events:none}
+.il{position:absolute;cursor:pointer;height:14px;padding:0 4px;font:9.5px/14px "DM Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:#B4BFD1;background:#16203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.il:hover{color:#E9B949}
+.sh{position:absolute;height:20px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--map);color:#EEF1F6;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
+.sh:hover{color:#E9B949}
 .sh span:first-child{overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.06em}
-.sh span:last-child{font-family:"IBM Plex Mono",monospace;font-weight:500;color:#B3BAC2;flex:none}
+.sh span:last-child{font-family:"DM Mono",monospace;font-weight:500;color:#B4BFD1;flex:none}
 #tip{position:absolute;display:none;pointer-events:none;z-index:5;min-width:220px;max-width:300px;background:var(--card);color:var(--ink);border-radius:4px;box-shadow:0 1px 2px rgba(19,23,28,.2),0 8px 24px -8px rgba(19,23,28,.5);padding:10px 12px;font-size:12.5px;line-height:1.45}
-#status{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#B3BAC2}
+#status{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#B4BFD1}
 </style>
 </head>
 <body>
-<div style="max-width:1600px;margin:0 auto;padding:28px 22px 60px;display:flex;flex-direction:column;gap:16px">
-  <nav style="display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start"><a href="/heatmap" style="padding:8px 16px;font:600 13px 'IBM Plex Sans',sans-serif;text-decoration:none;white-space:nowrap;border-right:1px solid var(--line);background:var(--ink);color:var(--card)">Price performance by sector</a><a href="/heatmap/thematic" style="padding:8px 16px;font:600 13px 'IBM Plex Sans',sans-serif;text-decoration:none;white-space:nowrap;border-right:1px solid var(--line);background:var(--card);color:var(--ink)">Thematic heatmap</a><a href="/heatmap/momentum" style="padding:8px 16px;font:600 13px 'IBM Plex Sans',sans-serif;text-decoration:none;white-space:nowrap;background:var(--card);color:var(--ink)">Momentum</a></nav>
+<div style="max-width:1600px;margin:0 auto;padding:20px 22px 60px;display:flex;flex-direction:column;gap:16px">
+  <header class="mm-mast"><a class="mm-name" href="https://machinesandmoney.xyz/"><svg class="mm-mark" xmlns="http://www.w3.org/2000/svg" width="34.0" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M 0.155 5.418 C -0.488 2.776 0.911 0.622 3.532 0.554 C 10.805 0.369 18.079 0.187 25.352 0.002 C 27.966 -0.067 30.847 2.063 31.516 4.821 C 33.954 14.785 33.954 25.215 31.516 35.179 C 30.847 37.934 27.966 40.067 25.352 39.998 C 18.079 39.817 10.805 39.631 3.532 39.45 C 0.911 39.381 -0.488 37.227 0.155 34.586 C 2.496 25.013 2.496 14.991 0.155 5.418 Z M 4.768 20.66 C 4.764 21.038 4.874 21.353 5.104 21.61 C 5.334 21.85 5.63 21.971 6 21.971 C 6.126 21.971 6.253 21.971 6.376 21.971 C 6.746 21.971 7.052 21.854 7.292 21.614 C 7.535 21.357 7.658 21.041 7.662 20.66 C 7.708 16.27 7.289 11.88 6.403 7.561 C 6.326 7.191 6.379 6.886 6.559 6.645 C 6.739 6.388 7.009 6.258 7.378 6.251 C 9.38 6.217 11.381 6.179 13.38 6.145 C 13.749 6.138 14.079 6.261 14.369 6.512 C 14.655 6.745 14.838 7.05 14.918 7.427 C 15.814 11.79 16.24 16.232 16.19 20.671 C 16.187 21.051 16.297 21.374 16.523 21.634 C 16.753 21.878 17.049 22.001 17.419 22.001 C 17.546 22.001 17.672 22.001 17.795 22.001 C 18.165 22.001 18.471 21.881 18.711 21.638 C 18.954 21.377 19.078 21.055 19.081 20.671 C 19.128 16.218 18.701 11.76 17.802 7.379 C 17.726 7.002 17.775 6.693 17.955 6.45 C 18.132 6.189 18.405 6.055 18.775 6.049 C 20.766 6.014 22.761 5.977 24.752 5.942 C 25.122 5.935 25.452 6.059 25.745 6.316 C 26.031 6.553 26.218 6.862 26.294 7.246 C 27.203 11.674 27.633 16.181 27.586 20.681 C 27.583 21.068 27.693 21.394 27.919 21.658 C 28.149 21.905 28.446 22.029 28.815 22.029 C 28.942 22.029 29.068 22.029 29.192 22.029 C 29.561 22.029 29.868 21.905 30.107 21.662 C 30.35 21.398 30.474 21.072 30.477 20.681 C 30.524 16.164 30.094 11.639 29.182 7.198 C 29.102 6.817 28.918 6.505 28.629 6.265 C 28.336 6.007 28.006 5.884 27.636 5.891 C 27.51 5.891 27.387 5.894 27.26 5.898 C 26.89 5.905 26.564 5.788 26.271 5.551 C 25.975 5.297 25.781 4.982 25.688 4.601 C 25.661 4.488 25.632 4.378 25.605 4.265 C 25.508 3.888 25.308 3.582 25.009 3.346 C 24.706 3.095 24.366 2.972 24 2.982 C 22.008 3.023 20.02 3.068 18.029 3.109 C 17.659 3.116 17.396 3.25 17.229 3.51 C 17.059 3.754 17.023 4.059 17.119 4.433 C 17.146 4.543 17.176 4.653 17.203 4.766 C 17.296 5.14 17.256 5.459 17.079 5.716 C 16.9 5.959 16.627 6.083 16.257 6.09 C 16.13 6.09 16.007 6.093 15.881 6.097 C 15.511 6.104 15.185 5.99 14.895 5.757 C 14.602 5.507 14.409 5.195 14.315 4.821 C 14.289 4.711 14.259 4.601 14.232 4.491 C 14.136 4.121 13.939 3.819 13.639 3.586 C 13.336 3.339 13 3.219 12.63 3.226 C 10.632 3.27 8.634 3.312 6.632 3.356 C 6.263 3.363 6 3.497 5.833 3.751 C 5.663 3.991 5.627 4.292 5.72 4.659 C 5.747 4.769 5.777 4.876 5.803 4.985 C 5.896 5.356 5.853 5.668 5.677 5.922 C 5.497 6.162 5.224 6.285 4.854 6.292 C 4.728 6.292 4.604 6.296 4.478 6.299 C 4.108 6.306 3.838 6.436 3.659 6.693 C 3.475 6.934 3.425 7.235 3.499 7.606 C 4.381 11.907 4.801 16.284 4.754 20.657 L 4.768 20.66 Z M 2.953 36.212 C 2.786 35.958 2.753 35.646 2.846 35.282 C 3.529 32.617 4.028 29.914 4.348 27.198 C 4.391 26.824 4.541 26.519 4.801 26.282 C 5.061 26.028 5.377 25.901 5.743 25.905 C 5.87 25.905 5.996 25.905 6.12 25.905 C 6.489 25.905 6.802 25.791 7.059 25.551 C 7.315 25.298 7.462 24.982 7.488 24.605 C 7.495 24.495 7.505 24.382 7.512 24.272 C 7.538 23.895 7.671 23.586 7.921 23.349 C 8.171 23.092 8.477 22.965 8.847 22.965 C 10.852 22.972 12.857 22.979 14.861 22.989 C 15.231 22.989 15.528 23.123 15.747 23.384 C 15.97 23.627 16.067 23.939 16.04 24.32 C 16.034 24.433 16.024 24.546 16.017 24.656 C 15.987 25.037 16.08 25.359 16.29 25.62 C 16.503 25.864 16.793 25.987 17.163 25.99 C 17.289 25.99 17.416 25.99 17.539 25.99 C 17.909 25.99 18.222 25.874 18.478 25.634 C 18.738 25.376 18.881 25.054 18.911 24.673 C 18.921 24.56 18.928 24.447 18.934 24.334 C 18.961 23.95 19.098 23.637 19.344 23.397 C 19.594 23.137 19.9 23.006 20.27 23.01 C 22.265 23.017 24.263 23.024 26.258 23.034 C 26.627 23.034 26.924 23.168 27.143 23.432 C 27.367 23.679 27.463 23.998 27.437 24.382 C 27.43 24.495 27.42 24.612 27.413 24.725 C 27.383 25.112 27.473 25.438 27.686 25.702 C 27.899 25.949 28.189 26.076 28.559 26.076 C 28.685 26.076 28.812 26.076 28.935 26.076 C 29.305 26.076 29.595 26.213 29.801 26.477 C 30.011 26.724 30.094 27.043 30.047 27.431 C 29.718 30.24 29.198 33.032 28.496 35.786 C 28.399 36.164 28.196 36.483 27.893 36.733 C 27.593 36.97 27.257 37.083 26.89 37.073 C 26.764 37.073 26.641 37.066 26.514 37.066 C 26.144 37.059 25.878 36.932 25.711 36.688 C 25.548 36.428 25.515 36.109 25.612 35.732 C 26.314 32.988 26.83 30.206 27.16 27.407 C 27.207 27.023 27.12 26.704 26.91 26.457 C 26.704 26.193 26.414 26.059 26.044 26.056 C 24.05 26.042 22.055 26.025 20.057 26.011 C 19.687 26.011 19.374 26.134 19.111 26.395 C 18.851 26.635 18.701 26.947 18.655 27.328 C 18.328 30.096 17.819 32.847 17.123 35.563 C 17.026 35.937 16.826 36.249 16.523 36.496 C 16.224 36.73 15.891 36.839 15.521 36.833 C 15.394 36.833 15.271 36.826 15.145 36.826 C 14.775 36.819 14.508 36.692 14.339 36.452 C 14.172 36.195 14.139 35.879 14.235 35.509 C 14.928 32.806 15.438 30.062 15.761 27.304 C 15.804 26.923 15.721 26.611 15.511 26.368 C 15.301 26.107 15.011 25.973 14.645 25.973 C 12.64 25.96 10.639 25.942 8.634 25.929 C 8.264 25.929 7.951 26.052 7.691 26.306 C 7.432 26.543 7.282 26.851 7.239 27.225 C 6.919 29.955 6.416 32.665 5.73 35.341 C 5.637 35.708 5.437 36.016 5.134 36.26 C 4.837 36.49 4.501 36.599 4.135 36.589 C 4.008 36.589 3.885 36.582 3.758 36.582 C 3.389 36.575 3.122 36.452 2.953 36.215 L 2.953 36.212 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Machines &amp; Money</span></a><div class="mm-bar"><div class="mm-bar-l"><a href="https://machinesandmoney.xyz/dashboards">&larr; Dashboards</a></div><span></span></div></header>
+  <nav style="display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start"><a href="/heatmap" style="padding:8px 16px;font:600 13px 'Figtree',sans-serif;text-decoration:none;white-space:nowrap;border-right:1px solid var(--line);background:var(--ink);color:var(--card)">Price performance by sector</a><a href="/heatmap/thematic" style="padding:8px 16px;font:600 13px 'Figtree',sans-serif;text-decoration:none;white-space:nowrap;border-right:1px solid var(--line);background:var(--card);color:var(--ink)">Thematic heatmap</a><a href="/heatmap/momentum" style="padding:8px 16px;font:600 13px 'Figtree',sans-serif;text-decoration:none;white-space:nowrap;background:var(--card);color:var(--ink)">Momentum</a></nav>
   <header style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 32px;padding-bottom:18px;border-bottom:2px solid var(--ink)">
     <div style="flex:1 1 420px">
       <p id="eyebrow" class="mono" style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 8px">Yahoo Finance closes · sized by market cap</p>
-      <h1 style="font-family:'IBM Plex Serif',Georgia,serif;font-weight:600;font-size:30px;line-height:1.1;margin:0;letter-spacing:-.01em">Price Performance by Sector</h1>
+      <h1 style="font-family:'Fraunces',Georgia,serif;font-weight:400;letter-spacing:-.03em;font-size:44px;line-height:1.02;margin:0">Price Performance by Sector</h1>
       <p style="color:var(--mut);margin:6px 0 0;max-width:64ch;font-size:13.5px;line-height:1.5;text-wrap:pretty">Every company in the screen, grouped by sector and industry, or by primary style (Defensive / Cyclical / Speculative) and sector. Tile area is market cap; colour is price change over the selected period. Click a sector or industry label to drill in; use + / − or Ctrl+scroll to magnify, and drag to pan.</p>
     </div>
     <div style="display:flex;gap:26px">
@@ -58,10 +85,10 @@ a{color:var(--link)}a:hover{color:var(--ink)}
   </header>
   <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px">
     <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Period</span><div id="seg" class="seg"></div></div>
-    <div id="custw" style="display:none;flex-direction:column;gap:4px"><span class="lbl">Custom range</span><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><input type="date" id="cf" style="padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 12.5px 'IBM Plex Mono',monospace"><span style="color:var(--mut)">→</span><input type="date" id="ct" style="padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 12.5px 'IBM Plex Mono',monospace"><span id="cn" style="font-size:12px;color:var(--mut)"></span></div></div>
+    <div id="custw" style="display:none;flex-direction:column;gap:4px"><span class="lbl">Custom range</span><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><input type="date" id="cf" style="padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 12.5px 'DM Mono',monospace"><span style="color:var(--mut)">→</span><input type="date" id="ct" style="padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 12.5px 'DM Mono',monospace"><span id="cn" style="font-size:12px;color:var(--mut)"></span></div></div>
     <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Group by</span><div id="grp" class="seg"></div></div>
     <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Theme</span><div id="thm" class="seg"></div></div>
-    <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Zoom</span><div class="seg" id="zctl"><button class="zb" data-z="-">−</button><span id="zl">1×</span><button class="zb" data-z="+">+</button><button class="zb" data-z="0" style="font-family:'IBM Plex Sans',sans-serif;font-size:12px">Reset</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Zoom</span><div class="seg" id="zctl"><button class="zb" data-z="-">−</button><span id="zl">1×</span><button class="zb" data-z="+">+</button><button class="zb" data-z="0" style="font-family:'Figtree',sans-serif;font-size:12px">Reset</button></div></div>
     <div style="display:flex;align-items:center;gap:8px;font-size:13px;padding-bottom:8px">
       <a href="#" id="all" style="font-weight:600;text-decoration:none">All sectors</a><span id="crumb"></span>
     </div>
@@ -78,7 +105,7 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 const PERIODS=[['1D','1 day',0.03],['1W','1 week',0.06],['2W','2 weeks',0.10],['MTD','Month to date',0.10],['1M','1 month',0.12],['3M','3 months',0.20],['6M','6 months',0.30],['YTD','Year to date',0.40],['Custom','Custom range',null]];
 const S={d:null,pr:null,p:+(localStorage.getItem('hm_p')||0),grp:localStorage.getItem('hm_g')||'sector',zoom:null,zoom2:null,z:1,C:null,cust:null,cCap:null,cf:localStorage.getItem('hm_cf')||'',ct:localStorage.getItem('hm_ct')||''};
 const scOf=p=>PERIODS[p][2]||S.cCap||0.2;
-S.th=localStorage.getItem('hm_t')||'dark';
+S.th=localStorage.getItem('mm-theme')||'dark';
 const STY={D:'Defensive',C:'Cyclical',S:'Speculative'};
 const warnNoStyle=()=>{if(S.d&&!S.d.st)console.warn('heatmap-data.json has no style grades (old file)');};
 const styOf=i=>{const v=S.d.st&&S.d.st[i];return v?STY[v[0]]:'Unrated';};
@@ -111,7 +138,7 @@ function render(){
   $('seg').innerHTML=PERIODS.map((P,k)=>`<button data-p="${k}" class="${k===p?'on':''}">${P[0]}</button>`).join('');
   $('grp').innerHTML=[['sector','Sector'],['style','Style']].map(g=>`<button data-g="${g[0]}" class="${S.grp===g[0]?'on':''}">${g[1]}</button>`).join('');
   $('all').textContent=S.grp==='style'?'All styles':'All sectors';
-  document.documentElement.classList.toggle('dark',S.th==='dark');
+  document.documentElement.setAttribute('data-mm-theme',S.th==='dark'?'dark':'light');document.documentElement.classList.toggle('dark',S.th==='dark');
   $('thm').innerHTML=[['light','Light'],['dark','Dark']].map(g=>`<button data-t="${g[0]}" class="${S.th===g[0]?'on':''}">${g[1]}</button>`).join('');
   $('grad').style.background=`linear-gradient(90deg,${color(-sc,sc)},${color(0,sc)},${color(sc,sc)})`;
   $('lo').textContent='-'+Math.round(sc*100)+'%';$('hi').textContent='+'+Math.round(sc*100)+'%';
@@ -154,7 +181,7 @@ function loadCloses(){$('cn').textContent='loading price history…';
   .catch(()=>{$('cn').textContent='Price history unavailable. Custom range needs closes.json from the updated script.';});}
 ['cf','ct'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.value;localStorage.setItem('hm_'+k,S[k]);computeCust();render();}));
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.p=+b.dataset.p;localStorage.setItem('hm_p',S.p);if(S.p===8&&!S.C)loadCloses();render();});
-$('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.th=b.dataset.t;localStorage.setItem('hm_t',S.th);render();});
+$('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.th=b.dataset.t;localStorage.setItem('mm-theme',S.th);render();});
 $('grp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grp=b.dataset.g;S.zoom=null;S.zoom2=null;localStorage.setItem('hm_g',S.grp);render();});
 $('all').addEventListener('click',e=>{e.preventDefault();S.zoom=null;S.zoom2=null;render();});
 layer.addEventListener('click',e=>{const il=e.target.closest('.il');if(il){if(S.zoom2){S.zoom2=null;}else{S.zoom=il.dataset.s;S.zoom2=il.dataset.k;}map.scrollTo(0,0);render();return;}
@@ -174,7 +201,7 @@ window.addEventListener('mouseup',()=>{drag=null;map.style.cursor='';});
 map.addEventListener('mousemove',e=>{const el=e.target.closest('[data-i]');if(!el||!S.d){tip.style.display='none';return;}
   const ii=+el.dataset.i,c=S.d.c[ii],st=S.d.st&&S.d.st[ii];
   const gr=st?`<div style="display:flex;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)">${['Defensive','Cyclical','Speculative'].map((n,k)=>`<div style="flex:1;text-align:center;padding:3px 0;border-radius:3px;background:${n===STY[st[0]]?'var(--ink)':'var(--hov)'};color:${n===STY[st[0]]?'var(--card)':'var(--ink)'}"><div style="font-size:10px;opacity:.75">${n}</div><div class="mono" style="font-weight:600;font-size:14px">${st[k+1]}</div></div>`).join('')}</div>`:'';
-  const rows=PERIODS.map((P,k)=>{const v=pv(c,k),sel=k===S.p,bg=color(v,scOf(k));return`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 8px;margin:0 -4px 2px;border-radius:3px;background:${sel?bg:'transparent'};color:${sel?'#F2F4F5':'var(--mut)'}"><span style="font-size:11.5px">${P[1]}</span><span class="mono" style="font-weight:600;color:${sel?'#F2F4F5':'var(--ink)'}">${fmt(v)}</span></div>`;}).join('');
+  const rows=PERIODS.map((P,k)=>{const v=pv(c,k),sel=k===S.p,bg=color(v,scOf(k));return`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 8px;margin:0 -4px 2px;border-radius:3px;background:${sel?bg:'transparent'};color:${sel?'#EEF1F6':'var(--mut)'}"><span style="font-size:11.5px">${P[1]}</span><span class="mono" style="font-weight:600;color:${sel?'#EEF1F6':'var(--ink)'}">${fmt(v)}</span></div>`;}).join('');
   tip.innerHTML=`<div class="mono" style="font-size:10.5px;letter-spacing:.08em;color:var(--faint)">${esc(c[0])}</div><div style="font-weight:600;font-size:14px;margin:1px 0 2px">${esc(c[1])}</div><div style="color:var(--mut);font-size:11.5px;margin-bottom:8px">${esc(secOf(c[2]))} · ${esc(c[2])}</div>${rows}${gr}<div style="display:flex;justify-content:space-between;gap:12px;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)"><span>Market cap</span><span class="mono" style="color:var(--ink)">${fmtCap(c[3])}</span></div>`;
   const r=map.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;tip.style.display='block';
   if(x+tip.offsetWidth>r.width-4)x=e.clientX-r.left-tip.offsetWidth-14;if(y+tip.offsetHeight>r.height-4)y=e.clientY-r.top-tip.offsetHeight-14;
