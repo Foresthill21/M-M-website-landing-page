@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price Performance by Sector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root{--bg:#F4F5F3;--ink:#13171C;--mut:#535C66;--faint:#8A9099;--card:#FDFDFC;--line:#C6C9C4;--line2:#E0E2DE;--hov:#EEF0EC;--link:#1C5CAB;--up:#006300;--dn:#B32B2B;--map:#13171C;color-scheme:light}
+:root.dark{--bg:#0D1013;--ink:#E8EBEE;--mut:#A3ABB4;--faint:#7D8691;--card:#1A1F25;--line:#343B44;--line2:#2A3038;--hov:#242A31;--link:#6DA7EC;--up:#4CC274;--dn:#F07070;--map:#05070A;color-scheme:dark}
+.pn{position:absolute;background:var(--map);border-radius:4px}
+.sh.big{height:28px;padding:0 10px;font-size:13.5px;border-radius:4px 4px 0 0}
+.sh.big span:last-child{font-size:13px;color:#F2F4F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}a:hover{color:var(--ink)}
+.mono{font-family:"IBM Plex Mono",monospace}
+.lbl{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.stat{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg button{appearance:none;border:0;border-right:1px solid var(--line2);padding:7px 16px;font:600 13px "IBM Plex Sans",sans-serif;cursor:pointer;background:var(--card);color:var(--mut)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--card)}
+#map{position:relative;width:100%;background:var(--map);border-radius:4px;overflow:auto;overscroll-behavior:contain}
+#layer{position:relative}
+.zb{appearance:none;border:0;border-right:1px solid var(--line2);min-width:34px;padding:7px 10px;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer;background:var(--card);color:var(--ink)}
+.zb:last-child{border-right:0}.zb:hover{background:var(--hov)}
+#zl{padding:7px 10px;font:500 12px 'IBM Plex Mono',monospace;color:var(--mut);border-right:1px solid var(--line2);min-width:52px;text-align:center}
+.t{position:absolute;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:#F2F4F5}
+.t b{font-weight:600;white-space:nowrap;pointer-events:none}
+.t i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.72em;opacity:.92;white-space:nowrap;margin-top:2px;pointer-events:none}
+.il{position:absolute;cursor:pointer;height:14px;padding:0 4px;font:9.5px/14px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:#B3BAC2;background:#1D2126;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.il:hover{color:#6DA7EC}
+.sh{position:absolute;height:20px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--map);color:#F2F4F5;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
+.sh:hover{color:#6DA7EC}
+.sh span:first-child{overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.06em}
+.sh span:last-child{font-family:"IBM Plex Mono",monospace;font-weight:500;color:#B3BAC2;flex:none}
+#tip{position:absolute;display:none;pointer-events:none;z-index:5;min-width:220px;max-width:300px;background:var(--card);color:var(--ink);border-radius:4px;box-shadow:0 1px 2px rgba(19,23,28,.2),0 8px 24px -8px rgba(19,23,28,.5);padding:10px 12px;font-size:12.5px;line-height:1.45}
+#status{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#B3BAC2}
+</style>
+</head>
+<body>
+<div style="max-width:1600px;margin:0 auto;padding:28px 22px 60px;display:flex;flex-direction:column;gap:16px">
+  <nav style="display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start"><a href="/heatmap" style="padding:8px 16px;font:600 13px 'IBM Plex Sans',sans-serif;text-decoration:none;white-space:nowrap;border-right:1px solid var(--line);background:var(--ink);color:var(--card)">Price performance by sector</a><a href="/heatmap/thematic" style="padding:8px 16px;font:600 13px 'IBM Plex Sans',sans-serif;text-decoration:none;white-space:nowrap;border-right:1px solid var(--line);background:var(--card);color:var(--ink)">Thematic heatmap</a><a href="/heatmap/momentum" style="padding:8px 16px;font:600 13px 'IBM Plex Sans',sans-serif;text-decoration:none;white-space:nowrap;background:var(--card);color:var(--ink)">Momentum</a></nav>
+  <header style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 32px;padding-bottom:18px;border-bottom:2px solid var(--ink)">
+    <div style="flex:1 1 420px">
+      <p id="eyebrow" class="mono" style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 8px">Yahoo Finance closes · sized by market cap</p>
+      <h1 style="font-family:'IBM Plex Serif',Georgia,serif;font-weight:600;font-size:30px;line-height:1.1;margin:0;letter-spacing:-.01em">Price Performance by Sector</h1>
+      <p style="color:var(--mut);margin:6px 0 0;max-width:64ch;font-size:13.5px;line-height:1.5;text-wrap:pretty">Every company in the screen, grouped by sector and industry, or by primary style (Defensive / Cyclical / Speculative) and sector. Tile area is market cap; colour is price change over the selected period. Click a sector or industry label to drill in; use + / − or Ctrl+scroll to magnify, and drag to pan.</p>
+    </div>
+    <div style="display:flex;gap:26px">
+      <div><div id="nCos" class="stat">—</div><div class="lbl">Companies</div></div>
+      <div><div id="adv" class="stat">—</div><div class="lbl">Up / down</div></div>
+      <div><div id="capw" class="stat">—</div><div class="lbl">Cap-weighted</div></div>
+    </div>
+  </header>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px">
+    <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Period</span><div id="seg" class="seg"></div></div>
+    <div id="custw" style="display:none;flex-direction:column;gap:4px"><span class="lbl">Custom range</span><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><input type="date" id="cf" style="padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 12.5px 'IBM Plex Mono',monospace"><span style="color:var(--mut)">→</span><input type="date" id="ct" style="padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 12.5px 'IBM Plex Mono',monospace"><span id="cn" style="font-size:12px;color:var(--mut)"></span></div></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Group by</span><div id="grp" class="seg"></div></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Theme</span><div id="thm" class="seg"></div></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">Zoom</span><div class="seg" id="zctl"><button class="zb" data-z="-">−</button><span id="zl">1×</span><button class="zb" data-z="+">+</button><button class="zb" data-z="0" style="font-family:'IBM Plex Sans',sans-serif;font-size:12px">Reset</button></div></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;padding-bottom:8px">
+      <a href="#" id="all" style="font-weight:600;text-decoration:none">All sectors</a><span id="crumb"></span>
+    </div>
+    <div style="margin-left:auto;display:flex;flex-direction:column;gap:4px;min-width:260px;padding-bottom:4px">
+      <div id="grad" style="height:10px;border-radius:2px"></div>
+      <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span id="lo"></span><span>0%</span><span id="hi"></span></div>
+    </div>
+  </div>
+  <div id="map"><div id="status"><div class="lbl">Loading</div><div style="font-size:14px">Loading companies and prices…</div></div><div id="layer"></div><div id="tip"></div></div>
+  <p id="foot" style="margin:0;font-size:12px;color:var(--faint);max-width:90ch;line-height:1.5"></p>
+</div>
+<script>
+(function(){
+const PERIODS=[['1D','1 day',0.03],['1W','1 week',0.06],['2W','2 weeks',0.10],['MTD','Month to date',0.10],['1M','1 month',0.12],['3M','3 months',0.20],['6M','6 months',0.30],['YTD','Year to date',0.40],['Custom','Custom range',null]];
+const S={d:null,pr:null,p:+(localStorage.getItem('hm_p')||0),grp:localStorage.getItem('hm_g')||'sector',zoom:null,zoom2:null,z:1,C:null,cust:null,cCap:null,cf:localStorage.getItem('hm_cf')||'',ct:localStorage.getItem('hm_ct')||''};
+const scOf=p=>PERIODS[p][2]||S.cCap||0.2;
+S.th=localStorage.getItem('hm_t')||'dark';
+const STY={D:'Defensive',C:'Cyclical',S:'Speculative'};
+const warnNoStyle=()=>{if(S.d&&!S.d.st)console.warn('heatmap-data.json has no style grades (old file)');};
+const styOf=i=>{const v=S.d.st&&S.d.st[i];return v?STY[v[0]]:'Unrated';};
+const g1=(c,i)=>S.grp==='style'?styOf(i):secOf(c[2]);
+const g2=(c,i)=>S.grp==='style'?secOf(c[2]):c[2];
+const $=id=>document.getElementById(id), map=$('map'), layer=$('layer'), tip=$('tip');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>v==null||isNaN(v)?'–':(v>0?'+':'')+(v*100).toFixed(2)+'%';
+const fmtCap=m=>m>=1e6?'$'+(m/1e6).toFixed(2)+'T':m>=1e3?'$'+(m/1e3).toFixed(1)+'B':'$'+Math.round(m)+'M';
+const secOf=i=>S.d.sectorOf[i]||'Unclassified';
+function color(v,sc){if(v==null)return'rgb(36,40,46)';const n=[58,64,72],s=Math.max(-1,Math.min(1,v/sc)),t=Math.pow(Math.abs(s),.8),e=s>=0?[26,150,72]:[208,52,52];const c=n.map((x,k)=>Math.round(x+(e[k]-x)*t));return`rgb(${c})`;}
+function pv(c,p){if(p===8){if(!S.cust)return null;const v=S.cust[c[0]];return v==null?null:v;}if(!S.pr)return null;const a=S.pr.map[c[0]]||S.pr.map[c[0].split(':').pop()];return a?a[p]:null;}
+function parseCsv(t){const L=t.trim().split(/\r?\n/),h=L[0].split(',').map(s=>s.trim().toLowerCase()),ix=k=>h.indexOf(k);
+  const cols=['chg_1d','chg_1w','chg_2w','chg_mtd','chg_1m','chg_3m','chg_6m','chg_ytd'].map(ix),ti=ix('ticker'),ai=ix('as_of'),li=ix('mcap'),map={},cap={};let asOf='';
+  const num=s=>{if(s==null)return null;s=s.trim();if(!s)return null;const v=parseFloat(s);return isNaN(v)?null:s.endsWith('%')?v/100:v;};
+  L.slice(1).forEach(l=>{const f=l.split(',');if(!f[ti])return;const v=cols.map(c=>c<0?null:num(f[c])),tk=f[ti].trim().toUpperCase();map[tk]=v;map[tk.split(':').pop()]=v;if(li>=0&&f[li]&&+f[li]>0)cap[tk]=+f[li];if(ai>=0&&f[ai]&&f[ai].trim()>asOf)asOf=f[ai].trim();});
+  return{map,asOf,cap};}
+function applyCap(){if(!S.d||!S.pr||!S.pr.cap)return;S.d.c.forEach(c=>{const v=S.pr.cap[c[0]];if(v>0)c[3]=v;});}
+function squarify(items,x,y,w,h){const out=[],tot=items.reduce((s,i)=>s+i.v,0);if(tot<=0||w<=0||h<=0)return out;const sc=w*h/tot;
+  let rest=items.map(i=>({i,a:i.v*sc})).sort((p,q)=>q.a-p.a);
+  const worst=(r,side)=>{let s=0,mx=0,mn=Infinity;r.forEach(e=>{s+=e.a;mx=Math.max(mx,e.a);mn=Math.min(mn,e.a)});return Math.max(side*side*mx/(s*s),s*s/(side*side*mn));};
+  while(rest.length){const side=Math.min(w,h);let row=[],best=Infinity;for(let k=0;k<rest.length;k++){const r=row.concat(rest[k]),wr=worst(r,side);if(wr>best)break;best=wr;row=r;}
+    rest=rest.slice(row.length);const sum=row.reduce((s,r)=>s+r.a,0),th=sum/side;let off=0;
+    if(w>=h){row.forEach(r=>{const l=r.a/th;out.push({item:r.i,x,y:y+off,w:th,h:l});off+=l});x+=th;w-=th;}
+    else{row.forEach(r=>{const l=r.a/th;out.push({item:r.i,x:x+off,y,w:l,h:th});off+=l});y+=th;h-=th;}}
+  return out;}
+function render(){
+  const p=S.p,sc=scOf(p);
+  $('custw').style.display=p===8?'flex':'none';
+  $('seg').innerHTML=PERIODS.map((P,k)=>`<button data-p="${k}" class="${k===p?'on':''}">${P[0]}</button>`).join('');
+  $('grp').innerHTML=[['sector','Sector'],['style','Style']].map(g=>`<button data-g="${g[0]}" class="${S.grp===g[0]?'on':''}">${g[1]}</button>`).join('');
+  $('all').textContent=S.grp==='style'?'All styles':'All sectors';
+  document.documentElement.classList.toggle('dark',S.th==='dark');
+  $('thm').innerHTML=[['light','Light'],['dark','Dark']].map(g=>`<button data-t="${g[0]}" class="${S.th===g[0]?'on':''}">${g[1]}</button>`).join('');
+  $('grad').style.background=`linear-gradient(90deg,${color(-sc,sc)},${color(0,sc)},${color(sc,sc)})`;
+  $('lo').textContent='-'+Math.round(sc*100)+'%';$('hi').textContent='+'+Math.round(sc*100)+'%';
+  $('crumb').innerHTML=(S.zoom?`<span style="color:var(--faint)">/</span> <a href="#" data-c="1" style="font-weight:600;text-decoration:none">${esc(S.zoom)}</a>`:'')+(S.zoom2?` <span style="color:var(--faint)">/</span> <b>${esc(S.zoom2)}</b>`:'');
+  $('zl').textContent=(S.z%1?S.z.toFixed(1):S.z)+'×';
+  $('foot').textContent='Price change from Yahoo Finance, updated weekdays at 10am, 12pm, 2pm and 4pm ET: 1D vs prior close, 1W vs 5 sessions back, 2W vs 10 sessions back, MTD vs last close of the prior month, 1M/3M/6M vs the close on the same date that many months ago, YTD vs the last close of the prior year, Custom from the close before the start date to the close on the end date. Colour saturates at ±'+Math.round(sc*100)+'%. Sector headers show the market-cap-weighted average. Grey tiles have no price data.';
+  const W0=map.clientWidth,H0=Math.round(Math.max(560,Math.min(W0*.62,1000)));map.style.height=H0+'px';
+  const W=Math.round(W0*S.z),H=Math.round(H0*S.z);layer.style.width=W+'px';layer.style.height=H+'px';
+  if(!S.d||!S.pr)return;
+  $('status').style.display='none';
+  if(S.pr.asOf)$('eyebrow').textContent='Yahoo Finance · as of '+S.pr.asOf+' · sized by market cap';
+  const d=S.d;let up=0,dn=0,cs=0,cv=0;
+  d.c.forEach(c=>{const v=pv(c,p);if(v==null)return;if(v>0)up++;else if(v<0)dn++;cs+=c[3];cv+=c[3]*v;});
+  const cw=cs?cv/cs:null;$('nCos').textContent=d.c.length.toLocaleString();
+  $('adv').textContent=up.toLocaleString()+' / '+dn.toLocaleString();$('adv').style.color=up>=dn?'var(--up)':'var(--dn)';
+  $('capw').textContent=fmt(cw);$('capw').style.color=cw==null?'var(--ink)':cw>=0?'var(--up)':'var(--dn)';
+  const bySec={};d.c.forEach((c,i)=>{const s=g1(c,i),k=g2(c,i);if(S.zoom&&s!==S.zoom)return;if(S.zoom2&&k!==S.zoom2)return;((bySec[s]=bySec[s]||{})[k]=bySec[s][k]||[]).push(i);});
+  const secItems=Object.keys(bySec).map(s=>({name:s,inds:bySec[s],v:Object.values(bySec[s]).reduce((a,l)=>a+l.reduce((b,i)=>b+d.c[i][3],0),0)}));
+  const T=[],I=[],SH=[],PN=[],big=S.grp==='style'&&!S.zoom;map.style.background=big?'var(--bg)':'';
+  squarify(secItems,0,0,W,H).forEach(sr=>{const Sx=sr.item,g=big?7:2,sx=sr.x+g,sy=sr.y+g,sw=sr.w-g*2,sh=sr.h-g*2;if(sw<4||sh<4)return;
+    const head=big?28:sh>40&&sw>50?20:0;if(big)PN.push(`<div class="pn" style="left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px"></div>`);let cS=0,cV=0;
+    const ii=Object.keys(Sx.inds).map(n=>({name:n,list:Sx.inds[n],v:Sx.inds[n].reduce((b,i)=>b+d.c[i][3],0)}));
+    squarify(ii,sx+(big?3:0),sy+head,sw-(big?6:0),sh-head-(big?3:0)).forEach(ir=>{const ix=ir.x+1,iy=ir.y+1,iw=ir.w-2,ih=ir.h-2;if(iw<1||ih<1)return;
+      const lab=iw>90&&ih>56?14:0;if(lab)I.push(`<div class="il" data-s="${esc(Sx.name)}" data-k="${esc(ir.item.name)}" title="${S.zoom2?'Back up':'Zoom into '+esc(ir.item.name)}" style="left:${ix}px;top:${iy}px;width:${iw}px">${esc(ir.item.name)}</div>`);
+      squarify(ir.item.list.map(i=>({i,v:d.c[i][3]})),ix,iy+lab,iw,ih-lab).forEach(cr=>{const ci=cr.item.i,c=d.c[ci],v=pv(c,p);if(v!=null){cS+=c[3];cV+=c[3]*v;}
+        const w=Math.max(0,cr.w-1),h=Math.max(0,cr.h-1),fs=Math.max(9,Math.min(24,Math.min(w/4.2,h/2.6)));
+        const tk=w>=26&&h>=14?`<b>${esc(c[0].split(':').pop())}</b>`:'',vl=w>=40&&h>=fs*2.5?`<i>${fmt(v)}</i>`:'';
+        T.push(`<div class="t" data-i="${ci}" style="left:${cr.x.toFixed(1)}px;top:${cr.y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;background:${color(v,sc)};font-size:${fs.toFixed(1)}px${v==null?';color:#7F878F':''}">${tk}${vl}</div>`);});});
+    if(head)SH.push(`<div class="sh${big?' big':''}" data-s="${esc(Sx.name)}" title="${S.zoom?'Back to all':'Zoom into '+esc(Sx.name)}" style="left:${sx}px;top:${sy}px;width:${sw}px"><span>${esc(Sx.name)}</span><span>${cS?fmt(cV/cS):''}</span></div>`);});
+  layer.innerHTML=PN.join('')+T.join('')+I.join('')+SH.join('');}
+function computeCust(){const C=S.C;if(!C||!S.cf||!S.ct){S.cust=null;return;}const ds=C.dates;let i0=-1,i1=-1;
+  for(let k=0;k<ds.length;k++){if(ds[k]<S.cf)i0=k;if(ds[k]<=S.ct)i1=k;}if(i0<0)i0=0;
+  if(i1<=i0){S.cust={};S.cCap=0.03;$('cn').textContent='End date must be after start date';return;}
+  const m={};for(const t in C.c){const a=C.c[t];let x=null,y=null;for(let j=i0;j>=Math.max(0,i0-5)&&x==null;j--)x=a[j];for(let j=i1;j>=Math.max(i0+1,i1-5)&&y==null;j--)y=a[j];if(x>0&&y!=null)m[t]=y/x-1;}
+  const n=i1-i0;S.cust=m;S.cCap=Math.max(3,Math.min(50,Math.round(3*Math.sqrt(n))))/100;$('cn').textContent='close '+ds[i0]+' → close '+ds[i1]+' · '+n+' sessions';}
+function loadCloses(){$('cn').textContent='loading price history…';
+  fetch('https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/heatmap-data/closes.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(C=>{S.C=C;const ds=C.dates;
+    if(!S.ct||S.ct>ds[ds.length-1])S.ct=ds[ds.length-1];if(!S.cf||S.cf<ds[0])S.cf=ds[Math.max(0,ds.length-64)];
+    ['cf','ct'].forEach(k=>{$(k).min=ds[0];$(k).max=ds[ds.length-1];$(k).value=S[k];});computeCust();render();})
+  .catch(()=>{$('cn').textContent='Price history unavailable. Custom range needs closes.json from the updated script.';});}
+['cf','ct'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.value;localStorage.setItem('hm_'+k,S[k]);computeCust();render();}));
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.p=+b.dataset.p;localStorage.setItem('hm_p',S.p);if(S.p===8&&!S.C)loadCloses();render();});
+$('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.th=b.dataset.t;localStorage.setItem('hm_t',S.th);render();});
+$('grp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grp=b.dataset.g;S.zoom=null;S.zoom2=null;localStorage.setItem('hm_g',S.grp);render();});
+$('all').addEventListener('click',e=>{e.preventDefault();S.zoom=null;S.zoom2=null;render();});
+layer.addEventListener('click',e=>{const il=e.target.closest('.il');if(il){if(S.zoom2){S.zoom2=null;}else{S.zoom=il.dataset.s;S.zoom2=il.dataset.k;}map.scrollTo(0,0);render();return;}
+  const h=e.target.closest('.sh');if(h){if(S.zoom){S.zoom=null;S.zoom2=null;}else S.zoom=h.dataset.s;map.scrollTo(0,0);render();}});
+$('crumb').addEventListener('click',e=>{if(e.target.dataset.c){e.preventDefault();S.zoom2=null;render();}});
+const ZS=[1,1.5,2,3,4,6,8];
+function setZoom(z,cx,cy){z=Math.max(1,Math.min(8,z));if(z===S.z)return;const r=map.getBoundingClientRect();
+  cx=cx==null?r.width/2:cx;cy=cy==null?r.height/2:cy;const fx=(map.scrollLeft+cx)/(layer.offsetWidth||1),fy=(map.scrollTop+cy)/(layer.offsetHeight||1);
+  S.z=z;render();map.scrollLeft=fx*layer.offsetWidth-cx;map.scrollTop=fy*layer.offsetHeight-cy;}
+$('zctl').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const v=b.dataset.z,i=ZS.findIndex(x=>x>=S.z);
+  if(v==='0'){S.z=1;map.scrollTo(0,0);render();}else if(v==='+')setZoom(ZS[Math.min(ZS.length-1,ZS[i]===S.z?i+1:i)]);else setZoom(ZS[Math.max(0,i-1)]);});
+map.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=map.getBoundingClientRect();
+  setZoom(Math.round(S.z*Math.exp(-e.deltaY*0.0025)*10)/10,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+let drag=null;map.addEventListener('mousedown',e=>{if(S.z>1&&!e.target.closest('.sh,.il')){drag={x:e.clientX,y:e.clientY,l:map.scrollLeft,t:map.scrollTop};map.style.cursor='grabbing';}});
+window.addEventListener('mousemove',e=>{if(drag){map.scrollLeft=drag.l-(e.clientX-drag.x);map.scrollTop=drag.t-(e.clientY-drag.y);}});
+window.addEventListener('mouseup',()=>{drag=null;map.style.cursor='';});
+map.addEventListener('mousemove',e=>{const el=e.target.closest('[data-i]');if(!el||!S.d){tip.style.display='none';return;}
+  const ii=+el.dataset.i,c=S.d.c[ii],st=S.d.st&&S.d.st[ii];
+  const gr=st?`<div style="display:flex;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)">${['Defensive','Cyclical','Speculative'].map((n,k)=>`<div style="flex:1;text-align:center;padding:3px 0;border-radius:3px;background:${n===STY[st[0]]?'var(--ink)':'var(--hov)'};color:${n===STY[st[0]]?'var(--card)':'var(--ink)'}"><div style="font-size:10px;opacity:.75">${n}</div><div class="mono" style="font-weight:600;font-size:14px">${st[k+1]}</div></div>`).join('')}</div>`:'';
+  const rows=PERIODS.map((P,k)=>{const v=pv(c,k),sel=k===S.p,bg=color(v,scOf(k));return`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 8px;margin:0 -4px 2px;border-radius:3px;background:${sel?bg:'transparent'};color:${sel?'#F2F4F5':'var(--mut)'}"><span style="font-size:11.5px">${P[1]}</span><span class="mono" style="font-weight:600;color:${sel?'#F2F4F5':'var(--ink)'}">${fmt(v)}</span></div>`;}).join('');
+  tip.innerHTML=`<div class="mono" style="font-size:10.5px;letter-spacing:.08em;color:var(--faint)">${esc(c[0])}</div><div style="font-weight:600;font-size:14px;margin:1px 0 2px">${esc(c[1])}</div><div style="color:var(--mut);font-size:11.5px;margin-bottom:8px">${esc(secOf(c[2]))} · ${esc(c[2])}</div>${rows}${gr}<div style="display:flex;justify-content:space-between;gap:12px;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)"><span>Market cap</span><span class="mono" style="color:var(--ink)">${fmtCap(c[3])}</span></div>`;
+  const r=map.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;tip.style.display='block';
+  if(x+tip.offsetWidth>r.width-4)x=e.clientX-r.left-tip.offsetWidth-14;if(y+tip.offsetHeight>r.height-4)y=e.clientY-r.top-tip.offsetHeight-14;
+  tip.style.left=(Math.max(4,x)+map.scrollLeft)+'px';tip.style.top=(Math.max(4,y)+map.scrollTop)+'px';});
+map.addEventListener('mouseleave',()=>tip.style.display='none');
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+const bust='?v='+Date.now();
+Promise.all([fetch('https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/heatmap-data/heatmap-data.json'+bust,{cache:'no-store'}).then(r=>r.json()),fetch('https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/heatmap-data/prices.csv'+bust,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text();})])
+  .then(([d,t])=>{S.d=d;S.pr=parseCsv(t);applyCap();if(S.p===8)loadCloses();render();setInterval(()=>{fetch('https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/heatmap-data/prices.csv?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t){S.pr=parseCsv(t);applyCap();render();}}).catch(()=>{});if(S.C)loadCloses();},300000);})
+  .catch(()=>{$('status').innerHTML='<div class="lbl">No price file</div><div style="font-size:14px">prices.csv was not found next to this page.</div>';});
+render();
+})();
+</script>
+<script>(function(){if(window.__noJump2)return;window.__noJump2=1;var lock=null;function stop(){lock=null;document.body.style.minHeight='';}
+window.addEventListener('wheel',stop,{passive:true,capture:true});window.addEventListener('touchmove',stop,{passive:true,capture:true});
+window.addEventListener('keydown',function(e){if(!(e.target&&e.target.closest&&e.target.closest('input,textarea,select')))stop();},true);
+function hold(e){var t=e.target;if(!t||!t.closest||t.closest('canvas,[data-allow-scroll]'))return;var x=window.scrollX,y=window.scrollY;if(y<1&&x<1)return;document.body.style.minHeight=document.documentElement.scrollHeight+'px';var L=lock={},t0=performance.now();
+function f(){if(lock!==L)return;if(Math.abs(window.scrollY-y)>1||Math.abs(window.scrollX-x)>1)window.scrollTo(x,y);if(performance.now()-t0<1500)requestAnimationFrame(f);else stop();}requestAnimationFrame(f);}
+['click','change','input'].forEach(function(ev){window.addEventListener(ev,hold,true);});})();</script>
+</body>
+</html>
