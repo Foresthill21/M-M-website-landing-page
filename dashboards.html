@@ -75,6 +75,7 @@ footer{border-top:3px double var(--mm-rule);padding-top:14px;font-size:12.5px;li
   <p class="lede">Every live page in one place. The stock dashboards and the market brief refresh on their own through the trading day; each card shows when its data last changed.</p>
   <div class="chips" role="group" aria-label="Show"><span class="mm-lab">Show</span>
     <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="master" aria-pressed="false">Master</button>
     <button class="chip" data-f="stocks" aria-pressed="false">Stocks</button>
     <button class="chip" data-f="backtests" aria-pressed="false">Backtests</button>
     <button class="chip" data-f="research" aria-pressed="false">Research</button>
@@ -82,8 +83,8 @@ footer{border-top:3px double var(--mm-rule);padding-top:14px;font-size:12.5px;li
     <button class="chip" data-f="crypto" aria-pressed="false">Crypto</button>
   </div></div>
 
-  <section data-g="stocks">
-    <h2>Stocks</h2>
+  <section data-g="master">
+    <h2>Master</h2>
     <div class="grid">
       <div class="cell">
         <a class="card" href="/master">
@@ -93,6 +94,12 @@ footer{border-top:3px double var(--mm-rule);padding-top:14px;font-size:12.5px;li
           <div class="stat" data-src="signals" data-key="master"><span class="dot"></span><span class="txt">Checking…</span></div>
         </a>
       </div>
+    </div>
+  </section>
+
+  <section data-g="stocks">
+    <h2>Stocks</h2>
+    <div class="grid">
       <div class="cell">
         <a class="card" href="/heatmap">
           <h3>Thematic Heatmap <span class="go">&rarr;</span></h3>
