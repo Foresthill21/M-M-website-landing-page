@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleeve Combination Regression — Machines &amp; Money</title>
+<meta name="description" content="Which mixes of the five strategy sleeves work best since 2000, and what each sleeve adds: all 31 combinations backtested and regressed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#130b07;--panel:#1c110b;--panel2:#241812;--border:#3a2915;--text:#f3ece3;--dim:#b5a596;--acc:#b87f35}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}a:hover{color:var(--text)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 22px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--border);font:500 12.5px 'IBM Plex Mono',monospace}
+.top a{text-decoration:none}.brand{letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:26px 0 8px;text-wrap:balance}
+.lede{color:var(--dim);max-width:74ch;font-size:15.5px}
+.stamp{font:400 12px 'IBM Plex Mono',monospace;color:var(--dim);margin-top:8px}
+.ctl{margin:22px 0 4px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lab{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.chip,.btn,select{font:500 12px 'IBM Plex Mono',monospace;color:var(--dim);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn,select{border-radius:7px}select{background:var(--bg);color:var(--text);max-width:100%}
+.chip:hover,.btn:hover{color:var(--text);border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.chip:focus-visible,.btn:focus-visible,select:focus-visible,th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:20px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font:600 23px 'IBM Plex Mono',monospace;letter-spacing:-.02em}
+.tile span{font-size:12px;color:var(--dim)}
+.tile.wide{grid-column:span 2}.tile.wide b{font:600 17px 'IBM Plex Sans',sans-serif;letter-spacing:0;line-height:1.3;padding:3px 0}
+section.sec{margin-top:22px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.sh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 18px 0}
+.kick{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.sh h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:2px;text-wrap:balance}
+.sh p{color:var(--dim);font-size:13.5px;margin-top:2px;max-width:88ch}
+.sh .acts{display:flex;gap:6px;flex:none}
+.sb{padding:12px 18px 18px}
+.sec.shut .sb{display:none}.sec.shut .sh{padding-bottom:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.tools .gap{width:10px}
+.chart{width:100%;overflow:hidden}.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:2px 0 8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:9px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:var(--panel2)}
+th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:'IBM Plex Mono',monospace}
+tr.all td{background:var(--panel2);font-weight:600}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#0c0704;border:1px solid var(--acc);border-radius:7px;padding:6px 9px;font:500 12px 'IBM Plex Mono',monospace;color:var(--text);max-width:300px}
+.msg{padding:40px 0;color:var(--dim);text-align:center}
+.notes{margin-top:22px;color:var(--dim);font-size:13px;max-width:92ch}.notes li{margin:4px 0 4px 18px}.notes b{color:var(--text)}
+footer{margin-top:26px;color:var(--dim);font-size:12.5px;max-width:86ch}
+@media (max-width:640px){.wrap{padding:18px 12px 50px}.sh{flex-direction:column}.sb,.sh{padding-left:13px;padding-right:13px}.tile.wide{grid-column:span 1}}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="/">Machines &amp; Money</a><a href="/dashboards">&larr; Dashboards</a></div>
+  <h1>Sleeve Combination Regression</h1>
+  <p class="lede">The combined strategy has five active sleeves. This page backtests all 31 ways of switching them on and off since 2000, then asks what each sleeve adds to return, drawdown and return per unit of drawdown.</p>
+  <div class="stamp" id="stamp">Loading…</div>
+  <div class="ctl">
+    <div class="row"><span class="lab">Margin</span><span id="capChips"></span></div>
+    <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div id="app"><p class="msg">Loading the trades…</p></div>
+  <ul class="notes" id="notes" hidden>
+    <li><b>Settings.</b> Entries from 1 Jan 2000, $400,000 start, risk per trade as a share of equity: Daily 2 long 0.5% (Avg Out), Weekly long 1.25% (Avg Out), Monthly long 2% (Avg Out), Daily 2 short 0.25% (ALT), 6-month-low stocks 0.25% (Avg Out). 6-month-low crypto is off. With the 2x cap a trade is skipped when open positions would pass 200% of equity.</li>
+    <li><b>Method.</b> Each mix is one full portfolio backtest, run in your browser by the same engine as the Combined Backtest page. The regression is ordinary least squares across the 31 mixes: outcome = base + one 0/1 term per sleeve (plus one term per pair in the pairs model). Sharpe is the mean over the standard deviation of calendar-year returns. Max drawdown is measured on closed trades.</li>
+    <li><b>Read with care.</b> The 31 mixes share trades, so the t-values overstate certainty. Sleeves share capital and the margin cap, so contributions are not fully additive. The ticker list is today's, which flatters history (survivorship). Closed-trade drawdown understates lows inside open trades.</li>
+  </ul>
+  <footer>Backtest of rule-based signals on historical prices. Hypothetical results, not a track record, and not investment advice.</footer>
+</div>
+<div id="tip" hidden></div>
+<script>
+/* combined-engine.js, the same engine as the Combined Backtest page */
+// Combined backtest engine (browser). Results are computed on demand.
+(function(){
+if(window.CombinedEngine) return;
+const E = {
+  // rows: [tf, entry, exit, altExit, avgExit, shares, price, risk, pnl, altPnl, avgPnl]
+  load(rows, tfs){ this.trades=rows.map((r,i)=>({i, tf:tfs[r[0]], entry:r[1], exit:r[2], altExit:r[3], avgExit:r[4], shares:r[5], price:r[6], risk:r[7], pnl:r[8], altPnl:r[9], avgPnl:r[10], frac:r[11]===1, asset:r[12], sales:r[13]||null, dd:r[14]||null})); },
+  sleevePack(r, y0, y1, sleeves){ const S=r.sleeves, by={}; r.events.forEach(ev=>{ (by[ev.tf]=by[ev.tf]||new Map()).set(ev.d,(by[ev.tf].get(ev.d)||0)+ev.pnl); });
+    const o={}; for(const tf of sleeves){ const an=S.annual[tf]||{}, arr=[]; for(let y=y0;y<=y1;y++) arr.push(Math.round(an[y]||0));
+      let c=0; const cur=[[r.start,0]]; [...(by[tf]||new Map()).entries()].sort((x,z)=>x[0]-z[0]).forEach(([d,v])=>{ c+=v; cur.push([d,Math.round(c)]); });
+      o[tf]={taken:S.taken[tf]||0, missed:S.missed[tf]||0, pnl:Math.round(S.pnl[tf]||0), wins:S.wins[tf]||0, gp:Math.round(S.gp[tf]||0), gl:Math.round(S.gl[tf]||0), y0, ann:arr, curve:cur}; }
+    return o; },
+  trades: [],
+  ser(s){ const [m,d,y]=s.split('/').map(Number); return Math.round(Date.UTC(y,m-1,d)/86400000)+25569; },
+  yr(s){ return new Date((s-25569)*86400000).getUTCFullYear(); },
+  mo(s){ return new Date((s-25569)*86400000).getUTCMonth(); },
+  parse(csv){
+    const rows=csv.split(/\r?\n/).slice(1).map(l=>l.split(',')).filter(r=>r[0]&&['daily','weekly','2-week','monthly'].includes(r[0]));
+    this.trades=rows.map((r,i)=>({i, tf:r[0], asset:r[1], entry:this.ser(r[2]), exit:this.ser(r[3]), risk:+r[5], shares:+r[6], price:+r[8], pnl:+r[13], altPnl:+r[31], altExit:+r[32]}));
+    return this.trades;
+  },
+  // Sizing: floor(fileShares × w × equity / fileRisk); equity = closed balance + time-linear unrealized P&L on open positions.
+  // Margin: skip when open entry-notional + new notional > cap × equity (cap 0 = unlimited).
+  // Same-day order: by exit date (for the chosen mode), then file order.
+  run(sleeves, w, cap, mode, startBal, eraStart, wantLog){
+    const tlog= wantLog? [] : null;
+    const md=t=> typeof mode==='object'? (mode[t.tf]||'reg') : mode;
+    const ex=t=>{ const m=md(t); return m==='alt'? t.altExit : m==='avg'? t.avgExit : t.exit; }, pn=t=>{ const m=md(t); return m==='alt'? t.altPnl : m==='avg'? t.avgPnl : t.pnl; };
+    const list=this.trades.filter(t=>sleeves.includes(t.tf)&&t.entry>=eraStart)
+      .sort((a,b)=>a.entry-b.entry || ex(a)-ex(b) || a.i-b.i);
+    let bal=startBal, open=[], taken=0, missed=0, wins=0, losses=0, gp=0, gl=0;
+    const events=[], cnt={}; // events: {d, pnl, tf}; cnt: tf -> monthKey -> [taken, missed]
+    const missedBy={}, takenBy={}, pnlBy={}, winsBy={}, lossesBy={}, takenY={}, missedY={}, annBy={}, gpBy={}, glBy={};
+    const close=(d)=>{ open.sort((a,b)=>a.ex-b.ex); while(open.length&&open[0].ex<=d){ const x=open.shift(); bal+=x.p; events.push({d:x.ex, pnl:x.p, tf:x.tf});
+      pnlBy[x.tf]=(pnlBy[x.tf]||0)+x.p; const yy=this.yr(x.ex); annBy[x.tf]=annBy[x.tf]||{}; annBy[x.tf][yy]=(annBy[x.tf][yy]||0)+x.p;
+      if(x.p>0){wins++; gp+=x.p; winsBy[x.tf]=(winsBy[x.tf]||0)+1; gpBy[x.tf]=(gpBy[x.tf]||0)+x.p;} else { losses++; lossesBy[x.tf]=(lossesBy[x.tf]||0)+1; if(x.p<0){ gl-=x.p; glBy[x.tf]=(glBy[x.tf]||0)-x.p; } } } };
+    for(const t of list){
+      close(t.entry);
+      const fr=x=>Math.min(1,(t.entry-x.en)/Math.max(1,x.ex-x.en));
+      const eq=bal+open.reduce((s,x)=>s+x.p*fr(x),0);
+      const rk= typeof w==='object'? (w[t.tf]||0) : w;
+      let sh= (eq<=0||!rk)? 0 : t.shares*(rk>=1? rk : rk*eq)/t.risk; if(!t.frac) sh=Math.floor(sh);
+      const sh0=sh, want= rk>=1? rk : rk*eq;
+      if(cap){ const openNot=open.reduce((s,x)=>s+x.n,0); if(openNot+sh*t.price>cap*eq) sh=0; }
+      const y=this.yr(t.entry), mk=y*12+this.mo(t.entry), cc=(cnt[t.tf]=cnt[t.tf]||{}), cv=(cc[mk]=cc[mk]||[0,0]);
+      if(!(sh>0)||(!t.frac&&sh<1)){ if(tlog) tlog.push({t, m:md(t), miss: (sh0>0&&(t.frac||sh0>=1))? 'margin' : 'size', risk:want, eq}); cv[1]++; missed++; missedBy[t.tf]=(missedBy[t.tf]||0)+1; missedY[y]=(missedY[y]||0)+1; continue; }
+      if(tlog) tlog.push({t, m:md(t), sh, risk:sh*t.risk/t.shares, pnl:sh*pn(t)/t.shares, ex:ex(t), eq}); cv[0]++; open.push({ex:ex(t), p:sh*pn(t)/t.shares, n:sh*t.price, en:t.entry, tf:t.tf}); taken++; takenBy[t.tf]=(takenBy[t.tf]||0)+1; takenY[y]=(takenY[y]||0)+1;
+    }
+    close(1e9);
+    const start=list.length? list[0].entry : eraStart;
+    const end=events.length? Math.max(...events.map(e=>e.d)) : start;
+    return { final:bal, tlog, cnt, taken, missed, wins, losses, gp, gl, events, start, end, list, takenY, missedY, sleeves:{taken:takenBy, missed:missedBy, pnl:pnlBy, wins:winsBy, losses:lossesBy, gp:gpBy, gl:glBy, annual:annBy} };
+  },
+  // Stats in the dashboard's schema. events must be sorted by date (they are, closes happen in exit order).
+  stats(r, startBal, perEvent){
+    const ev=r.events.slice();  // already in close order
+    const byDate=new Map(); ev.forEach(e=>byDate.set(e.d,(byDate.get(e.d)||0)+e.pnl));
+    const ent=[...byDate.entries()].sort((a,b)=>a[0]-b[0]);
+    const curve=[[r.start,startBal]]; let bal=startBal;
+    { let lastD=r.start, lastV=startBal;
+      ent.forEach(([d,p],i)=>{ bal+=p; if(i===ent.length-1 || Math.abs(bal-lastV)/lastV>=0.002 || d-lastD>=21){ curve.push([d,Math.round(bal)]); lastD=d; lastV=bal; } }); }
+    const y0=this.yr(r.start), y1=this.yr(r.end);
+    const yearOpen={}; { let b=startBal, k=0; for(let y=y0;y<=y1;y++){ const jan=Math.round(Date.UTC(y,0,1)/86400000)+25569; while(k<ent.length&&ent[k][0]<jan){ b+=ent[k][1]; k++; } yearOpen[y]=b; } }
+    const yPnl={}, yDD={}, mPnl={}, mDD={};
+    for(let y=y0;y<=y1;y++){ yPnl[y]=0; yDD[y]=0; mPnl[y]=Array(12).fill(null); mDD[y]=Array(12).fill(null); }
+    let peak=startBal, maxDD=0, runBal=startBal, curY=null, yPk=startBal, mPk=startBal, mKey=null;
+    // overall max DD is measured per closed position; year/month DD per exit date
+    { let b=startBal, pk=startBal; ev.forEach(e=>{ b+=e.pnl; if(b>pk) pk=b; maxDD=Math.max(maxDD,(pk-b)/pk); }); }
+    for(const [d,p] of ent){ const y=this.yr(d), m=this.mo(d);
+      if(y!==curY){ curY=y; yPk=yearOpen[y]; }
+      const mk=y*12+m; if(mk!==mKey){ mKey=mk; mPk=runBal; }
+      runBal+=p;
+            if(runBal>yPk) yPk=runBal; yDD[y]=Math.max(yDD[y],(yPk-runBal)/yPk);
+      if(runBal>mPk) mPk=runBal; const mdd=(mPk-runBal)/mPk;
+      mPnl[y][m]=(mPnl[y][m]||0)+p; mDD[y][m]=Math.max(mDD[y][m]||0,mdd); yPnl[y]+=p; }
+    const bp=v=>Math.round(v*10000);
+    const annual=[], monthsArr=[]; let allMonthDD=0, best=-Infinity, worst=Infinity;
+    for(let y=y0;y<=y1;y++){ const open=yearOpen[y], endB=y<y1? yearOpen[y+1] : r.final;
+      for(let m=0;m<12;m++){ const ms=Math.round(Date.UTC(y,m,1)/86400000)+25569, me=Math.round(Date.UTC(y,m+1,1)/86400000)+25569-1;
+        if(me>=r.start&&ms<=r.end){ if(mPnl[y][m]==null) mPnl[y][m]=0; if(mDD[y][m]==null) mDD[y][m]=0; } }
+      const wm=Math.max(0,...mDD[y].filter(v=>v!=null));
+      annual.push({y, start:Math.round(open), end:Math.round(endB), pnl:Math.round(yPnl[y]), ret:bp(yPnl[y]/open), dd:bp(yDD[y]), worstMonthDD:bp(wm), taken:r.takenY[y]||0, missed:r.missedY[y]||0});
+      monthsArr.push({y, m:mPnl[y].map(v=>v==null?null:Math.round(v)), dd:mDD[y].map(v=>v==null?null:bp(v))});
+      allMonthDD=Math.max(allMonthDD,wm);
+      mPnl[y].forEach(v=>{ if(v!=null){ best=Math.max(best,v); worst=Math.min(worst,v); } }); }
+    const yrs=(r.end-r.start)/365.25, cagr= r.final>0? Math.pow(r.final/startBal,1/yrs)-1 : -1, pf=r.gl>0? r.gp/r.gl : null;
+    return { final:Math.round(r.final), taken:r.taken, missed:r.missed, wins:r.wins, losses:r.taken-r.wins, curve, start:r.start, end:r.end,
+      winRate:+(r.taken? r.wins/r.taken:0).toFixed(4), cagr:+cagr.toFixed(5), mar: maxDD>0? +(cagr/maxDD).toFixed(3):null,
+      pf: pf!=null? +pf.toFixed(3):null, profitFactor: pf!=null? +pf.toFixed(3):null,
+      maxDD:+maxDD.toFixed(4), worstMonthDD:bp(allMonthDD), bestMonthPnl:Math.round(best), worstMonthPnl:Math.round(worst), months:monthsArr, annual };
+  }
+};
+
+window.CombinedEngine=E;
+})();
+
+</script>
+<script>
+"use strict";
+const RAW = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/signals-data/';
+const K = ['daily','weekly','monthly','short','sixmo'];
+const AB = {daily:'D2 Long', weekly:'Wk Long', monthly:'Mo Long', short:'D2 Short', sixmo:'6mo Stocks'};
+const CFG = {daily:[0.005,'avg'], weekly:[0.0125,'avg'], monthly:[0.02,'avg'], short:[0.0025,'alt'], sixmo:[0.0025,'avg']};
+const SB = 400000, ERA = 36526, CAPS = [[2,'2x cap'],[0,'No cap']];
+const MET = {cagr:['CAGR',1], maxDD:['Max drawdown',1], mar:['MAR',0], sharpeAnn:['Sharpe',0], worstYear:['Worst year',1], pf:['Profit factor',0], winRate:['Win rate',1]};
+const REGM = ['cagr','maxDD','mar','sharpeAnn','worstYear'];
+const POS = '#338ced', NEG = '#e76624', BAR = '#d28e05', INK = '#f3ece3', DIM = '#b5a596', GRID = '#2c1f14', PANEL = '#1c110b';
+const SEQ = ['#1d4f8c','#2a69b8','#338ced','#6aaef5','#a6cffa'];      // 1..5 sleeves, dark to light
+const S = {cap:2, cm:'cagr', model:'main', rm:'mar', rn:'all', ann:31, sort:'mar', dir:-1, shut:new Set()};
+let R = null, DATA = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN = n => Number(n).toLocaleString('en-US');
+const fv = (m, v, signed) => v == null || !isFinite(v) ? '—' : (signed && v > 0 ? '+' : '') + (MET[m][1] ? (v*100).toFixed(1) + '%' : (+v).toFixed(2));
+const fc = (m, v) => (v > 0 ? '+' : '') + (MET[m][1] ? (v*100).toFixed(1) + ' pts' : (+v).toFixed(2));
+const money = v => v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + fmtN(Math.round(v));
+const nameOf = mask => K.filter((k, i) => mask & (1 << i)).map(k => AB[k]).join(' + ');
+const shortName = mask => mask === 31 ? 'All five' : nameOf(mask);
+const bits = mask => K.reduce((a, k, i) => a + ((mask >> i) & 1), 0);
+
+/* ----------------------------------------------------------- the analysis */
+function runMix(E, mask, cap){
+  const sl = K.filter((k, i) => mask & (1 << i)), w = {}, mode = {};
+  sl.forEach(k => { w[k] = CFG[k][0]; mode[k] = CFG[k][1]; });
+  const r = E.run(sl, w, cap, mode, SB, ERA), s = E.stats(r, SB);
+  const ann = s.annual.map(a => a.ret/10000), mean = ann.reduce((a, b) => a + b, 0)/ann.length;
+  const sd = Math.sqrt(ann.reduce((a, b) => a + (b - mean)**2, 0)/Math.max(1, ann.length - 1));
+  const monthly = []; let b = SB; s.months.forEach(M => M.m.forEach((v, i) => { if (v != null) { monthly.push([M.y*100 + i + 1, v/b]); b += v; } }));
+  return {mask, cap, n:sl.length, final:s.final, cagr:s.cagr, maxDD:s.maxDD, mar:s.mar, pf:s.pf, winRate:s.winRate, taken:s.taken, missed:s.missed,
+          worstYear:Math.min(...ann), negYears:ann.filter(x => x < 0).length, sharpeAnn:sd ? mean/sd : null, annual:s.annual.map(a => [a.y, a.ret/10000, a.dd/10000]), monthly};
+}
+function inv(A){ const n = A.length, M = A.map((r, i) => r.concat(Array.from({length:n}, (_, j) => i === j ? 1 : 0)));
+  for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-12) return null; [M[c], M[p]] = [M[p], M[c]]; const d = M[c][c]; for (let j = 0; j < 2*n; j++) M[c][j] /= d;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f) for (let j = 0; j < 2*n; j++) M[r][j] -= f*M[c][j]; } }
+  return M.map(r => r.slice(n)); }
+function ols(X, y){ const n = X.length, p = X[0].length, XtX = Array.from({length:p}, (_, i) => Array.from({length:p}, (_, j) => X.reduce((a, r) => a + r[i]*r[j], 0)));
+  const I = inv(XtX); if (!I) return null; const Xty = Array.from({length:p}, (_, i) => X.reduce((a, r, k) => a + r[i]*y[k], 0));
+  const b = I.map(r => r.reduce((a, v, j) => a + v*Xty[j], 0)), e = y.map((v, k) => v - X[k].reduce((a, x, j) => a + x*b[j], 0));
+  const sse = e.reduce((a, v) => a + v*v, 0), ym = y.reduce((a, v) => a + v, 0)/n, sst = y.reduce((a, v) => a + (v - ym)**2, 0), s2 = sse/(n - p);
+  const se = I.map((r, i) => Math.sqrt(Math.max(0, s2*r[i]))), r2 = 1 - sse/sst;
+  return {b, se, t:b.map((v, i) => se[i] ? v/se[i] : 0), r2, adj:1 - (1 - r2)*(n - 1)/(n - p)}; }
+const PAIRS = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) PAIRS.push([i, j]);
+const TERMS = {main:K.map(k => AB[k]), inter:K.map(k => AB[k]).concat(PAIRS.map(([i, j]) => AB[K[i]] + ' × ' + AB[K[j]]))};
+function analyse(rows){
+  const out = {reg:{}, corr:null};
+  CAPS.forEach(([cap]) => { const rs = rows.filter(r => r.cap === cap), X1 = rs.map(r => [1].concat(K.map((k, i) => (r.mask >> i) & 1)));
+    const X2 = X1.map(x => x.concat(PAIRS.map(([i, j]) => x[1 + i]*x[1 + j]))); out.reg[cap] = {};
+    REGM.forEach(m => { const y = rs.map(r => r[m] == null ? 0 : r[m]); out.reg[cap][m] = {main:ols(X1, y), inter:ols(X2, y)}; }); });
+  const solo = K.map((k, i) => new Map(rows.find(r => r.cap === 2 && r.mask === (1 << i)).monthly)), months = [...new Set(solo.flatMap(m => [...m.keys()]))].sort();
+  const cols = solo.map(m => months.map(x => m.get(x) || 0)), mean = c => c.reduce((a, b) => a + b, 0)/c.length;
+  out.corr = cols.map(a => cols.map(b => { const ma = mean(a), mb = mean(b); let sab = 0, sa = 0, sb2 = 0; a.forEach((v, i) => { sab += (v - ma)*(b[i] - mb); sa += (v - ma)**2; sb2 += (b[i] - mb)**2; }); return sa && sb2 ? sab/Math.sqrt(sa*sb2) : 0; }));
+  return out; }
+
+/* ------------------------------------------------------------- charts (SVG) */
+const T = (x, y, s, o) => `<text x="${x}" y="${y}" ${o||''}>${esc(s)}</text>`;
+const MONO = 'font-family="IBM Plex Mono,monospace"';
+function divH(rows, o){            // rows: [{label, value, text, tip}] bars from a zero line, +/- coloured
+  const W = o.w, lw = o.lw ? Math.min(o.lw, W*0.5) : Math.min(200, Math.max(110, W*0.28)), rh = 24, H = rows.length*rh + 8, pw = W - lw - 12;
+  const lo = Math.min(0, ...rows.map(r => r.value)), hi = Math.max(0, ...rows.map(r => r.value)), span = (hi - lo) || 1, padL = lo < 0 ? 118 : 0, padR = hi > 0 ? 118 : 0;
+  const sx = v => lw + padL + (pw - padL - padR)*(v - lo)/span, x0 = sx(0); let g = `<line x1="${x0}" x2="${x0}" y1="2" y2="${H-2}" stroke="${DIM}" stroke-opacity=".5"/>`;
+  rows.forEach((r, i) => { const y = 4 + i*rh, x1 = sx(r.value), a = Math.min(x0, x1), bw = Math.max(1.5, Math.abs(x1 - x0)), col = o.mono ? BAR : (r.value >= 0 ? POS : NEG);
+    g += T(lw - 10, y + rh/2 + 4, r.label, `text-anchor="end" font-size="12.5" fill="${INK}"${r.bold ? ' font-weight="700"' : ''}`)
+       + `<rect x="${a}" y="${y+3}" width="${bw}" height="${rh-7}" rx="3" fill="${col}"/>`
+       + T(r.value >= 0 ? x1 + 7 : x1 - 7, y + rh/2 + 4, r.text, `text-anchor="${r.value >= 0 ? 'start' : 'end'}" font-size="11.5" fill="${DIM}" ${MONO}`)
+       + `<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-tip="${esc(r.tip)}"/>`; });
+  return {w:W, h:H, body:g}; }
+function scatter(pts, o){          // pts: [{x, y, n, label, tip, mark}]
+  const W = o.w, H = Math.min(430, Math.max(300, W*0.42)), L = 52, B = 40, Tm = 16, Rm = 20, pw = W - L - Rm, ph = H - B - Tm;
+  const nice = (lo, hi) => { const s = Math.pow(10, Math.floor(Math.log10((hi - lo) || 1)))/2; return [Math.floor(lo/s)*s, Math.ceil(hi/s)*s, s]; };
+  const [x0, x1, xs] = nice(Math.min(...pts.map(p => p.x))*0.95, Math.max(...pts.map(p => p.x))*1.03), [y0, y1, ys] = nice(Math.min(0, ...pts.map(p => p.y)), Math.max(...pts.map(p => p.y))*1.05);
+  const sx = v => L + pw*(v - x0)/(x1 - x0), sy = v => Tm + ph - ph*(v - y0)/(y1 - y0); let g = '';
+  for (let v = y0; v <= y1 + 1e-9; v += ys*2) g += `<line x1="${L}" x2="${W-Rm}" y1="${sy(v)}" y2="${sy(v)}" stroke="${GRID}"/>` + T(L - 8, sy(v) + 4, (v*100).toFixed(0) + '%', `text-anchor="end" font-size="11" fill="${DIM}" ${MONO}`);
+  for (let v = x0; v <= x1 + 1e-9; v += xs*2) g += `<line y1="${Tm}" y2="${Tm+ph}" x1="${sx(v)}" x2="${sx(v)}" stroke="${GRID}"/>` + T(sx(v), H - B + 16, (v*100).toFixed(0) + '%', `text-anchor="middle" font-size="11" fill="${DIM}" ${MONO}`);
+  g += T(L + pw/2, H - 6, 'Max drawdown (lower is better)', `text-anchor="middle" font-size="12" fill="${DIM}"`) + `<text transform="translate(13 ${Tm+ph/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="${DIM}">CAGR</text>`;
+  pts.slice().sort((a, b) => a.n - b.n).forEach(p => { g += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.mark ? 7 : 5.5}" fill="${SEQ[p.n-1]}" stroke="${PANEL}" stroke-width="2"/>`; });
+  const placed = [];
+  pts.filter(p => p.label).forEach(p => { let x = sx(p.x) + 10, y = sy(p.y) + 4, anchor = 'start'; const wEst = p.label.length*6.4;
+    if (x + wEst > W - 4) { x = sx(p.x) - 10; anchor = 'end'; }
+    const box = [anchor === 'start' ? x : x - wEst, y - 11, wEst, 14]; if (placed.some(q => box[0] < q[0] + q[2] && q[0] < box[0] + box[2] && box[1] < q[1] + q[3] && q[1] < box[1] + box[3])) return; placed.push(box);
+    g += T(x, y, p.label, `text-anchor="${anchor}" font-size="11.5" fill="${INK}"`); });
+  pts.forEach(p => { g += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="12" fill="transparent" data-tip="${esc(p.tip)}"/>`; });
+  return {w:W, h:H, body:g}; }
+function grid(C, o){               // 5x5 correlations, blue = move together, orange = offset
+  const W = o.w, lw = 100, cell = Math.min(86, (W - lw - 10)/5), H = cell*5 + 34; let g = '';
+  const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(1 + i, 2), 16)*(1 - t) + parseInt(b.substr(1 + i, 2), 16)*t).toString(16).padStart(2, '0')).join('');
+  K.forEach((k, j) => { g += T(lw + j*cell + cell/2, 18, AB[k], `text-anchor="middle" font-size="11.5" fill="${DIM}"`); });
+  K.forEach((k, i) => { g += T(lw - 10, 28 + i*cell + cell/2 + 4, AB[k], `text-anchor="end" font-size="12.5" fill="${INK}"`);
+    K.forEach((k2, j) => { const v = C[i][j], t = i === j ? 0 : Math.min(1, Math.abs(v)/0.3), col = i === j ? '#2c1f14' : mix('#3a3632', v >= 0 ? POS : NEG, t);
+      g += `<rect x="${lw + j*cell + 1}" y="${28 + i*cell + 1}" width="${cell-2}" height="${cell-2}" rx="4" fill="${col}" data-tip="${esc(AB[k] + ' vs ' + AB[k2] + ': ' + v.toFixed(2))}"/>`
+         + T(lw + j*cell + cell/2, 28 + i*cell + cell/2 + 4, i === j ? '—' : (v > 0 ? '+' : '') + v.toFixed(2), `text-anchor="middle" font-size="12.5" font-weight="600" fill="${INK}" ${MONO} pointer-events="none"`); }); });
+  return {w:Math.min(W, lw + cell*5 + 10), h:H, body:g}; }
+function barYears(rows, o){        // rows: [[year, ret, dd]]
+  const W = o.w, H = 260, L = 46, B = 26, Tm = 18, pw = W - L - 8, ph = H - B - Tm, lo = Math.min(0, ...rows.map(r => r[1])), hi = Math.max(0.01, ...rows.map(r => r[1]));
+  const step0 = (hi - lo)/5, mag = Math.pow(10, Math.floor(Math.log10(step0))), st = [1, 2, 2.5, 5, 10].map(m => m*mag).find(s => s >= step0), y0 = Math.floor(lo/st)*st, y1 = Math.ceil(hi/st)*st;
+  const sy = v => Tm + ph - ph*(v - y0)/(y1 - y0), step = pw/rows.length, bw = Math.max(3, Math.min(34, step - 3)); let g = '';
+  for (let v = y0; v <= y1 + 1e-9; v += st) g += `<line x1="${L}" x2="${W-8}" y1="${sy(v)}" y2="${sy(v)}" stroke="${Math.abs(v) < 1e-9 ? DIM : GRID}" stroke-opacity="${Math.abs(v) < 1e-9 ? .6 : 1}"/>` + T(L - 7, sy(v) + 4, (v*100).toFixed(0) + '%', `text-anchor="end" font-size="11" fill="${DIM}" ${MONO}`);
+  const every = Math.ceil(rows.length/Math.max(1, Math.floor(pw/40)));
+  rows.forEach((r, i) => { const x = L + i*step + (step - bw)/2, a = sy(Math.max(0, r[1])), h = Math.max(1.5, Math.abs(sy(r[1]) - sy(0)));
+    g += `<rect x="${x}" y="${a}" width="${bw}" height="${h}" rx="3" fill="${r[1] >= 0 ? POS : NEG}"/>`;
+    if (i % every === 0) g += T(x + bw/2, H - 8, String(r[0]).slice(2), `text-anchor="middle" font-size="11" fill="${DIM}" ${MONO}`);
+    if (step >= 36) g += T(x + bw/2, r[1] >= 0 ? a - 4 : a + h + 11, (r[1]*100).toFixed(0), `text-anchor="middle" font-size="10.5" fill="${INK}" ${MONO}`);
+    g += `<rect x="${L + i*step}" y="${Tm}" width="${step}" height="${ph+B}" fill="transparent" data-tip="${esc(r[0] + ': return ' + (r[1]*100).toFixed(1) + '%, worst drawdown in the year ' + (r[2]*100).toFixed(1) + '%')}"/>`; });
+  return {w:W, h:H, body:g}; }
+const svgOf = c => `<svg style="max-width:${Math.ceil(c.w)}px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.w} ${c.h}" font-family="IBM Plex Sans,system-ui,sans-serif" role="img">${c.body}</svg>`;
+function wrapText(t, max){ const out = []; let line = ''; String(t).split(/\s+/).forEach(w => { if ((line + ' ' + w).trim().length > max) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); }); if (line) out.push(line); return out; }
+const CH = {};
+function png(id){ const c = CH[id]; if (!c) return; const W = 1100, ch = c.draw(W - 60), head = wrapText(c.title, 68), sub = wrapText(c.sub, 118); let y = 46, g = '';
+  head.forEach(l => { g += T(30, y, l, `font-size="26" font-weight="700" fill="${INK}"`); y += 32; }); y -= 6; sub.forEach(l => { g += T(30, y, l, `font-size="15" fill="${DIM}"`); y += 21; });
+  if (c.legend) { let x = 30; y += 8; c.legend.forEach(([col, l]) => { g += `<rect x="${x}" y="${y-11}" width="12" height="12" rx="3" fill="${col}"/>` + T(x + 18, y, l, `font-size="13.5" fill="${DIM}"`); x += 36 + l.length*7.4; }); y += 12; }
+  y += 14; const H = y + ch.h + 46;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial,sans-serif"><rect width="${W}" height="${H}" fill="${PANEL}"/>${g}<g transform="translate(30 ${y})">${ch.body.replace(/IBM Plex Mono,monospace/g, 'Menlo,Consolas,monospace')}</g>${T(30, H - 16, 'machinesandmoney.xyz/sleeve-regression · ' + capLab() + ' · trades through ' + (DATA.through || ''), `font-size="12" fill="${DIM}"`)}</svg>`;
+  const img = new Image(); img.onload = () => { const cv = document.createElement('canvas'); cv.width = W*2; cv.height = H*2; const x = cv.getContext('2d'); x.scale(2, 2); x.drawImage(img, 0, 0);
+    cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sleeve-regression-' + id + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+
+/* ---------------------------------------------------------------- sections */
+const capLab = () => CAPS.find(c => c[0] === S.cap)[1];
+const chips = (act, opts, cur) => opts.map(([v, l]) => `<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join('');
+const legendHtml = L => `<div class="legend">${L.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
+function sec(id, kick, c, body, extra){ CH[id] = c;
+  return `<section class="sec${S.shut.has(id) ? ' shut' : ''}" id="s-${id}"><div class="sh"><div><div class="kick">${kick}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p></div>`
+    + `<div class="acts">${c.draw ? `<button class="btn" data-png="${id}">&darr; PNG</button>` : ''}<button class="btn" data-tog="${id}">${S.shut.has(id) ? 'Show' : 'Hide'}</button></div></div><div class="sb">${body}${c.draw ? `<div class="chart">${svgOf(c.draw(extra))}</div>` : ''}</div></section>`; }
+function render(){
+  const w = Math.max(300, Math.min(1200, $('#app').clientWidth - 38)), rows = R.rows.filter(r => r.cap === S.cap), byMar = rows.slice().sort((a, b) => (b.mar||0) - (a.mar||0)), best = byMar[0], all = rows.find(r => r.mask === 31);
+  $('#capChips').innerHTML = chips('cap', CAPS, S.cap);
+  $('#tiles').innerHTML = `<div class="tile wide"><b>${esc(shortName(best.mask))}</b><span>best mix by MAR, ${capLab()}</span></div>` + [[fv('cagr', best.cagr), 'CAGR'], [fv('maxDD', best.maxDD), 'max drawdown'], [fv('mar', best.mar), 'MAR (CAGR ÷ drawdown)'], [fv('sharpeAnn', best.sharpeAnn), 'Sharpe, yearly'], [money(best.final), 'final from $400K'], [fmtN(best.taken), 'trades taken']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  let h = '';
+  /* 1 coefficients */
+  const reg = R.an.reg[S.cap][S.cm][S.model], terms = TERMS[S.model], lab = MET[S.cm][0];
+  if (reg) { const co = terms.map((t, i) => ({label:t, value:reg.b[i + 1], text:fc(S.cm, reg.b[i + 1]) + '  t ' + reg.t[i + 1].toFixed(1), tip:t + ': ' + fc(S.cm, reg.b[i + 1]) + ' to ' + lab + ' (t ' + reg.t[i + 1].toFixed(1) + ')'}));
+    const top = co.slice(0, 5).sort((a, b) => Math.abs(b.value) - Math.abs(a.value))[0];
+    h += sec('coef', 'Regression', {title:'What each sleeve adds to ' + lab, sub:`Average change in ${lab} from switching a sleeve on, across the 31 mixes (${capLab()}). ${top.label} moves it most among single sleeves: ${fc(S.cm, top.value)}. Fit R² ${reg.r2.toFixed(2)}${S.cm === 'maxDD' ? '. For drawdown, a positive bar is worse.' : '.'}`, legend:[[POS, 'Raises ' + lab], [NEG, 'Lowers ' + lab]], draw:w2 => divH(co, {w:w2})},
+      `<div class="tools"><span class="lab">Outcome</span>${chips('cm', REGM.map(m => [m, MET[m][0]]), S.cm)}<span class="gap"></span><span class="lab">Model</span>${chips('model', [['main', 'Sleeves only'], ['inter', 'Sleeves + pairs']], S.model)}</div>` + legendHtml([[POS, 'Raises ' + lab], [NEG, 'Lowers ' + lab]]), w); }
+  /* 2 ranked */
+  const rk = rows.filter(r => S.rn === 'all' || r.n === +S.rn).sort((a, b) => S.rm === 'maxDD' ? a.maxDD - b.maxDD : (b[S.rm]||0) - (a[S.rm]||0));
+  const rl = MET[S.rm][0];
+  h += sec('rank', 'All mixes', {title:shortName(rk[0].mask) + (S.rm === 'maxDD' ? ' has the smallest drawdown' : ' ranks first on ' + rl), sub:`${rk.length} mixes ranked by ${rl}, ${capLab()}. All five sleeves together: ${fv(S.rm, all[S.rm])}.`, draw:w2 => divH(rk.map(r => ({label:shortName(r.mask), bold:r.mask === 31, value:r[S.rm]||0, text:fv(S.rm, r[S.rm]), tip:nameOf(r.mask) + ' · CAGR ' + fv('cagr', r.cagr) + ', max DD ' + fv('maxDD', r.maxDD) + ', MAR ' + fv('mar', r.mar)})), {w:w2, mono:true, lw:310})},
+    `<div class="tools"><span class="lab">Rank by</span>${chips('rm', ['mar','cagr','maxDD','sharpeAnn','pf','worstYear'].map(m => [m, MET[m][0]]), S.rm)}<span class="gap"></span><span class="lab">Sleeves in mix</span>${chips('rn', [['all','Any'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']], S.rn)}</div>`, w);
+  /* 3 scatter */
+  const lbl = new Set(byMar.slice(0, 4).map(r => r.mask).concat([31], K.map((k, i) => 1 << i)));
+  const sl = SEQ.map((c, i) => [c, (i + 1) + (i ? ' sleeves' : ' sleeve')]);
+  h += sec('scatter', 'Return vs risk', {title:'Return against drawdown for all 31 mixes', sub:`Each dot is one mix (${capLab()}). Up and to the left is better. Single sleeves earn ${fv('cagr', Math.min(...rows.filter(r => r.n === 1).map(r => r.cagr)))} to ${fv('cagr', Math.max(...rows.filter(r => r.n === 1).map(r => r.cagr)))} a year; all five earn ${fv('cagr', all.cagr)} with a ${fv('maxDD', all.maxDD)} drawdown.`, legend:sl, draw:w2 => scatter(rows.map(r => ({x:r.maxDD, y:r.cagr, n:r.n, mark:r.mask === 31, label:lbl.has(r.mask) ? shortName(r.mask) : '', tip:nameOf(r.mask) + ' · CAGR ' + fv('cagr', r.cagr) + ', max DD ' + fv('maxDD', r.maxDD) + ', MAR ' + fv('mar', r.mar)})), {w:w2})}, legendHtml(sl), w);
+  /* 4 correlation */
+  const C = R.an.corr; let lo = [1, 0, 0]; C.forEach((r, i) => r.forEach((v, j) => { if (i < j && v < lo[0]) lo = [v, i, j]; }));
+  const off = [].concat(...C.map((r, i) => r.filter((v, j) => i < j)));
+  h += sec('corr', 'Correlation', {title:Math.max(...off.map(Math.abs)) < 0.3 ? 'The sleeves barely move together month to month' : 'How the sleeves move together month to month', sub:`Correlation of monthly returns, each sleeve run alone (2x cap), 2000 onward. Pairs range from ${Math.min(...off).toFixed(2)} to ${Math.max(...off) > 0 ? '+' : ''}${Math.max(...off).toFixed(2)}; the most offsetting pair is ${AB[K[lo[1]]]} and ${AB[K[lo[2]]]}.`, legend:[[POS, 'Move together'], [NEG, 'Offset each other']], draw:w2 => grid(C, {w:Math.min(w2, 560)})}, legendHtml([[POS, 'Move together'], [NEG, 'Offset each other']]), w);
+  /* 5 annual */
+  const am = rows.find(r => r.mask === +S.ann) || all, neg = am.annual.filter(a => a[1] < 0), worst = am.annual.slice().sort((a, b) => a[1] - b[1])[0];
+  h += sec('annual', 'Year by year', {title:shortName(am.mask) + ': ' + neg.length + ' down year' + (neg.length === 1 ? '' : 's') + ' out of ' + am.annual.length, sub:`Calendar-year returns, ${capLab()}. Worst year ${worst[0]} at ${fv('cagr', worst[1])}; ${am.annual[am.annual.length-1][0]} is a part year.`, legend:[[POS, 'Up year'], [NEG, 'Down year']], draw:w2 => barYears(am.annual, {w:w2})},
+    `<div class="tools"><span class="lab">Mix</span><select id="annSel" aria-label="Mix">${byMar.map(r => `<option value="${r.mask}"${r.mask === am.mask ? ' selected' : ''}>${esc(shortName(r.mask))}</option>`).join('')}</select></div>` + legendHtml([[POS, 'Up year'], [NEG, 'Down year']]), w);
+  /* 6 table */
+  const cols = [['mar','MAR'],['cagr','CAGR'],['maxDD','Max DD'],['sharpeAnn','Sharpe'],['pf','PF'],['winRate','Win %'],['worstYear','Worst yr'],['negYears','Down yrs'],['taken','Taken'],['missed','Skipped'],['final','Final']];
+  const ts = rows.slice().sort((a, b) => S.sort === 'name' ? S.dir*nameOf(a.mask).localeCompare(nameOf(b.mask)) : S.dir*((a[S.sort]||0) - (b[S.sort]||0)));
+  const ar = k => S.sort === k ? (S.dir > 0 ? ' ▲' : ' ▼') : '';
+  h += sec('table', 'Table', {title:'Every mix, every number', sub:`All 31 mixes, ${capLab()}. Click a column to sort.`},
+    `<div class="tw"><table><tr><th data-s="name" tabindex="0">Mix${ar('name')}</th>${cols.map(([k, l]) => `<th class="n" data-s="${k}" tabindex="0">${l}${ar(k)}</th>`).join('')}</tr>`
+    + ts.map(r => `<tr class="${r.mask === 31 ? 'all' : ''}"><td>${esc(nameOf(r.mask))}</td>${cols.map(([k]) => `<td class="n">${k === 'final' ? money(r.final) : MET[k] ? fv(k, r[k]) : fmtN(r[k])}</td>`).join('')}</tr>`).join('') + '</table></div>');
+  $('#app').innerHTML = h;
+}
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-tog],[data-png],[data-s],#colAll,#expAll'); if (!b || !R) return;
+  if (b.dataset.a) { const a = b.dataset.a, v = b.dataset.v; S[a] = a === 'cap' ? +v : v; }
+  else if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
+  else if (b.dataset.png) { png(b.dataset.png); return; }
+  else if (b.dataset.s) { const k = b.dataset.s; if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = (k === 'name' || k === 'maxDD' || k === 'missed' || k === 'negYears') ? 1 : -1; } }
+  else if (b.id === 'colAll') ['coef','rank','scatter','corr','annual','table'].forEach(x => S.shut.add(x));
+  else if (b.id === 'expAll') S.shut.clear();
+  render(); });
+document.addEventListener('change', e => { if (e.target.id === 'annSel') { S.ann = +e.target.value; render(); const n = $('#annSel'); n && n.focus(); } });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-s]')) { e.preventDefault(); e.target.click(); } });
+const tip = $('#tip');
+document.addEventListener('mousemove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.getAttribute('data-tip'); tip.hidden = false;
+  const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 14) + 'px'; tip.style.top = Math.max(6, e.clientY - r.height - 10) + 'px'; });
+let rz = null; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (R) render(); }, 200); });
+
+(async function(){
+  try {
+    let v = ''; try { const r = await fetch(RAW + 'status.json?t=' + Math.floor(Date.now()/60000), {cache:'no-store'}); if (r.ok) { const j = await r.json(); v = (j.combined && j.combined.updated) || ''; } } catch (e) {}
+    const r = await fetch(RAW + 'combined/combined-backtest.json?v=' + encodeURIComponent(v), {cache:'no-store'}); if (!r.ok) throw new Error(r.status);
+    const d = await r.json(), E = window.CombinedEngine; E.load(d.trades, d.tfs);
+    const iso = s => new Date((s - 25569)*86400000).toISOString().slice(0, 10);
+    DATA = {through:d.lastExit ? iso(d.lastExit) : '', n:d.trades.length};
+    $('#app').innerHTML = '<p class="msg">Running 62 backtests in your browser…</p>'; await new Promise(f => setTimeout(f, 30));
+    const rows = []; for (const [cap] of CAPS) for (let m = 1; m < 32; m++) { rows.push(runMix(E, m, cap)); if (m % 8 === 0) await new Promise(f => setTimeout(f, 0)); }
+    R = {rows, an:analyse(rows)};
+    $('#stamp').textContent = fmtN(DATA.n) + ' closed trades in the file, through ' + DATA.through + ' · rebuilt after each daily update';
+    $('#notes').hidden = false; render();
+  } catch (e) { $('#stamp').textContent = ''; $('#app').innerHTML = '<p class="msg">The trade file has not been published yet, or could not be loaded. Try again in a minute.</p>'; console.error(e); }
+})();
+</script>
+</body></html>
