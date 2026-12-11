@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" data-mm-theme="dark"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Dashboard — Machines &amp; Money</title>
+<meta name="description" content="Look up any ticker and see everything the Machines &amp; Money dashboards and databases hold on it: trades, performance, momentum, research, financials, insiders and 13F holders.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<script>(function(){var k='mm-theme',t;try{t=localStorage.getItem(k)}catch(e){}if(t!=='light')t='dark';window.__mmT=t;var L={"#f3ece3": "#0E1A2B", "#b5a596": "#4C586B", "#33241a": "#D3DAE4", "#130b07": "#F7F8FA", "#1c110b": "#ECEFF4", "#6b5647": "#7D889A", "#8a735f": "#5F6B7E", "#1baf7a": "#0B6E3F", "#eb6263": "#B4261F", "#c98500": "#7A5000"},D={"#f3ece3": "#E8ECF3", "#b5a596": "#A0ACC0", "#33241a": "#34425F", "#130b07": "#0B1220", "#1c110b": "#121B2D", "#6b5647": "#62708C", "#8a735f": "#8794AB", "#1baf7a": "#4FD18B", "#eb6263": "#FF8E86", "#c98500": "#E9B949"};window.MMC=function(h){var m=(t==='light'?L:D)[String(h).toLowerCase()];return m||h};document.addEventListener('mm-theme',function(e){if(e.detail!==t)location.reload()});})();</script>
+<script>(function(){var k='mm-theme',t;try{t=localStorage.getItem(k)}catch(e){}if(t!=='light'&&t!=='dark')t='dark';var d=document.documentElement;d.setAttribute('data-mm-theme',t);window.mmSetTheme=function(v){d.setAttribute('data-mm-theme',v);try{localStorage.setItem(k,v)}catch(e){}var bs=document.querySelectorAll('[data-mm-set]');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-mm-set')===v?'true':'false');try{document.dispatchEvent(new CustomEvent('mm-theme',{detail:v}))}catch(e){}};document.addEventListener('DOMContentLoaded',function(){window.mmSetTheme(d.getAttribute('data-mm-theme'));document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-mm-set]'):null;if(b)window.mmSetTheme(b.getAttribute('data-mm-set'))})})})();</script>
+<style>
+:root{--mm-bg:#0B1220;--mm-panel:#121B2D;--mm-panel2:#1A2540;--mm-line:#34425F;--mm-text:#E8ECF3;--mm-dim:#A0ACC0;--mm-acc:#E9B949;--mm-onacc:#0B1220;--mm-up:#4FD18B;--mm-down:#FF8E86;--mm-rule:#E8ECF3;--mm-disp:"Fraunces",Georgia,serif;--mm-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--mm-mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
+html[data-mm-theme="light"]{--mm-bg:#F7F8FA;--mm-panel:#ECEFF4;--mm-panel2:#E1E6EE;--mm-line:#B9C2D0;--mm-text:#0E1A2B;--mm-dim:#4C586B;--mm-acc:#7A5000;--mm-onacc:#FFFFFF;--mm-up:#0B6E3F;--mm-down:#B4261F;--mm-rule:#0E1A2B;color-scheme:light}
+
+.mm-mast{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--mm-rule);padding-bottom:8px;font-family:var(--mm-body)}
+.mm-name{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0;color:var(--mm-text);text-decoration:none}
+.mm-name:hover{color:var(--mm-text)}
+.mm-name span{font-family:var(--mm-disp);font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em}
+.mm-mast.big .mm-name span{font-size:54px}
+.mm-mark{color:var(--mm-acc);flex:none;height:26px;width:auto}
+.mm-mast.big .mm-mark{height:42px}
+.mm-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:3px double var(--mm-rule);padding-top:8px;min-height:36px}
+.mm-bar-l{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--mm-mono);font-size:12px;color:var(--mm-dim)}
+.mm-bar-l a{color:var(--mm-acc);text-decoration:none}.mm-bar-l a:hover{text-decoration:underline}
+.mm-theme{display:flex;gap:6px;align-items:center}
+.mm-lab{font-family:var(--mm-mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mm-dim)}
+.mm-pill{font-family:var(--mm-body);font-size:13px;font-weight:500;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--mm-line);background:transparent;color:var(--mm-text);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.mm-pill:hover{border-color:var(--mm-acc)}
+.mm-pill[aria-pressed="true"],.mm-pill.on{background:var(--mm-acc);border-color:var(--mm-acc);color:var(--mm-onacc);font-weight:600}
+.mm-pill:focus-visible,.mm-name:focus-visible{outline:2px solid var(--mm-acc);outline-offset:2px}
+.mm-tab{display:block;width:36px;height:4px;background:var(--mm-acc)}
+.mm-flank{display:flex;align-items:center;gap:18px}
+.mm-flank::before,.mm-flank::after{content:"";flex:1;height:1px;background:var(--mm-rule)}
+.mm-flank>*{margin:0;font-family:var(--mm-disp);font-weight:500;font-style:italic;font-size:28px;color:var(--mm-text)}
+.mm-foot{border-top:3px double var(--mm-rule);padding-top:14px;font-family:var(--mm-body);font-size:12.5px;line-height:1.6;color:var(--mm-dim)}
+
+:root{--bg:var(--mm-bg);--panel:var(--mm-panel);--panel2:var(--mm-panel2);--border:var(--mm-line);--text:var(--mm-text);--dim:var(--mm-dim);--green:var(--mm-up);--red:var(--mm-down);--amber:var(--mm-acc);--acc:var(--mm-acc);--s1:var(--mm-acc);--s2:#3987e5;--s3:var(--mm-up)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mm-body);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.mono,td.n,th.n,.tile b,.perfv{font-family:var(--mm-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1500px;margin:0 auto;padding:20px 20px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.brand{font:600 13px var(--mm-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);text-decoration:none}
+.brand:hover{color:var(--text)}
+.clock{font:400 12px var(--mm-mono);color:var(--dim)}
+h1{font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:18px 0 6px}
+.lede{color:var(--dim);max-width:80ch}
+button,input,select{font:inherit;color:inherit}
+.chip,.btn{font:500 12px var(--mm-mono);color:var(--dim);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.chip:hover,.btn:hover{color:var(--text);border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.btn{border-radius:8px}
+.btn.big{font-size:13px;padding:8px 14px;color:var(--text)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips .lab{font:500 11px var(--mm-mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+/* control bar */
+.bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--mm-bg) 96%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);margin:14px -20px 0;padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search input{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font:500 14px var(--mm-mono)}
+.search input::placeholder{color:var(--dim)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--panel2);border:1px solid var(--acc);border-radius:8px;max-height:340px;overflow:auto;z-index:40}
+.sugg div{padding:6px 10px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.sugg div.on,.sugg div:hover{background:var(--mm-panel2)}
+.sugg b{font:600 13px var(--mm-mono);min-width:74px}
+.sugg span{color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spacer{flex:1}
+/* layout */
+.cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.side{position:sticky;top:64px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;max-height:calc(100vh - 78px)}
+.side h2{font:600 11.5px var(--mm-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.side input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-size:13px}
+.list{overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg);min-height:90px}
+.cats{flex:0 1 210px}.ticks{flex:1 1 260px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:4px 9px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--mm-panel2)}
+.row:hover{background:var(--panel2)}
+.row.on{background:#3a2915}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ct{color:var(--dim);font:400 11.5px var(--mm-mono);flex:none}
+.row b{font:600 12.5px var(--mm-mono);min-width:62px;flex:none}
+.row .co{flex:1;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{padding:7px;text-align:center;color:var(--acc);cursor:pointer;font:500 12px var(--mm-mono)}
+.crumb{font-size:12.5px;color:var(--dim)}
+.crumb b{color:var(--text);font-weight:600}
+/* ticker header */
+.hero{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.hero .sym{font:600 30px var(--mm-mono);letter-spacing:-.01em}
+.hero .name{font-size:18px;font-weight:600;margin-left:10px}
+.hero .meta{color:var(--dim);font-size:13px;margin-top:4px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.badge{font:500 11px var(--mm-mono);border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--dim)}
+.badge.ok{color:var(--text);border-color:var(--acc)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.jump a{font:500 11.5px var(--mm-mono);color:var(--dim);border:1px solid var(--border);border-radius:6px;padding:4px 9px;text-decoration:none}
+.jump a:hover{color:var(--text);border-color:var(--acc)}
+/* sections */
+.sec{background:var(--panel);border:1px solid var(--border);border-radius:12px;margin-top:14px;scroll-margin-top:70px}
+.sec>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 10px}
+.kick{font:600 11px var(--mm-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.sec h2{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-top:2px}
+.sec .sum{color:var(--dim);font-size:13.5px;margin-top:3px;max-width:95ch}
+.sec .body{padding:0 18px 16px}
+.sec.closed .body,.sec.closed .ctl{display:none}
+.ctl{display:flex;flex-direction:column;gap:7px;padding:0 18px 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px 14px;min-width:0}
+.card h3{font-size:15.5px;font-weight:700;line-height:1.25}
+.card .sub{color:var(--dim);font-size:12.5px;margin-top:2px}
+.card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.card svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:2px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px;margin-bottom:12px}
+.tile{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 11px}
+.tile span{display:block;font-size:11.5px;color:var(--dim)}
+.tile b{font-size:17px;font-weight:600}
+.tile small{display:block;font-size:11px;color:var(--dim)}
+.tw{overflow:auto;border:1px solid var(--border);border-radius:9px;max-height:520px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:12.8px}
+th,td{padding:5px 9px;text-align:left;border-bottom:1px solid var(--mm-panel2);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel2);font:600 11px var(--mm-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim);z-index:1}
+td.n,th.n{text-align:right}
+td.wrap,th.wrap{white-space:normal;min-width:220px}
+tr.hl td{background:var(--mm-panel2);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+.pos{color:#5fd0a2}.neg{color:#f08a8b}.dim{color:var(--dim)}
+.tick{font:600 12.5px var(--mm-mono);color:var(--amber);cursor:pointer;text-decoration:none}
+.tick:hover{text-decoration:underline}
+.prose p{margin:0 0 9px;max-width:100ch}
+.prose h4{font:600 11.5px var(--mm-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 0 5px}
+.prose ul{margin:0 0 9px 18px}
+.prose li{margin-bottom:4px;max-width:100ch}
+.note{color:var(--dim);font-size:12px;margin-top:8px;max-width:110ch}
+.empty{color:var(--dim);font-size:13.5px;padding:6px 0}
+.st{display:inline-block;font:600 11px var(--mm-mono);border-radius:5px;padding:1px 6px;border:1px solid var(--border)}
+.st.up{color:#5fd0a2;border-color:#1f6d52}.st.down{color:#f08a8b;border-color:#8a3b3c}
+.heat td.h{text-align:right;font-family:var(--mm-mono)}
+#tip{position:fixed;z-index:99;pointer-events:none;background:var(--mm-panel2);border:1px solid var(--acc);border-radius:8px;padding:7px 10px;font-size:12px;max-width:320px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#tip b{font-family:var(--mm-mono)}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+select{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font:500 12px var(--mm-mono)}
+footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--border);color:var(--dim);font-size:12.5px;max-width:100ch}
+.welcome{padding:26px 18px;color:var(--dim)}
+@media (max-width:980px){.cols{grid-template-columns:1fr}.side{position:static;max-height:none}.cats{flex-basis:170px}.ticks{flex-basis:260px;max-height:300px}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* --- Machines & Money: Nameplate layout, Ledger colours --- */
+.mm-mast{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+h1{font-family:var(--mm-disp);font-weight:400;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.03em;line-height:1;margin:26px 0 8px}
+.chip,.btn{font-family:var(--mm-body);font-size:13px;color:var(--mm-text)}
+.btn{border-radius:999px}
+.chip[aria-pressed="true"],.btn.go{color:var(--mm-onacc)}
+.chips .lab,.side h2{font-family:var(--mm-mono);font-weight:500}
+.search input,.side input{border-radius:999px;font-family:var(--mm-body)}
+.side,.hero,.sec{background:none;border:0;border-top:1px solid var(--mm-rule);border-radius:0}
+.side{padding:12px 0}
+.hero{padding:14px 0}
+.sec>header{padding:14px 0 10px}.sec .body{padding:0 0 16px}
+.sec h2{font-family:var(--mm-disp);font-size:24px;font-weight:500}
+.hero .sym{font-family:var(--mm-mono)}
+.hero .name{font-family:var(--mm-disp);font-size:24px;font-weight:500}
+footer{border-top:3px double var(--mm-rule);padding-top:14px}
+</style>
+</head><body>
+<div class="wrap">
+  <header class="mm-mast"><a class="mm-name" href="/" aria-label="Machines &amp; Money home"><svg class="mm-mark" xmlns="http://www.w3.org/2000/svg" width="34.0" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M 0.155 5.418 C -0.488 2.776 0.911 0.622 3.532 0.554 C 10.805 0.369 18.079 0.187 25.352 0.002 C 27.966 -0.067 30.847 2.063 31.516 4.821 C 33.954 14.785 33.954 25.215 31.516 35.179 C 30.847 37.934 27.966 40.067 25.352 39.998 C 18.079 39.817 10.805 39.631 3.532 39.45 C 0.911 39.381 -0.488 37.227 0.155 34.586 C 2.496 25.013 2.496 14.991 0.155 5.418 Z M 4.768 20.66 C 4.764 21.038 4.874 21.353 5.104 21.61 C 5.334 21.85 5.63 21.971 6 21.971 C 6.126 21.971 6.253 21.971 6.376 21.971 C 6.746 21.971 7.052 21.854 7.292 21.614 C 7.535 21.357 7.658 21.041 7.662 20.66 C 7.708 16.27 7.289 11.88 6.403 7.561 C 6.326 7.191 6.379 6.886 6.559 6.645 C 6.739 6.388 7.009 6.258 7.378 6.251 C 9.38 6.217 11.381 6.179 13.38 6.145 C 13.749 6.138 14.079 6.261 14.369 6.512 C 14.655 6.745 14.838 7.05 14.918 7.427 C 15.814 11.79 16.24 16.232 16.19 20.671 C 16.187 21.051 16.297 21.374 16.523 21.634 C 16.753 21.878 17.049 22.001 17.419 22.001 C 17.546 22.001 17.672 22.001 17.795 22.001 C 18.165 22.001 18.471 21.881 18.711 21.638 C 18.954 21.377 19.078 21.055 19.081 20.671 C 19.128 16.218 18.701 11.76 17.802 7.379 C 17.726 7.002 17.775 6.693 17.955 6.45 C 18.132 6.189 18.405 6.055 18.775 6.049 C 20.766 6.014 22.761 5.977 24.752 5.942 C 25.122 5.935 25.452 6.059 25.745 6.316 C 26.031 6.553 26.218 6.862 26.294 7.246 C 27.203 11.674 27.633 16.181 27.586 20.681 C 27.583 21.068 27.693 21.394 27.919 21.658 C 28.149 21.905 28.446 22.029 28.815 22.029 C 28.942 22.029 29.068 22.029 29.192 22.029 C 29.561 22.029 29.868 21.905 30.107 21.662 C 30.35 21.398 30.474 21.072 30.477 20.681 C 30.524 16.164 30.094 11.639 29.182 7.198 C 29.102 6.817 28.918 6.505 28.629 6.265 C 28.336 6.007 28.006 5.884 27.636 5.891 C 27.51 5.891 27.387 5.894 27.26 5.898 C 26.89 5.905 26.564 5.788 26.271 5.551 C 25.975 5.297 25.781 4.982 25.688 4.601 C 25.661 4.488 25.632 4.378 25.605 4.265 C 25.508 3.888 25.308 3.582 25.009 3.346 C 24.706 3.095 24.366 2.972 24 2.982 C 22.008 3.023 20.02 3.068 18.029 3.109 C 17.659 3.116 17.396 3.25 17.229 3.51 C 17.059 3.754 17.023 4.059 17.119 4.433 C 17.146 4.543 17.176 4.653 17.203 4.766 C 17.296 5.14 17.256 5.459 17.079 5.716 C 16.9 5.959 16.627 6.083 16.257 6.09 C 16.13 6.09 16.007 6.093 15.881 6.097 C 15.511 6.104 15.185 5.99 14.895 5.757 C 14.602 5.507 14.409 5.195 14.315 4.821 C 14.289 4.711 14.259 4.601 14.232 4.491 C 14.136 4.121 13.939 3.819 13.639 3.586 C 13.336 3.339 13 3.219 12.63 3.226 C 10.632 3.27 8.634 3.312 6.632 3.356 C 6.263 3.363 6 3.497 5.833 3.751 C 5.663 3.991 5.627 4.292 5.72 4.659 C 5.747 4.769 5.777 4.876 5.803 4.985 C 5.896 5.356 5.853 5.668 5.677 5.922 C 5.497 6.162 5.224 6.285 4.854 6.292 C 4.728 6.292 4.604 6.296 4.478 6.299 C 4.108 6.306 3.838 6.436 3.659 6.693 C 3.475 6.934 3.425 7.235 3.499 7.606 C 4.381 11.907 4.801 16.284 4.754 20.657 L 4.768 20.66 Z M 2.953 36.212 C 2.786 35.958 2.753 35.646 2.846 35.282 C 3.529 32.617 4.028 29.914 4.348 27.198 C 4.391 26.824 4.541 26.519 4.801 26.282 C 5.061 26.028 5.377 25.901 5.743 25.905 C 5.87 25.905 5.996 25.905 6.12 25.905 C 6.489 25.905 6.802 25.791 7.059 25.551 C 7.315 25.298 7.462 24.982 7.488 24.605 C 7.495 24.495 7.505 24.382 7.512 24.272 C 7.538 23.895 7.671 23.586 7.921 23.349 C 8.171 23.092 8.477 22.965 8.847 22.965 C 10.852 22.972 12.857 22.979 14.861 22.989 C 15.231 22.989 15.528 23.123 15.747 23.384 C 15.97 23.627 16.067 23.939 16.04 24.32 C 16.034 24.433 16.024 24.546 16.017 24.656 C 15.987 25.037 16.08 25.359 16.29 25.62 C 16.503 25.864 16.793 25.987 17.163 25.99 C 17.289 25.99 17.416 25.99 17.539 25.99 C 17.909 25.99 18.222 25.874 18.478 25.634 C 18.738 25.376 18.881 25.054 18.911 24.673 C 18.921 24.56 18.928 24.447 18.934 24.334 C 18.961 23.95 19.098 23.637 19.344 23.397 C 19.594 23.137 19.9 23.006 20.27 23.01 C 22.265 23.017 24.263 23.024 26.258 23.034 C 26.627 23.034 26.924 23.168 27.143 23.432 C 27.367 23.679 27.463 23.998 27.437 24.382 C 27.43 24.495 27.42 24.612 27.413 24.725 C 27.383 25.112 27.473 25.438 27.686 25.702 C 27.899 25.949 28.189 26.076 28.559 26.076 C 28.685 26.076 28.812 26.076 28.935 26.076 C 29.305 26.076 29.595 26.213 29.801 26.477 C 30.011 26.724 30.094 27.043 30.047 27.431 C 29.718 30.24 29.198 33.032 28.496 35.786 C 28.399 36.164 28.196 36.483 27.893 36.733 C 27.593 36.97 27.257 37.083 26.89 37.073 C 26.764 37.073 26.641 37.066 26.514 37.066 C 26.144 37.059 25.878 36.932 25.711 36.688 C 25.548 36.428 25.515 36.109 25.612 35.732 C 26.314 32.988 26.83 30.206 27.16 27.407 C 27.207 27.023 27.12 26.704 26.91 26.457 C 26.704 26.193 26.414 26.059 26.044 26.056 C 24.05 26.042 22.055 26.025 20.057 26.011 C 19.687 26.011 19.374 26.134 19.111 26.395 C 18.851 26.635 18.701 26.947 18.655 27.328 C 18.328 30.096 17.819 32.847 17.123 35.563 C 17.026 35.937 16.826 36.249 16.523 36.496 C 16.224 36.73 15.891 36.839 15.521 36.833 C 15.394 36.833 15.271 36.826 15.145 36.826 C 14.775 36.819 14.508 36.692 14.339 36.452 C 14.172 36.195 14.139 35.879 14.235 35.509 C 14.928 32.806 15.438 30.062 15.761 27.304 C 15.804 26.923 15.721 26.611 15.511 26.368 C 15.301 26.107 15.011 25.973 14.645 25.973 C 12.64 25.96 10.639 25.942 8.634 25.929 C 8.264 25.929 7.951 26.052 7.691 26.306 C 7.432 26.543 7.282 26.851 7.239 27.225 C 6.919 29.955 6.416 32.665 5.73 35.341 C 5.637 35.708 5.437 36.016 5.134 36.26 C 4.837 36.49 4.501 36.599 4.135 36.589 C 4.008 36.589 3.885 36.582 3.758 36.582 C 3.389 36.575 3.122 36.452 2.953 36.215 L 2.953 36.212 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Machines &amp; Money</span></a><div class="mm-bar"><div class="mm-bar-l"><a href="/dashboards">&larr; Dashboards</a><span id="stamp">Loading…</span></div><div class="mm-theme"><span class="mm-lab">Theme</span><button type="button" class="mm-pill" data-mm-set="dark" aria-pressed="true">Dark</button><button type="button" class="mm-pill" data-mm-set="light" aria-pressed="false">Light</button></div></div></header>
+  <h1>Master Dashboard</h1>
+  <p class="lede">One ticker, everything known about it: its trades on the signal dashboards, performance and momentum from the Thematic Heatmap, the sector research, and its SEC filings, insiders and 13F holders.</p>
+
+  <div class="bar">
+    <div class="search">
+      <input id="q" type="search" placeholder="Ticker or company name…" autocomplete="off" spellcheck="false" aria-label="Look up a ticker">
+      <div class="sugg" id="sugg" hidden></div>
+    </div>
+    <button class="btn big go" id="rand" title="Pick a random ticker">🎲 Random ticker</button>
+    <div class="chips" role="group" aria-label="Random picks from">
+      <span class="lab">from</span>
+      <button class="chip" data-rs="all" aria-pressed="true">Any ticker</button>
+      <button class="chip" data-rs="list" aria-pressed="false">The list on the left</button>
+    </div>
+    <button class="btn big" id="prev" title="Previous in the list (←)">◀ Prev</button>
+    <button class="btn big" id="next" title="Next in the list (→)">Next ▶</button>
+    <span class="spacer"></span>
+    <button class="btn" id="collapse">Collapse all</button>
+    <button class="btn" id="expand">Expand all</button>
+  </div>
+
+  <div class="cols">
+    <aside class="side" aria-label="Browse tickers">
+      <h2>Browse by</h2>
+      <div class="chips" id="dims" role="group" aria-label="Browse by"></div>
+      <input id="catq" type="search" placeholder="Filter this list…" aria-label="Filter categories">
+      <div class="list cats" id="cats"></div>
+      <div class="crumb" id="crumb"></div>
+      <div class="chips" id="sorts" role="group" aria-label="Sort tickers by"><span class="lab">Sort</span></div>
+      <div class="list ticks" id="ticks"></div>
+    </aside>
+    <main id="main"><div class="hero welcome">Loading the ticker list…</div></main>
+  </div>
+  <footer>Research tools, not investment advice. Trades are rule-based backtests; prices come from public feeds and can be delayed or wrong. Financial figures are the numbers each company tagged in its SEC filings; 13F and insider data come from SEC data files and can lag or miss holders.</footer>
+</div>
+<div id="tip" hidden></div>
+<script>
+"use strict";
+/* ------------------------------------------------------------------ setup */
+const LOCAL = /^(localhost|127\.)/.test(location.hostname);
+const RAW = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/signals-data/';
+const BASE = LOCAL ? '../master_data/' : RAW + 'master/';
+const C = {s1:MMC('#c98500'), s2:'#3987e5', s3:MMC('#1baf7a'), pos:MMC('#1baf7a'), neg:MMC('#eb6263'), text:MMC('#f3ece3'), dim:MMC('#b5a596'), grid:MMC('#33241a'), bg:MMC('#130b07'), panel:MMC('#1c110b')};
+const F = {sym:0,name:1,cls:2,cap:3,tier:4,style:5,ind:6,themes:7,idx:8,state:9,score:10,days:11,asof:12,close:13,perf:14,flags:15,ntr:16,altR:17,pfile:18,nperf:19};
+const TIERS = {mega:'Mega cap (over $200B)', large:'Large cap ($20–200B)', mid:'Mid cap ($5–20B)', small:'Small cap ($0.5–5B)', micro:'Micro cap (under $500M)'};
+const STYLES = {D:'Defensive', C:'Cyclical', S:'Speculative'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let IX = null, ROWS = [], BY = new Map(), VER = '', STATUS = null;
+let cur = null, curD = null, curS = null, curPx = null;
+let dim = 'group', cat = null, sortBy = 'cap', list = [], shown = 300, randScope = 'all';
+const closed = new Set();
+let view = 'ticker', vc = null, memShown = 150;
+const CATCACHE = {};
+function catsOf(d){ return CATCACHE[d] || (CATCACHE[d] = catsFor(d)); }
+const DIMNAME = {group:'Group', theme:'Theme', index:'Index', sector:'Sector', size:'Size', style:'Style', state:'Momentum state', cover:'Coverage'};
+const ui = {range:'3Y', tTypes:null, tQual:'all', tPlan:'alt', finMetric:'revenue', finFreq:'annual', stmt:'income', stmtFreq:'annual', stmtFrom:null, stmtTo:null, callsN:12, instMetric:'holders', cMeasure:'median', cPeriod:'3', cBreak:null, cSort:'cap', cDir:-1};
+
+/* ---------------------------------------------------------------- formats */
+const sign = v => v > 0 ? '+' : v < 0 ? '−' : '';
+function pct(v, d=1){ return v == null || isNaN(v) ? '–' : sign(v) + Math.abs(v).toFixed(d) + '%'; }
+function pctC(v, d=1){ return v == null || isNaN(v) ? '<span class="dim">–</span>' : '<span class="' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') + '">' + pct(v, d) + '</span>'; }
+function num(v, d=2){ return v == null || isNaN(v) ? '–' : Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function rr(v){ return v == null || isNaN(v) ? '–' : sign(v) + Math.abs(v).toFixed(2) + 'R'; }
+function rrC(v){ return v == null || isNaN(v) ? '<span class="dim">–</span>' : '<span class="' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') + '">' + rr(v) + '</span>'; }
+function big(v, cur='$'){ if (v == null || isNaN(v)) return '–'; const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a === 0) return cur + '0';
+  if (a >= 1e12) return s + cur + (a/1e12).toFixed(2) + 'T'; if (a >= 1e9) return s + cur + (a/1e9).toFixed(a >= 1e10 ? 1 : 2) + 'B';
+  if (a >= 1e6) return s + cur + (a/1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M'; if (a >= 1e3) return s + cur + (a/1e3).toFixed(0) + 'K'; return s + cur + a.toFixed(a < 10 ? 2 : 0); }
+function bigN(v){ return big(v, ''); }
+function usd(v){ return v == null || isNaN(v) ? '–' : (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', {maximumFractionDigits:0}); }
+function usdC(v){ return v == null ? '<span class="dim">–</span>' : '<span class="' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') + '">' + (v > 0 ? '+' : '') + usd(v).replace('−$','−$') + '</span>'; }
+function px(v){ return v == null ? '–' : v >= 1000 ? num(v, 0) : v >= 1 ? num(v, 2) : Number(v).toPrecision(3); }
+function capS(m){ return m == null ? '–' : big(m * 1e6); }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dnum(n){ if (!n) return '–'; n = +n; return MON[Math.floor(n/100)%100-1] + ' ' + (n%100) + ', ' + Math.floor(n/10000); }
+function dstr(s){ if (!s) return '–'; return MON[+s.slice(5,7)-1] + ' ' + (+s.slice(8,10)) + ', ' + s.slice(0,4); }
+function dshort(s){ return s ? MON[+s.slice(5,7)-1] + ' ’' + s.slice(2,4) : ''; }
+function dnumISO(n){ n = String(n); return n.slice(0,4) + '-' + n.slice(4,6) + '-' + n.slice(6,8); }
+function stateTag(code){ if (!code) return '<span class="dim">–</span>'; const s = IX.states[code] || [code, '']; return '<span class="st ' + (s[1] || '') + '" title="' + esc(s[0]) + '">' + esc(s[0]) + '</span>'; }
+function tk(sym){ return BY.has(sym) ? '<a class="tick" data-go="' + esc(sym) + '" href="#' + encodeURIComponent(sym) + '">' + esc(sym) + '</a>' : esc(sym || ''); }
+function fnv(s){ const b = new TextEncoder().encode(s); let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 0x01000193) >>> 0; return h; }
+function median(a){ if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
+function sum(a){ return a.reduce((x, y) => x + (y || 0), 0); }
+
+/* ----------------------------------------------------------------- loading */
+const cache = new Map();
+function getJSON(url){ if (!cache.has(url)) cache.set(url, fetch(url, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); }
+function getText(url){ if (!cache.has(url)) cache.set(url, fetch(url, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); }
+function bundle(kind, sym){ const n = IX.bundles[kind]; return getJSON(BASE + kind + '/b' + String(fnv(sym) % n).padStart(3, '0') + '.json?v=' + VER).then(j => j[sym] || null).catch(() => null); }
+async function prices(row){
+  const pf = row[F.pfile]; if (!pf) return null;
+  const dir = pf[0] === 'c' ? 'dashboard_data' : 'sixmo_dashboard_data', id = pf.slice(2);
+  try {
+    let code;
+    if (LOCAL) code = await getText('../' + dir + '/prices/' + id + '.js');
+    else {
+      const n = (STATUS && STATUS.bundles && STATUS.bundles[dir]) || (dir === 'dashboard_data' ? 200 : 100);
+      const all = await getText(RAW + dir + '/prices/b' + String(fnv(id) % n).padStart(3, '0') + '.js?v=' + encodeURIComponent((STATUS && STATUS.updated) || ''));
+      const mk = '/*@@' + id + '@@*/\n', i = all.indexOf(mk); if (i < 0) return null;
+      const j = all.indexOf('/*@@', i + mk.length); code = all.slice(i + mk.length, j < 0 ? all.length : j);
+    }
+    const a = code.indexOf(',{'), b = code.lastIndexOf(')'); return JSON.parse(code.slice(a + 1, b));
+  } catch (e) { return null; }
+}
+async function boot(){
+  try {
+    if (!LOCAL) { try { const r = await fetch(RAW + 'status.json?t=' + Math.floor(Date.now()/60000), {cache:'no-store'}); if (r.ok) STATUS = await r.json(); } catch (e) {} }
+    VER = encodeURIComponent((STATUS && STATUS.master && STATUS.master.updated) || Math.floor(Date.now()/600000));
+    IX = await getJSON(BASE + 'index.json?v=' + VER);
+  } catch (e) {
+    $('#main').innerHTML = '<div class="hero welcome">The Master Dashboard data has not been published yet. It is written by <span class="mono">export_master_dashboard.py</span> and sent to the website with the next dashboard update.</div>';
+    $('#stamp').textContent = 'No data yet'; return;
+  }
+  ROWS = IX.rows; ROWS.forEach(r => BY.set(r[0], r));
+  const g = new Date(IX.generated);
+  $('#stamp').textContent = 'Data updated ' + new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}).format(g) + ' ET · ' + ROWS.length.toLocaleString() + ' tickers';
+  buildDims(); setDim('group');
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h[0] === '~' && h.includes(':')) { const i = h.indexOf(':'); openCat(h.slice(1, i), h.slice(i + 1), false); if (view !== 'cat') welcome(); }
+  else if (h && BY.has(h.toUpperCase())) show(h.toUpperCase(), false); else welcome();
+}
+
+/* ----------------------------------------------------------------- browse */
+const DIMS = [['group','Groups'],['theme','Themes'],['index','Indexes'],['sector','Sectors'],['size','Size'],['style','Style'],['state','Momentum'],['cover','Coverage']];
+const SORTS = [['cap','Mkt cap'],['az','A–Z'],['score','Score'],['p0','1D'],['p3','1M'],['p8','YTD'],['ntr','Trades']];
+function buildDims(){
+  $('#dims').innerHTML = DIMS.map(d => '<button class="chip" data-dim="' + d[0] + '" aria-pressed="false">' + d[1] + '</button>').join('');
+  $('#sorts').innerHTML = '<span class="lab">Sort</span>' + SORTS.map(d => '<button class="chip" data-sort="' + d[0] + '" aria-pressed="' + (d[0] === sortBy) + '">' + d[1] + '</button>').join('');
+}
+function catsFor(d){
+  const out = [];
+  const count = f => { let n = 0; for (const r of ROWS) if (f(r)) n++; return n; };
+  if (d === 'group') IX.groups.forEach((g, i) => { const ths = new Set(IX.themes.map((t, j) => t[1] === i ? j : -1)); out.push({id:i, name:g, f:r => r[F.themes].some(t => ths.has(t))}); });
+  else if (d === 'theme') IX.themes.forEach((t, i) => out.push({id:i, name:t[0], sub:IX.groups[t[1]] || '', f:r => r[F.themes].includes(i)}));
+  else if (d === 'index') IX.indexes.forEach((x, i) => out.push({id:i, name:x[1], sub:(IX.states[x[7]] || [''])[0] + (x[8] != null ? ' · score ' + x[8] : ''), n:x[6], f:r => r[F.idx].includes(i)}));
+  else if (d === 'sector') IX.industries.forEach((s, i) => out.push({id:i, name:s, f:r => r[F.ind] === i}));
+  else if (d === 'size') Object.keys(TIERS).forEach(k => out.push({id:k, name:TIERS[k], f:r => r[F.tier] === k}));
+  else if (d === 'style') Object.keys(STYLES).forEach(k => out.push({id:k, name:STYLES[k], f:r => r[F.style] === k}));
+  else if (d === 'state') Object.keys(IX.states).forEach(k => out.push({id:k, name:IX.states[k][0], f:r => r[F.state] === k}));
+  else if (d === 'cover') [['all','All tickers', r => true], ['perfect','Has perfect (★) trades', r => r[F.nperf] > 0], ['trades','Has dashboard trades', r => r[F.flags] & 1],
+    ['heat','On the Thematic Heatmap', r => r[F.flags] & 2], ['research','In the sector research', r => r[F.flags] & 4], ['filings','Has filings data', r => r[F.flags] & 8],
+    ['crypto','Crypto', r => r[F.cls] === 'crypto'], ['other','Indexes and commodities', r => r[F.cls] !== 'stock' && r[F.cls] !== 'crypto']].forEach(x => out.push({id:x[0], name:x[1], f:x[2]}));
+  out.forEach(c => { if (c.n == null) c.n = count(c.f); });
+  if (d === 'sector' || d === 'theme') out.sort((a, b) => a.name.localeCompare(b.name));
+  return out.filter(c => c.n > 0);
+}
+let CATS = [];
+function setDim(d){
+  dim = d; document.querySelectorAll('[data-dim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dim === d));
+  CATS = catsOf(d); $('#catq').value = ''; paintCats(); setCat(CATS[0] ? CATS[0].id : null);
+}
+function openCat(d, id, push=true){
+  const c = catsOf(d).find(x => String(x.id) === String(id)); if (!c) return;
+  if (dim !== d) setDim(d);
+  setCat(c.id); view = 'cat'; cur = null; loadN++; vc = {dim:d, c, rows:ROWS.filter(c.f)}; memShown = 150; ui.cBreak = null;
+  if (push) history.replaceState(null, '', '#~' + d + ':' + encodeURIComponent(c.id));
+  document.title = c.name + ' — Master Dashboard — Machines & Money';
+  paintTicks(); const on = $('#cats .row.on'); if (on) on.scrollIntoView({block:'nearest'});
+  render(); scrollTo(0, 0);
+}
+function paintCats(){
+  const q = $('#catq').value.trim().toLowerCase();
+  $('#cats').innerHTML = CATS.filter(c => !q || c.name.toLowerCase().includes(q) || (c.sub || '').toLowerCase().includes(q)).map(c =>
+    '<div class="row' + (c.id === cat ? ' on' : '') + '" data-cat="' + esc(c.id) + '" title="' + esc(c.name + (c.sub ? ' — ' + c.sub : '')) + '"><span class="nm">' + esc(c.name) + '</span><span class="ct">' + c.n.toLocaleString() + '</span></div>').join('') || '<div class="row dim">Nothing matches</div>';
+}
+function setCat(id){
+  cat = id; const c = CATS.find(x => String(x.id) === String(id)); if (c) cat = c.id;
+  list = c ? ROWS.filter(c.f) : []; shown = 300; sortList(); paintCats();
+  $('#crumb').innerHTML = c ? '<b>' + esc(c.name) + '</b> · ' + list.length.toLocaleString() + ' tickers' + (c.sub ? '<br>' + esc(c.sub) : '') : '';
+}
+function sortVal(r){ if (sortBy === 'cap') return r[F.cap]; if (sortBy === 'score') return r[F.score]; if (sortBy === 'ntr') return r[F.ntr] || null; if (sortBy[0] === 'p') return r[F.perf] ? r[F.perf][+sortBy.slice(1)] : null; return null; }
+function sortList(){
+  if (sortBy === 'az') list.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  else list.sort((a, b) => { const x = sortVal(a), y = sortVal(b); if (x == null && y == null) return a[0] < b[0] ? -1 : 1; if (x == null) return 1; if (y == null) return -1; return y - x; });
+  paintTicks();
+}
+function paintTicks(){
+  const fmt = r => { const v = sortVal(r); if (sortBy === 'az' || sortBy === 'cap') return r[F.cap] != null ? capS(r[F.cap]) : ''; if (v == null) return ''; if (sortBy === 'score') return v.toFixed(0); if (sortBy === 'ntr') return v; return pctC(v); };
+  $('#ticks').innerHTML = list.slice(0, shown).map(r => '<div class="row' + (r[0] === cur ? ' on' : '') + '" data-go="' + esc(r[0]) + '"><b>' + esc(r[0]) + '</b><span class="co">' + esc(r[F.name] || '') + '</span><span class="ct">' + fmt(r) + '</span></div>').join('')
+    + (list.length > shown ? '<div class="more" id="more">Show ' + Math.min(500, list.length - shown) + ' more of ' + (list.length - shown).toLocaleString() + '</div>' : '') || '<div class="row dim">No tickers</div>';
+}
+function step(n){ if (!list.length) return; let i = list.findIndex(r => r[0] === cur); i = i < 0 ? (n > 0 ? 0 : list.length - 1) : (i + n + list.length) % list.length; show(list[i][0]); }
+function random(){ const pool = randScope === 'list' && list.length ? list : ROWS; show(pool[Math.floor(Math.random() * pool.length)][0]); }
+
+/* ----------------------------------------------------------------- search */
+let sg = [], sgi = -1;
+function suggest(){
+  const q = $('#q').value.trim().toUpperCase(); if (!q) { $('#sugg').hidden = true; return; }
+  const a = [], b = [], c = [];
+  for (const r of ROWS) { const s = r[0], n = (r[F.name] || '').toUpperCase(); if (s === q) a.unshift(r); else if (s.startsWith(q)) a.push(r); else if (n.startsWith(q)) b.push(r); else if (n.includes(q)) c.push(r); if (a.length > 30) break; }
+  sg = a.concat(b, c).slice(0, 14); sgi = sg.length ? 0 : -1;
+  $('#sugg').innerHTML = sg.map((r, i) => '<div class="' + (i === sgi ? 'on' : '') + '" data-go="' + esc(r[0]) + '"><b>' + esc(r[0]) + '</b><span>' + esc(r[F.name] || r[F.cls]) + '</span></div>').join('') || '<div><span>No ticker or company matches</span></div>';
+  $('#sugg').hidden = false;
+}
+
+/* ------------------------------------------------------------------ charts */
+const tip = $('#tip');
+function tipShow(html, e){ tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px'; }
+function tipHide(){ tip.hidden = true; }
+function ticks(lo, hi, n=5){ if (lo === hi) { hi = lo + 1; lo = lo - 1; } const span = hi - lo, st0 = Math.pow(10, Math.floor(Math.log10(span / n))), e = span / n / st0, st = (e >= 5 ? 10 : e >= 2 ? 5 : e >= 1 ? 2 : 1) * st0; const a = Math.floor(lo / st) * st, out = []; for (let v = a; v <= hi + st * .5; v += st) out.push(+v.toFixed(10)); return out; }
+const FONT = "font-family=\"'Figtree',system-ui,sans-serif\"";
+function barChart(host, o){
+  const W = 900, H = o.h || 300, L = 62, R = 14, T = 18, B = 40;
+  const S = o.series, n = o.cats.length, all = [].concat(...S.map(s => s.values)).filter(v => v != null);
+  let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (lo === hi) hi = 1; const tk = ticks(lo, hi); lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk[tk.length-1]);
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B), bw = (W - L - R) / n, gw = Math.min(bw * .78, 70 * S.length), w1 = Math.max(2, gw / S.length - 2);
+  const labels = o.labels !== false && n * S.length <= (S.length > 1 ? 12 : 22);
+  let g = '';
+  tk.forEach(v => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? MMC('#6b5647') : C.grid) + '" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11.5" fill="' + C.dim + '" ' + FONT + '>' + esc(o.fmt(v)) + '</text>'; });
+  const skip = Math.ceil(n / 14);
+  o.cats.forEach((c, i) => { if (i % skip === 0 || i === n - 1) g += '<text x="' + (L + bw * (i + .5)) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11.5" fill="' + C.dim + '" ' + FONT + '>' + esc(c) + '</text>'; });
+  S.forEach((s, k) => s.values.forEach((v, i) => { if (v == null) return;
+    const x = L + bw * (i + .5) - gw / 2 + k * (gw / S.length) + 1, y0 = y(0), y1 = y(v), top = Math.min(y0, y1), hh = Math.max(1, Math.abs(y1 - y0));
+    const col = o.polar ? (v >= 0 ? C.pos : C.neg) : s.color;
+    g += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w1.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + col + '"/>';
+    if (labels) g += '<text x="' + (x + w1 / 2).toFixed(1) + '" y="' + (v >= 0 ? top - 5 : top + hh + 13).toFixed(1) + '" text-anchor="middle" font-size="11" fill="' + C.text + '" ' + FONT + '>' + esc(o.fmt(v)) + '</text>';
+    g += '<rect class="hit" data-i="' + i + '" data-k="' + k + '" x="' + (L + bw * i).toFixed(1) + '" y="' + T + '" width="' + bw.toFixed(1) + '" height="' + (H - T - B) + '" fill="transparent"/>';
+  }));
+  host.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria || 'Bar chart') + '">' + g + '</svg>';
+  host._legend = S.length > 1 ? S.map(s => [s.name, s.color]) : (o.polar ? [] : []);
+  host.querySelectorAll('.hit').forEach(r => { r.addEventListener('mousemove', e => { const i = +r.dataset.i; tipShow('<b>' + esc(o.cats[i]) + '</b><br>' + S.map(s => '<i style="background:' + (o.polar ? (s.values[i] >= 0 ? C.pos : C.neg) : s.color) + '"></i>' + esc(s.name) + ': <b>' + esc(s.values[i] == null ? '–' : (o.tipFmt || o.fmt)(s.values[i])) + '</b>').join('<br>'), e); }); r.addEventListener('mouseleave', tipHide); });
+}
+function lineChart(host, o){
+  const W = 900, H = o.h || 320, L = 62, R = 64, T = 16, B = 34;
+  const S = o.series, n = o.x.length, all = [].concat(...S.map(s => s.values)).filter(v => v != null);
+  if (!all.length || n < 2) { host.innerHTML = '<div class="empty">Not enough data points to draw.</div>'; host._legend = []; return; }
+  let lo = Math.min(...all), hi = Math.max(...all); if (o.zero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  const pad = (hi - lo) * .06 || 1; if (!o.zero) { lo -= pad; } hi += pad; const tk = ticks(lo, hi).filter(v => v >= lo && v <= hi);
+  const X = i => L + i / (n - 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let g = '';
+  tk.forEach(v => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (o.zero && v === 0 ? MMC('#6b5647') : C.grid) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11.5" fill="' + C.dim + '" ' + FONT + '>' + esc(o.fmt(v)) + '</text>'; });
+  const want = 7, stepX = Math.max(1, Math.floor(n / want));
+  let lastLab = null;
+  for (let i = 0; i < n; i += stepX) if ((i <= n - stepX * .5 || i === 0) && o.xl(o.x[i]) !== lastLab && (lastLab = o.xl(o.x[i]))) g += '<text x="' + X(i) + '" y="' + (H - B + 17) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '" font-size="11.5" fill="' + C.dim + '" ' + FONT + '>' + esc(o.xl(o.x[i])) + '</text>';
+  const ends = [];
+  S.forEach(s => { let d = '', pen = false, lastI = -1; s.values.forEach((v, i) => { if (v == null) { pen = false; return; } if (s.step && pen) d += 'H' + X(i).toFixed(1); d += (pen ? (s.step ? 'V' + Y(v).toFixed(1) : 'L' + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)) : 'M' + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)); pen = true; lastI = i; });
+    g += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (lastI >= 0) ends.push({y:Y(s.values[lastI]), x:X(lastI), t:o.fmt(s.values[lastI]), c:s.color}); });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 13) ends[i].y = ends[i-1].y + 13;
+  ends.forEach(e => { g += '<circle cx="' + e.x + '" cy="' + e.y + '" r="0"/><text x="' + (e.x + 7) + '" y="' + (e.y + 4) + '" font-size="11.5" fill="' + C.text + '" ' + FONT + '>' + esc(e.t) + '</text>'; });
+  (o.markers || []).forEach(m => { const x = X(m.i), y = Y(m.v), f = m.fill ? m.color : C.bg;
+    const sh = m.shape === 'up' ? '<path d="M' + x + ' ' + (y - 7) + 'l6.5 11h-13z"' : m.shape === 'down' ? '<path d="M' + x + ' ' + (y + 7) + 'l6.5 -11h-13z"' : '<circle cx="' + x + '" cy="' + y + '" r="5"';
+    g += sh + ' fill="' + f + '" stroke="' + m.color + '" stroke-width="2"/>'; });
+  g += '<line class="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="'+MMC("#8a735f")+'" stroke-dasharray="3 3" visibility="hidden"/><rect class="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/>';
+  host.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria || 'Line chart') + '">' + g + '</svg>';
+  host._legend = (S.length > 1 ? S.map(s => [s.name, s.color]) : []).concat(o.markerLegend || []);
+  const svg = host.querySelector('svg'), hit = svg.querySelector('.hit'), cross = svg.querySelector('.cross');
+  hit.addEventListener('mousemove', e => { const bb = svg.getBoundingClientRect(), xv = (e.clientX - bb.left) / bb.width * W; let i = Math.round((xv - L) / (W - L - R) * (n - 1)); i = Math.max(0, Math.min(n - 1, i));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+    let h = '<b>' + esc((o.xt || o.xl)(o.x[i])) + '</b>'; S.forEach(s => { if (s.values[i] != null) h += '<br><i style="background:' + s.color + '"></i>' + esc(s.name) + ': <b>' + esc((o.tipFmt || o.fmt)(s.values[i])) + '</b>'; });
+    if (o.markerTip) h += o.markerTip(i); tipShow(h, e); });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('visibility', 'hidden'); tipHide(); });
+}
+function legendHTML(items){ return items && items.length ? '<div class="legend">' + items.map(x => '<span><i style="background:' + x[1] + (x[2] ? ';background:transparent;border:2px solid ' + x[1] : '') + '"></i>' + esc(x[0]) + '</span>').join('') + '</div>' : ''; }
+function chartCard(id, title, sub){ return '<div class="card" id="' + id + '"><div class="hd"><div><h3>' + esc(title) + '</h3><div class="sub">' + esc(sub) + '</div></div><button class="btn" data-png="' + id + '" title="Download this chart as a PNG">PNG ↓</button></div><div class="lg"></div><div class="plot"></div></div>'; }
+function drawInto(id, fn){ const card = document.getElementById(id); if (!card) return; const plot = card.querySelector('.plot'); fn(plot); card.querySelector('.lg').innerHTML = legendHTML(plot._legend); }
+function setCardText(id, title, sub){ const c = document.getElementById(id); if (!c) return; c.querySelector('h3').textContent = title; c.querySelector('.sub').textContent = sub; }
+async function exportPNG(id){
+  const card = document.getElementById(id), svg = card && card.querySelector('svg'); if (!svg) return;
+  const title = card.querySelector('h3').textContent, sub = card.querySelector('.sub').textContent, legend = card.querySelector('.plot')._legend || [];
+  const vb = svg.viewBox.baseVal, W = 1000, pad = 28, sc = 2, cw = W - pad * 2, ch = cw * vb.height / vb.width;
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  const wrap = (t, font, max) => { ctx.font = font; const out = []; let line = ''; t.split(/\s+/).forEach(w => { const s = line ? line + ' ' + w : w; if (ctx.measureText(s).width > max && line) { out.push(line); line = w; } else line = s; }); if (line) out.push(line); return out; };
+  const f1 = '700 24px "Figtree",system-ui,sans-serif', f2 = '400 15px "Figtree",system-ui,sans-serif', f3 = '400 13px "Figtree",system-ui,sans-serif';
+  const t1 = wrap(title, f1, cw), t2 = wrap(sub, f2, cw), lh = legend.length ? 30 : 6;
+  const H = pad + t1.length * 30 + 4 + t2.length * 21 + 10 + lh + ch + 34;
+  cv.width = W * sc; cv.height = H * sc; ctx.scale(sc, sc); ctx.fillStyle = C.panel; ctx.fillRect(0, 0, W, H);
+  let y = pad + 20; ctx.fillStyle = C.text; ctx.font = f1; t1.forEach(l => { ctx.fillText(l, pad, y); y += 30; });
+  y += 0; ctx.fillStyle = C.dim; ctx.font = f2; t2.forEach(l => { ctx.fillText(l, pad, y); y += 21; });
+  if (legend.length) { let x = pad; ctx.font = f3; legend.forEach(it => { if (it[2]) { ctx.strokeStyle = it[1]; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y - 2, 10, 10); } else { ctx.fillStyle = it[1]; ctx.fillRect(x, y - 3, 12, 12); } ctx.fillStyle = C.dim; ctx.fillText(it[0], x + 18, y + 8); x += 18 + ctx.measureText(it[0]).width + 22; }); }
+  y += lh;
+  const clone = svg.cloneNode(true); clone.querySelectorAll('.hit,.cross').forEach(n => n.remove()); clone.setAttribute('width', vb.width); clone.setAttribute('height', vb.height);
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  await new Promise(r => { img.onload = r; img.onerror = r; });
+  ctx.drawImage(img, pad, y, cw, ch);
+  ctx.fillStyle = C.dim; ctx.font = f3; ctx.fillText('machinesandmoney.xyz/master · ' + new Date(IX.generated).toISOString().slice(0, 10), pad, H - 14);
+  const a = document.createElement('a'); a.download = (cur + '_' + id).replace(/[^A-Za-z0-9_]+/g, '_') + '.png'; a.href = cv.toDataURL('image/png'); a.click();
+}
+
+/* --------------------------------------------------------------- sections */
+function sec(id, kick, title, sum, ctl, body){
+  return '<section class="sec' + (closed.has(id) ? ' closed' : '') + '" id="' + id + '"><header><div><div class="kick">' + esc(kick) + '</div><h2>' + title + '</h2><div class="sum">' + sum + '</div></div><button class="btn" data-toggle="' + id + '">' + (closed.has(id) ? 'Show' : 'Hide') + '</button></header>' + (ctl ? '<div class="ctl">' + ctl + '</div>' : '') + '<div class="body">' + body + '</div></section>';
+}
+function chipRow(label, key, opts, val, multi){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-ui="' + key + '" data-v="' + esc(o[0]) + '"' + (multi ? ' data-multi="1"' : '') + ' aria-pressed="' + (multi ? val.has(o[0]) : String(val) === String(o[0])) + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
+function perfOrder(row){
+  const asof = row[F.asof]; let mtd = 15, ytd = 180;
+  if (asof) { const d = new Date(asof + 'T00:00:00Z'); mtd = d.getUTCDate(); ytd = Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5) + 1; }
+  const len = [1, 7, 14, 30.4, 91, 182, 365, mtd, ytd];
+  return IX.periods.map((p, i) => ({p, i, len:len[i]})).sort((a, b) => a.len - b.len || a.i - b.i);
+}
+const PLABEL = {'1D':'1 day','1W':'1 week','2W':'2 weeks','1M':'1 month','3M':'3 months','6M':'6 months','12M':'12 months','MTD':'Month to date','YTD':'Year to date'};
+
+function welcome(){
+  const c = IX.counts;
+  $('#main').innerHTML = '<div class="hero"><div class="sym">Pick a ticker</div><div class="meta" style="font-size:14.5px;margin-top:8px;max-width:80ch">Type a ticker or company name above, press <b>Random ticker</b>, or browse the list on the left by group, theme, index, sector, size, momentum state or coverage. Clicking a group, theme, index or sector opens its own overview (performance, momentum, leaders, trades and members); clicking a ticker opens that ticker. Use <b>Prev / Next</b> (or the ← → keys) to step through whatever list is showing.</div>'
+    + '<div class="tiles" style="margin-top:16px">' + [['Tickers', c.tickers], ['With dashboard trades', c.with_trades], ['On the Thematic Heatmap', c.with_heatmap], ['In the sector research', c.with_research], ['With filings data', c.with_filings]].map(x => '<div class="tile"><span>' + x[0] + '</span><b>' + (x[1] || 0).toLocaleString() + '</b></div>').join('') + '</div>'
+    + (c.filings_due ? '<div class="note">Filings data is still being exported for ' + c.filings_due.toLocaleString() + ' companies; more are added with every update, largest companies first.</div>' : '') + '</div>';
+}
+
+let loadN = 0;
+async function show(sym, push=true){
+  const row = BY.get(sym); if (!row) return;
+  cur = sym; view = 'ticker'; const my = ++loadN; $('#q').value = ''; $('#sugg').hidden = true;
+  if (push) history.replaceState(null, '', '#' + encodeURIComponent(sym));
+  document.title = sym + ' — Master Dashboard — Machines & Money';
+  paintTicks(); const on = $('#ticks .row.on'); if (on) on.scrollIntoView({block:'nearest'});
+  curD = curS = curPx = null; render();
+  const [d, s, p] = await Promise.all([bundle('d', sym), bundle('s', sym), prices(row)]);
+  if (my !== loadN) return;
+  curD = d || {}; curS = s || {}; curPx = p; ui.stmtFrom = ui.stmtTo = null; ui.tTypes = null;
+  render();
+}
+function render(){
+  if (view === 'cat' && vc) return renderCat();
+  const row = BY.get(cur), loading = curD === null, y = scrollY;
+  let h = heroHTML(row);
+  if (loading) h += '<div class="sec"><div class="body welcome">Loading ' + esc(cur) + '…</div></div>';
+  else h += secPrice(row) + secPerf(row) + secClass(row) + secPeers(row) + secTrades(row) + secResearch(row) + secFin(row) + secCalls(row) + secInsiders(row) + secHolders(row);
+  $('#main').innerHTML = h;
+  if (!loading) { drawPrice(row); drawPerf(row); drawScore(); drawTrades(); drawFin(); drawTone(); drawInsiders(); drawHolders(); }
+  scrollTo(0, y);
+}
+function rerender(only){ const y = scrollY; render(); scrollTo(0, y); }
+
+function heroHTML(r){
+  const fl = r[F.flags], heat = curD && curD.heat, bits = [];
+  bits.push(r[F.cls] === 'stock' ? 'Stock' : r[F.cls] === 'crypto' ? 'Crypto' : r[F.cls][0].toUpperCase() + r[F.cls].slice(1));
+  if (heat && heat.exchange) bits.push(esc(heat.exchange));
+  if (r[F.cap] != null) bits.push('Market cap ' + capS(r[F.cap]));
+  if (r[F.tier]) bits.push(esc((TIERS[r[F.tier]] || r[F.tier]).split(' (')[0]));
+  if (r[F.style]) bits.push(esc(STYLES[r[F.style]] || r[F.style]));
+  if (r[F.ind] != null) bits.push(esc(IX.industries[r[F.ind]]));
+  const p = r[F.perf];
+  const b = (ok, t, pend) => '<span class="badge' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : pend ? '… ' : '– ') + t + '</span>';
+  const J = [['s-price','Price'],['s-perf','Performance'],['s-class','Classification & momentum'],['s-peers','Peers'],['s-trades','Trades'],['s-research','Research'],['s-fin','Financials'],['s-calls','Earnings calls'],['s-insiders','Insiders'],['s-13f','13F holders']];
+  return '<div class="hero"><div><span class="sym">' + esc(r[0]) + '</span><span class="name">' + esc(r[F.name] || '') + '</span></div>'
+    + '<div class="meta">' + bits.join(' · ') + '</div>'
+    + (r[F.close] != null ? '<div class="meta"><span class="mono" style="color:var(--text);font-size:17px">' + px(r[F.close]) + '</span> &nbsp;' + (p ? pctC(p[0], 2) + ' on the day' : '') + ' · close of ' + dstr(r[F.asof]) + '</div>' : '')
+    + '<div class="badges">' + b(fl & 1, 'Dashboard trades (' + r[F.ntr] + ')') + b(fl & 2, 'Thematic Heatmap') + b(fl & 4, 'Sector research') + b(fl & 8, (fl & 8) ? 'Filings' : (fl & 32) ? 'Filings (not exported yet)' : 'Filings', !(fl & 8) && (fl & 32)) + '</div>'
+    + '<div class="jump">' + J.map(x => '<a href="#' + x[0] + '" data-jump="' + x[0] + '">' + x[1] + '</a>').join('') + '</div></div>';
+}
+
+/* ---- price + trade markers */
+function tradeList(){ return (curD && curD.trades) || []; }
+const TYPE_SHORT = {d2:'Daily 2 long', wk:'Weekly long', mo:'Monthly long', d2s:'Daily 2 short', six:'Six-month low'};
+function secPrice(r){
+  if (!curPx) return sec('s-price', 'Price', 'Price history', r[F.close] != null ? 'No chart file exists for this ticker yet (charts are made for tickers that have had a dashboard trade).' : 'No price history is stored for this ticker.', '', '<div class="empty">No chart available.</div>');
+  const ctl = chipRow('Range', 'range', [['6M','6M'],['1Y','1Y'],['3Y','3Y'],['5Y','5Y'],['All','All']], ui.range);
+  return sec('s-price', 'Price', 'Price history with every dashboard trade marked', 'Weekly closes (daily for ranges up to a year), with each trade entry shown where it happened.', ctl, chartCard('c-price', '', ''));
+}
+function drawPrice(r){
+  if (!curPx) return;
+  const yrs = {'6M':.5,'1Y':1,'3Y':3,'5Y':5,'All':99}[ui.range], daily = yrs <= 1 && curPx.d && curPx.d.length;
+  let bars = daily ? curPx.d : curPx.w; const last = bars[bars.length-1][0];
+  const cut = (() => { const y = Math.floor(last/10000), md = last % 10000; const d = new Date(Date.UTC(y, Math.floor(md/100)-1, md%100)); d.setUTCMonth(d.getUTCMonth() - Math.round(yrs * 12)); return d.getUTCFullYear()*10000 + (d.getUTCMonth()+1)*100 + d.getUTCDate(); })();
+  bars = yrs >= 99 ? bars : bars.filter(b => b[0] >= cut);
+  const xs = bars.map(b => b[0]), marks = [], byI = {};
+  tradeList().forEach(t => { if (t[2] < xs[0] || t[2] > last + 7) return; let i = xs.findIndex(d => d >= t[2]); if (i < 0) i = xs.length - 1;
+    const short = t[0] === 'd2s', six = t[0] === 'six';
+    marks.push({i, v:bars[i][4], shape: short ? 'down' : six ? 'dot' : 'up', color: short ? C.s2 : six ? C.s3 : C.s1, fill: !!t[1]}); (byI[i] = byI[i] || []).push(t); });
+  const first = bars[0][4], lastC = bars[bars.length-1][4], chg = (lastC / first - 1) * 100;
+  setCardText('c-price', r[0] + ' is ' + (chg >= 0 ? 'up ' : 'down ') + Math.abs(chg).toFixed(0) + '% over ' + (ui.range === 'All' ? 'its full history' : 'the past ' + ({'6M':'6 months','1Y':'year','3Y':'3 years','5Y':'5 years'}[ui.range])), (daily ? 'Daily' : 'Weekly') + ' closes from ' + dnum(xs[0]) + ' to ' + dnum(last) + ', split-adjusted. ' + marks.length + ' trade entr' + (marks.length === 1 ? 'y' : 'ies') + ' marked; filled = perfect (★) setup.');
+  drawInto('c-price', host => lineChart(host, {x:xs, series:[{name:'Close', color:C.text, values:bars.map(b => b[4])}], fmt:px, xl:d => MON[Math.floor(d/100)%100-1] + ' ’' + String(Math.floor(d/10000)).slice(2), xt:dnum, markers:marks,
+    markerLegend: marks.length ? [['Long entry (▲)', C.s1], ['Daily 2 short (▼)', C.s2], ['Six-month low (●)', C.s3], ['Not a perfect setup', C.dim, 1]] : [],
+    markerTip:i => (byI[i] || []).map(t => '<br>' + (t[1] ? '★ ' : '') + esc(TYPE_SHORT[t[0]]) + ' @ ' + px(t[3]) + (t[5] ? ' (open)' : ' → ' + rr((t[8] || t[7])[3]) + ' Alt')).join(''), aria:'Price history of ' + r[0]}));
+}
+
+/* ---- performance */
+function secPerf(r){
+  const p = r[F.perf];
+  if (!p) return sec('s-perf', 'Thematic Heatmap', 'Performance', 'No daily prices are stored for this ticker, so returns cannot be worked out.', '', '<div class="empty">No performance data.</div>');
+  const ord = perfOrder(r), src = (curD && curD.price_source) || '';
+  const tbl = '<div class="tw"><table><thead><tr><th>Period</th>' + ord.map(o => '<th class="n">' + o.p + '</th>').join('') + '</tr></thead><tbody><tr class="hl"><td>' + esc(r[0]) + '</td>' + ord.map(o => '<td class="n">' + pctC(p[o.i], 2) + '</td>').join('') + '</tr>'
+    + peerMedianRow(r, ord) + '</tbody></table></div>';
+  return sec('s-perf', 'Thematic Heatmap', 'Performance, shortest period to longest', 'Close-to-close change over each period ending ' + dstr(r[F.asof]) + '. MTD and YTD sit where their current length puts them.', '', chartCard('c-perf', '', '') + '<div style="height:12px"></div>' + tbl + '<div class="note">Calendar periods: 1W = close 7 days earlier, 1M = same day last month, and so on (the nearest earlier trading day is used). Prices from ' + esc(src || 'the price databases') + '.</div>');
+}
+function peerMedianRow(r, ord){
+  const out = [];
+  r[F.themes].slice(0, 4).forEach(t => { const mem = ROWS.filter(x => x[F.themes].includes(t) && x[F.perf]); if (mem.length < 3) return;
+    out.push('<tr><td class="dim">Median of ' + esc(IX.themes[t][0]) + ' (' + mem.length + ')</td>' + ord.map(o => '<td class="n">' + pctC(median(mem.map(x => x[F.perf][o.i]).filter(v => v != null)), 2) + '</td>').join('') + '</tr>'); });
+  return out.join('');
+}
+function drawPerf(r){
+  const p = r[F.perf]; if (!p) return; const ord = perfOrder(r).filter(o => p[o.i] != null);
+  const best = ord.slice().sort((a, b) => p[b.i] - p[a.i])[0], worst = ord.slice().sort((a, b) => p[a.i] - p[b.i])[0];
+  const ups = ord.filter(o => p[o.i] > 0).length;
+  setCardText('c-perf', r[0] + ' is up over ' + ups + ' of ' + ord.length + ' periods; strongest ' + best.p + ' (' + pct(p[best.i]) + '), weakest ' + worst.p + ' (' + pct(p[worst.i]) + ')', 'Percent change over each period ending ' + dstr(r[F.asof]) + ', ordered from the shortest period to the longest.');
+  drawInto('c-perf', host => barChart(host, {cats:ord.map(o => o.p), series:[{name:'Change', color:C.pos, values:ord.map(o => p[o.i])}], polar:true, fmt:v => pct(v, Math.abs(v) >= 100 ? 0 : 1), h:270, aria:'Performance by period'}));
+}
+
+/* ---- classification & momentum */
+function secClass(r){
+  const heat = curD && curD.heat;
+  if (!(r[F.flags] & 2)) return sec('s-class', 'Thematic Heatmap', 'Classification and momentum', 'This ticker is not one of the companies on the Thematic Heatmap, so it has no group, theme or momentum state.', '', '<div class="empty">Not on the heatmap.</div>');
+  const sn = (heat && heat.snap) || null, ths = r[F.themes];
+  const groups = [...new Set(ths.map(t => IX.themes[t][1]))].map(g => IX.groups[g]).filter(Boolean);
+  let tiles = '<div class="tiles">'
+    + '<div class="tile"><span>Momentum state</span><b style="font-size:14px">' + stateTag(r[F.state]) + '</b><small>' + (r[F.days] != null ? r[F.days] + ' trading day' + (r[F.days] === 1 ? '' : 's') + ' in it' : '') + (sn && sn.prev ? ' · before: ' + esc((IX.states[sn.prev] || [sn.prev])[0]) : '') + '</small></div>'
+    + '<div class="tile"><span>Strength score (0–100)</span><b>' + (r[F.score] != null ? r[F.score].toFixed(1) : '–') + '</b><small>percentile vs all heatmap stocks</small></div>';
+  if (sn) tiles += '<div class="tile"><span>vs 13-day EMA</span><b>' + pctC(sn.vs_ema13) + '</b></div><div class="tile"><span>vs 50-day average</span><b>' + pctC(sn.vs_sma50) + '</b></div><div class="tile"><span>vs 200-day average</span><b>' + pctC(sn.vs_sma200) + '</b></div><div class="tile"><span>5 vs 13 EMA gap</span><b>' + pctC(sn.gap_5_13, 2) + '</b><small>5-day change ' + pct(sn.gap_change_5d, 2) + '</small></div>';
+  tiles += '</div>';
+  const cls = '<div class="prose"><h4>Where it sits</h4><p><b>Group' + (groups.length > 1 ? 's' : '') + ':</b> ' + ([...new Set(ths.map(t => IX.themes[t][1]))].filter(g => IX.groups[g]).map(g => '<a class="tick" data-open="group|' + g + '" href="#">' + esc(IX.groups[g]) + '</a>').join(' · ') || '–') + '<br><b>Theme' + (ths.length > 1 ? 's' : '') + ':</b> ' + (ths.map(t => '<a class="tick" data-open="theme|' + t + '" href="#">' + esc(IX.themes[t][0]) + '</a>').join(' · ') || '–') + '<br><b>Sector (GICS sub-industry):</b> ' + (r[F.ind] != null ? '<a class="tick" data-open="sector|' + r[F.ind] + '" href="#">' + esc(IX.industries[r[F.ind]]) + '</a>' : '–') + '<br><b>Style:</b> ' + esc(STYLES[r[F.style]] || '–') + ' &nbsp; <b>Size:</b> ' + esc(TIERS[r[F.tier]] || '–') + '</p></div>';
+  const idx = r[F.idx].map(i => IX.indexes[i].concat([i])).sort((a, b) => a[6] - b[6]);
+  const it = idx.length ? '<div class="prose"><h4>Indexes it belongs to (' + idx.length + ')</h4></div><div class="tw" style="max-height:330px"><table><thead><tr><th>Index</th><th class="n">Members</th><th>State</th><th class="n">Days</th><th class="n">Score</th><th class="n">Rank in state</th><th class="n">1D</th><th class="n">1W</th><th class="n">1M</th><th class="n">YTD</th><th class="n">Above 50d</th></tr></thead><tbody>'
+    + idx.map(x => '<tr><td><a class="tick" data-open="index|' + x[17] + '" href="#">' + esc(x[1]) + '</a></td><td class="n">' + x[6] + '</td><td>' + stateTag(x[7]) + '</td><td class="n">' + (x[9] ?? '–') + '</td><td class="n">' + (x[8] ?? '–') + '</td><td class="n">' + (x[14] != null ? x[14] + ' of ' + x[15] : '–') + '</td><td class="n">' + pctC(x[10], 2) + '</td><td class="n">' + pctC(x[11], 2) + '</td><td class="n">' + pctC(x[12], 2) + '</td><td class="n">' + pctC(x[13], 2) + '</td><td class="n">' + (x[16] != null ? x[16] + '%' : '–') + '</td></tr>').join('') + '</tbody></table></div>' : '';
+  let al = '';
+  if (heat && heat.alerts && heat.alerts.length) {
+    const A = heat.alerts.slice().reverse(), st = {};
+    heat.alerts.forEach(a => { const s = st[a[2]] = st[a[2]] || {n:0, w:[], w2:[], m:[]}; s.n++; if (a[4] != null) s.w.push(a[4]); if (a[5] != null) s.w2.push(a[5]); if (a[6] != null) s.m.push(a[6]); });
+    const avg = a => a.length ? sum(a) / a.length : null;
+    al = '<div class="grid2" style="margin-top:14px"><div><div class="prose"><h4>What followed each kind of momentum alert</h4></div><div class="tw"><table><thead><tr><th>Moved into</th><th class="n">Times</th><th class="n">Avg +1W</th><th class="n">Avg +2W</th><th class="n">Avg +1M</th><th class="n">Up after 1M</th></tr></thead><tbody>'
+      + Object.keys(st).sort((a, b) => st[b].n - st[a].n).map(k => '<tr><td>' + stateTag(k) + '</td><td class="n">' + st[k].n + '</td><td class="n">' + pctC(avg(st[k].w)) + '</td><td class="n">' + pctC(avg(st[k].w2)) + '</td><td class="n">' + pctC(avg(st[k].m)) + '</td><td class="n">' + (st[k].m.length ? Math.round(100 * st[k].m.filter(v => v > 0).length / st[k].m.length) + '%' : '–') + '</td></tr>').join('') + '</tbody></table></div></div>'
+      + '<div><div class="prose"><h4>Momentum alerts, newest first (' + (heat.alerts_total || A.length) + ' since Jan 2025)</h4></div><div class="tw" style="max-height:300px"><table><thead><tr><th>Date</th><th>From</th><th>To</th><th class="n">+1W</th><th class="n">+2W</th><th class="n">+1M</th></tr></thead><tbody>'
+      + A.map(a => '<tr><td>' + dstr(a[0]) + '</td><td>' + stateTag(a[1]) + '</td><td>' + stateTag(a[2]) + (a[3] ? ' <span class="dim">re-entry</span>' : '') + '</td><td class="n">' + pctC(a[4]) + '</td><td class="n">' + pctC(a[5]) + '</td><td class="n">' + pctC(a[6]) + '</td></tr>').join('') + '</tbody></table></div></div></div>';
+  }
+  const hist = heat && heat.history && heat.history.length >= 3 ? '<div style="margin-top:14px">' + chartCard('c-score', '', '') + '</div>' : '';
+  const sumTxt = esc(r[0]) + ' is in ' + (groups.length ? esc(groups.join(' and ')) : 'no group') + ', currently <b>' + esc((IX.states[r[F.state]] || ['unclassified'])[0]) + '</b>' + (r[F.score] != null ? ' with a strength score of ' + r[F.score].toFixed(0) : '') + '. Heatmap data as of ' + dstr(sn ? sn.asof : IX.heat_asof) + '.';
+  return sec('s-class', 'Thematic Heatmap', 'Classification and momentum', sumTxt, '', tiles + cls + it + al + hist);
+}
+function drawScore(){
+  const h = curD && curD.heat && curD.heat.history; if (!h || h.length < 3 || !document.getElementById('c-score')) return;
+  const a = h[0][2], b = h[h.length-1][2];
+  setCardText('c-score', 'Strength score has gone from ' + (a ?? '–') + ' to ' + (b ?? '–') + ' since ' + dstr(h[0][0]), 'Daily strength score (0–100 percentile against all heatmap stocks), as recorded on each day.');
+  drawInto('c-score', host => lineChart(host, {x:h.map(x => x[0]), series:[{name:'Strength score', color:C.s1, values:h.map(x => x[2])}], fmt:v => v.toFixed(0), xl:dshort, xt:dstr, h:240, aria:'Strength score history'}));
+}
+
+/* ---- peers */
+function peersOf(r, limit=12){
+  if (!(r[F.flags] & 2)) return [];
+  const ths = new Set(r[F.themes]), out = [];
+  for (const x of ROWS) { if (x === r || !(x[F.flags] & 2)) continue; let sh = 0; for (const t of x[F.themes]) if (ths.has(t)) sh++;
+    const ind = r[F.ind] != null && x[F.ind] === r[F.ind]; if (!sh && !ind) continue;
+    const sc = 3 * sh + (ind ? 2 : 0) + (x[F.tier] === r[F.tier] ? 1 : 0) + (x[F.style] === r[F.style] ? .5 : 0);
+    out.push([sc, Math.abs(Math.log((x[F.cap] || 1) / (r[F.cap] || 1))), x, sh, ind]); }
+  out.sort((a, b) => b[0] - a[0] || a[1] - b[1]); return out.slice(0, limit);
+}
+function secPeers(r){
+  const P = peersOf(r);
+  if (!P.length) return sec('s-peers', 'Thematic Heatmap', 'Closest peers', 'Peers are found from shared heatmap themes and sector, so there are none for a ticker that is not on the heatmap.', '', '<div class="empty">No peers.</div>');
+  const line = (x, me, sh, ind) => '<tr class="' + (me ? 'hl' : 'click') + '"' + (me ? '' : ' data-go="' + esc(x[0]) + '"') + '><td>' + (me ? '<b class="mono">' + esc(x[0]) + '</b>' : tk(x[0])) + '</td><td>' + esc((x[F.name] || '').slice(0, 34)) + '</td><td class="dim">' + (me ? 'this ticker' : (sh ? sh + ' shared theme' + (sh > 1 ? 's' : '') : '') + (sh && ind ? ' + ' : '') + (ind ? 'same sector' : '')) + '</td><td class="n">' + capS(x[F.cap]) + '</td><td>' + stateTag(x[F.state]) + '</td><td class="n">' + (x[F.score] != null ? x[F.score].toFixed(0) : '–') + '</td>' + [0, 1, 3, 4, 8, 6].map(i => '<td class="n">' + pctC(x[F.perf] ? x[F.perf][i] : null) + '</td>').join('') + '</tr>';
+  const med = i => median(P.map(p => p[2][F.perf] ? p[2][F.perf][i] : null).filter(v => v != null));
+  const m1 = med(3), mine = r[F.perf] ? r[F.perf][3] : null;
+  return sec('s-peers', 'Thematic Heatmap', 'Closest peers', 'The ' + P.length + ' heatmap companies that share the most themes with ' + esc(r[0]) + ', then the same sector, size and style.' + (mine != null && m1 != null ? ' Over the past month ' + esc(r[0]) + ' is ' + pct(mine) + ' against a peer median of ' + pct(m1) + '.' : ''), '',
+    '<div class="tw"><table><thead><tr><th>Ticker</th><th>Company</th><th>Why a peer</th><th class="n">Mkt cap</th><th>Momentum</th><th class="n">Score</th><th class="n">1D</th><th class="n">1W</th><th class="n">1M</th><th class="n">3M</th><th class="n">YTD</th><th class="n">12M</th></tr></thead><tbody>' + line(r, true) + P.map(p => line(p[2], false, p[3], p[4])).join('')
+    + '<tr><td class="dim" colspan="6">Peer median</td>' + [0, 1, 3, 4, 8, 6].map(i => '<td class="n">' + pctC(med(i)) + '</td>').join('') + '</tr></tbody></table></div><div class="note">Click a row to open that ticker.</div>');
+}
+
+/* ---- trades */
+const PLAN = {reg:['Regular', 7], alt:['Alt', 8], avg:['Avg Out', 9]};
+function exitOf(t, plan){ return plan === 'avg' ? (t[9] || t[8] || t[7]) : plan === 'alt' ? (t[8] || t[7]) : t[7]; }
+function tradeFilter(){
+  const all = tradeList(); if (!ui.tTypes) ui.tTypes = new Set(all.map(t => t[0]));
+  return all.filter(t => ui.tTypes.has(t[0]) && (ui.tQual === 'all' || (ui.tQual === 'perfect') === !!t[1]));
+}
+function stats(tr, plan){
+  const c = tr.filter(t => !t[5]).map(t => exitOf(t, plan)).filter(e => e && e[3] != null);
+  const R = c.map(e => e[3]), wins = R.filter(v => v > 0);
+  return {n:c.length, open:tr.filter(t => t[5]).length, win:c.length ? 100 * wins.length / c.length : null, totR:sum(R), avgR:c.length ? sum(R) / c.length : null, pnl:sum(c.map(e => e[5])), days:c.length ? sum(c.map(e => e[4])) / c.length : null, best:R.length ? Math.max(...R) : null, worst:R.length ? Math.min(...R) : null,
+    pf:(() => { const g = sum(wins), l = -sum(R.filter(v => v < 0)); return l > 0 ? g / l : null; })()};
+}
+function statRow(label, s, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label + '</td><td class="n">' + s.n + (s.open ? ' <span class="dim">+' + s.open + ' open</span>' : '') + '</td><td class="n">' + (s.win != null ? s.win.toFixed(0) + '%' : '–') + '</td><td class="n">' + rrC(s.avgR) + '</td><td class="n">' + rrC(s.n ? s.totR : null) + '</td><td class="n">' + (s.n ? usdC(s.pnl) : '–') + '</td><td class="n">' + (s.pf != null ? s.pf.toFixed(2) : '–') + '</td><td class="n">' + (s.days != null ? s.days.toFixed(0) : '–') + '</td><td class="n">' + rrC(s.best) + '</td><td class="n">' + rrC(s.worst) + '</td></tr>'; }
+const STAT_HEAD = '<th class="n">Closed</th><th class="n">Win rate</th><th class="n">Avg R</th><th class="n">Total R</th><th class="n">Total $</th><th class="n">Profit factor</th><th class="n">Avg days</th><th class="n">Best</th><th class="n">Worst</th>';
+function secTrades(r){
+  const all = tradeList();
+  if (!all.length) return sec('s-trades', 'Perfect Trades · Criteria Signal Explorer · Six-Month-Low Reversals', 'Trade history', 'No trade on ' + esc(r[0]) + ' has ever met the rules of the three signal dashboards.', '', '<div class="empty">No dashboard trades.</div>');
+  const types = [...new Set(all.map(t => t[0]))], order = ['d2','wk','mo','d2s','six'].filter(t => types.includes(t));
+  const tr = tradeFilter(), plan = ui.tPlan, S = stats(tr, plan), meta = IX.trade_meta;
+  const ctl = chipRow('Trade type', 'tTypes', order.map(t => [t, TYPE_SHORT[t] + ' (' + all.filter(x => x[0] === t).length + ')']), ui.tTypes, true)
+    + chipRow('Setup', 'tQual', [['all','All (' + all.length + ')'], ['perfect','Perfect ★ (' + all.filter(t => t[1]).length + ')'], ['other','Not perfect (' + all.filter(t => !t[1]).length + ')']], ui.tQual)
+    + chipRow('Exit plan', 'tPlan', [['reg','Regular'], ['alt','Alt'], ['avg','Avg Out']], plan);
+  const tiles = '<div class="tiles">' + [['Closed trades', S.n, S.open ? S.open + ' still open' : ''], ['Win rate', S.win != null ? S.win.toFixed(0) + '%' : '–', ''], ['Total', rr(S.n ? S.totR : null), usd(S.pnl) + ' at backtest risk'], ['Average per trade', rr(S.avgR), ''], ['Profit factor', S.pf != null ? S.pf.toFixed(2) : '–', 'R won ÷ R lost'], ['Avg holding', S.days != null ? S.days.toFixed(0) + ' days' : '–', ''], ['Best / worst', rr(S.best) + ' / ' + rr(S.worst), '']].map(x => '<div class="tile"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join('') + '</div>';
+  // by type x quality
+  let bt = '';
+  order.filter(t => ui.tTypes.has(t)).forEach(t => { const a = tr.filter(x => x[0] === t); if (!a.length) return; bt += statRow('<b>' + TYPE_SHORT[t] + '</b>', stats(a, plan));
+    if (t !== 'six' && ui.tQual === 'all') { const p = a.filter(x => x[1]), o = a.filter(x => !x[1]); if (p.length) bt += statRow('<span class="dim">&nbsp;&nbsp;★ perfect</span>', stats(p, plan)); if (o.length) bt += statRow('<span class="dim">&nbsp;&nbsp;not perfect</span>', stats(o, plan)); } });
+  const longs = tr.filter(t => t[0] !== 'd2s'), shorts = tr.filter(t => t[0] === 'd2s');
+  if (longs.length && shorts.length) bt += statRow('All longs', stats(longs, plan)) + statRow('All shorts', stats(shorts, plan));
+  bt += statRow('Everything shown', S, 'hl');
+  const byType = '<div><div class="prose"><h4>By trade type and setup quality · ' + PLAN[plan][0] + ' exits</h4></div><div class="tw"><table><thead><tr><th>Trade type</th>' + STAT_HEAD + '</tr></thead><tbody>' + bt + '</tbody></table></div></div>';
+  const byPlan = '<div><div class="prose"><h4>Same trades under each exit plan</h4></div><div class="tw"><table><thead><tr><th>Exit plan</th>' + STAT_HEAD + '</tr></thead><tbody>' + ['reg','alt','avg'].map(p => statRow(PLAN[p][0], stats(tr, p), p === plan ? 'hl' : '')).join('') + '</tbody></table></div></div>';
+  const years = {}; tr.forEach(t => { const y = Math.floor(t[2] / 10000); (years[y] = years[y] || []).push(t); });
+  const byYear = '<div><div class="prose"><h4>By entry year · ' + PLAN[plan][0] + ' exits</h4></div><div class="tw" style="max-height:330px"><table><thead><tr><th>Year</th>' + STAT_HEAD + '</tr></thead><tbody>' + Object.keys(years).sort((a, b) => b - a).map(y => statRow(y, stats(years[y], plan))).join('') + '</tbody></table></div></div>';
+  const sc = {}; tr.filter(t => !t[5]).forEach(t => { const s = t[7] && t[7][6]; if (s != null) (sc[s] = sc[s] || []).push(t); });
+  const byScore = Object.keys(sc).length ? '<div><div class="prose"><h4>By trade score (1 = stopped out … 7 = best) · ' + PLAN[plan][0] + ' exits</h4></div><div class="tw"><table><thead><tr><th>Score</th>' + STAT_HEAD + '</tr></thead><tbody>' + Object.keys(sc).sort().map(s => statRow('Score ' + s, stats(sc[s], plan))).join('') + '</tbody></table></div></div>' : '';
+  const critTxt = t => { if (t[10] == null) return ''; const names = t[0] === 'd2s' ? meta.short_criteria_names : (meta.criteria_names || {})[{d2:'daily2', wk:'weekly', mo:'monthly'}[t[0]]] || []; const on = []; for (let i = 0; i < 8; i++) if (t[10] & (1 << i)) on.push(i + 1); return '<span title="' + esc(on.map(i => i + '. ' + (names[i-1] || '')).join('\n')) + '">' + (t[0] === 'd2s' ? 'C' : '') + on.join(t[0] === 'd2s' ? ' C' : ' · ') + '</span>'; };
+  const rows = tr.slice().reverse().map(t => { const e = exitOf(t, plan), rp = t[3] ? Math.abs(t[3] - t[4]) / t[3] * 100 : null;
+    return '<tr><td>' + TYPE_SHORT[t[0]] + '</td><td>' + (t[1] ? '★' : '') + '</td><td>' + dnum(t[2]) + '</td><td class="n">' + px(t[3]) + '</td><td class="n">' + px(t[4]) + '</td><td class="n">' + (rp != null ? rp.toFixed(1) + '%' : '–') + '</td><td>' + (t[5] ? '<span class="dim">open</span>' : dnum(e[0])) + '</td><td class="n">' + (t[5] ? '–' : px(e[1])) + '</td><td class="n">' + (e[4] ?? '–') + '</td><td class="n">' + pctC(e[2], 2) + '</td><td class="n">' + rrC(e[3]) + '</td><td class="n">' + usdC(e[5]) + '</td><td class="n">' + ((e[6] ?? (t[7] && t[7][6])) ?? '–') + '</td><td>' + critTxt(t) + '</td><td class="dim">' + esc([t[11] ? '' : (t[12] || 'failed a filter'), t[14] ? 'added at score 2' : ''].filter(Boolean).join(' · ')) + '</td></tr>'; }).join('');
+  const table = '<div class="prose"><h4>Every trade shown, newest first · ' + PLAN[plan][0] + ' exits</h4></div><div class="tw"><table><thead><tr><th>Type</th><th>★</th><th>Entry date</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Risk (r)</th><th>Exit date</th><th class="n">Exit</th><th class="n">Days</th><th class="n">Result</th><th class="n">R</th><th class="n">$</th><th class="n">Score</th><th>Criteria met</th><th>Notes</th></tr></thead><tbody>' + (rows || '<tr><td colspan="15" class="dim">No trades match the chips above.</td></tr>') + '</tbody></table></div>';
+  const sumTxt = all.length + ' trade' + (all.length === 1 ? '' : 's') + ' on ' + esc(r[0]) + ' across the three signal dashboards (' + all.filter(t => t[1]).length + ' perfect ★). With the chips as set: ' + S.n + ' closed, ' + (S.win != null ? S.win.toFixed(0) + '% winners, ' : '') + rr(S.n ? S.totR : null) + ' in total under ' + PLAN[plan][0] + ' exits.';
+  return sec('s-trades', 'Perfect Trades · Criteria Signal Explorer · Six-Month-Low Reversals', 'Trade history and performance', sumTxt, ctl,
+    tiles + chartCard('c-trades', '', '') + '<div class="grid2" style="margin-top:14px">' + byType + byPlan + byYear + byScore + '</div><div style="height:14px"></div>' + table
+    + '<div class="note">R = result in multiples of the initial risk (entry to stop). $ uses the backtest\'s fixed risk per trade ($500 daily 2, shorts and six-month-low; $1,000 weekly; $4,000 monthly). Avg Out falls back to the Alt result where no Avg Out result exists. Six-month-low trades are all best-setup trades, so all count as perfect. Open in: <a href="/signals/perfect">Perfect Trades</a> · <a href="/signals/criteria">Criteria Signal Explorer</a> · <a href="/signals/sixmo">Six-Month-Low Reversals</a></div>');
+}
+function drawTrades(){
+  if (!document.getElementById('c-trades')) return;
+  const tr = tradeFilter().filter(t => !t[5]); if (!tr.length) { setCardText('c-trades', 'No closed trades match the chips above', ''); return; }
+  const pts = []; ['reg','alt','avg'].forEach((p, k) => tr.forEach(t => { const e = exitOf(t, p); if (e && e[0] && e[3] != null) pts.push([e[0], k, e[3]]); }));
+  const dates = [...new Set(pts.map(p => p[0]))].sort((a, b) => a - b), cum = [0, 0, 0], ser = [[], [], []], by = {};
+  pts.forEach(p => { (by[p[0]] = by[p[0]] || [0, 0, 0])[p[1]] += p[2]; });
+  const x0 = Math.min(...tr.map(t => t[2])); const xs = [x0].concat(dates.filter(d => d > x0)); ser.forEach(s => s.push(0));
+  if (dates[0] <= x0) { [0, 1, 2].forEach(k => { cum[k] += by[dates[0]][k]; ser[k][0] = cum[k]; }); }
+  dates.filter(d => d > x0).forEach(d => [0, 1, 2].forEach(k => { cum[k] += by[d][k]; ser[k].push(+cum[k].toFixed(4)); }));
+  const names = ['Regular', 'Alt', 'Avg Out'], cols = [C.s1, C.s2, C.s3], bestK = cum.indexOf(Math.max(...cum));
+  setCardText('c-trades', names[bestK] + ' exits have made the most on ' + cur + ': ' + rr(cum[bestK]) + ' over ' + tr.length + ' closed trade' + (tr.length === 1 ? '' : 's'), 'Running total of R (multiples of initial risk) by exit date, for the trades selected above, under each of the three exit plans.');
+  if (xs.length < 2) { xs.push(xs[0]); ser.forEach(s => s.push(s[0])); }
+  drawInto('c-trades', host => lineChart(host, {x:xs, series:names.map((n, k) => ({name:n, color:cols[k], values:ser[k], step:true})), fmt:v => rr(v).replace('.00R', 'R'), tipFmt:rr, xl:d => String(Math.floor(d / 10000)), xt:dnum, zero:true, h:300, aria:'Cumulative R by exit plan'}));
+}
+
+/* ---- research */
+function secResearch(r){
+  const res = curS && curS.res, heat = curD && curD.heat;
+  if (!res) return sec('s-research', 'Sector research', 'Business and sector role', esc(r[0]) + ' is not covered by the industry guides or landscape maps yet.', '', heat && heat.desc ? '<div class="prose"><h4>What it does (heatmap one-liner)</h4><p>' + esc(heat.desc) + '</p></div>' : '<div class="empty">No research coverage.</div>');
+  const p = res.profile; let h = '<div class="prose">';
+  if (p) h += (p.one_line ? '<p style="font-size:16px"><b>' + esc(p.one_line) + '</b></p>' : '') + '<h4>Business model and how it makes money</h4><p>' + esc(p.business || '–') + '</p><h4>Moat</h4><p>' + esc(p.moat || '–') + '</p><h4>Main risk</h4><p>' + esc(p.risk || '–') + '</p>' + (p.flags ? '<h4>Flags</h4><p>' + esc(p.flags) + '</p>' : '')
+    + '<p class="dim">From the ' + (p.guide_url ? '<a href="' + esc(p.guide_url) + '" target="_blank" rel="noopener">' + esc(p.guide_title || p.home_guide) + '</a>' : esc(p.home_guide || 'industry guides')) + (p.cap_text ? ' · market cap then: ' + esc(p.cap_text) : '') + '</p>';
+  else if (heat && heat.desc) h += '<h4>What it does (heatmap one-liner)</h4><p>' + esc(heat.desc) + '</p><p class="dim">No full company profile in the industry guides (profiles cover guide companies under $50B).</p>';
+  (res.maps || []).forEach(m => {
+    h += '<h4>Role in the ' + (m.url ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.map) + '</a>' : esc(m.map)) + (m.as_of ? ' · as of ' + dstr(m.as_of) : '') + '</h4>' + (m.desc ? '<p>' + esc(m.desc) + '</p>' : '');
+    if (m.roles.length) h += '</div><div class="tw" style="max-height:none"><table><thead><tr><th>Layer</th><th>Area</th><th>Its role there</th><th class="wrap">What the area is</th><th class="wrap">Others in the same area</th></tr></thead><tbody>' + m.roles.map(x => '<tr><td>' + esc(x.layer || '') + '</td><td><b>' + esc(x.area || '') + '</b></td><td>' + esc(x.role || '') + '</td><td class="wrap dim">' + esc(x.about || '') + '</td><td class="wrap">' + x.others.map(o => (o[1] ? tk(o[1]) : esc(o[0])) + (o[2] ? ' <span class="dim">(' + esc(o[2]) + ')</span>' : '')).join(', ') + (x.n_others > x.others.length ? ' <span class="dim">+' + (x.n_others - x.others.length) + ' more</span>' : '') + '</td></tr>').join('') + '</tbody></table></div><div class="prose">';
+    if (m.deals.length) h += '<h4>Relationships with other companies (' + m.deals.length + ')</h4></div><div class="tw" style="max-height:360px"><table><thead><tr><th>Kind</th><th>With</th><th class="wrap">What</th></tr></thead><tbody>' + m.deals.map(d => '<tr><td>' + esc(d.kind || '') + '</td><td>' + (d.side === 'from' ? '→ ' : '← ') + (d.with_sym ? tk(d.with_sym) + ' ' : '') + esc(d.with || '') + (d.with_status && !d.with_sym ? ' <span class="dim">(' + esc(d.with_status) + ')</span>' : '') + '</td><td class="wrap">' + esc(d.text || '') + '</td></tr>').join('') + '</tbody></table></div><div class="prose">';
+  });
+  if (res.mentions) h += '<h4>Where the industry guides discuss it (' + res.mentions.total + ' passage' + (res.mentions.total === 1 ? '' : 's') + ')</h4>' + res.mentions.guides.map(g => '<p><b>' + (g.url ? '<a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.guide) + '</a>' : esc(g.guide)) + '</b> · ' + g.n + ' passage' + (g.n === 1 ? '' : 's') + '</p><ul>' + g.where.map(w => '<li><span class="dim">' + esc(w[0]) + (w[1] ? ' › ' + esc(w[1]) : '') + ':</span> ' + esc(w[2]) + '</li>').join('') + '</ul>').join('');
+  h += '</div>';
+  const nm = (res.maps || []).length, nd = sum((res.maps || []).map(m => m.deals.length)), na = sum((res.maps || []).map(m => m.roles.length));
+  return sec('s-research', 'Sector research', 'Business model, moat and role in its sector', (p ? 'Profiled in the ' + esc(p.home_guide || '') + ' guide. ' : '') + (nm ? 'Appears on ' + nm + ' landscape map' + (nm > 1 ? 's' : '') + ' in ' + na + ' area' + (na === 1 ? '' : 's') + ', with ' + nd + ' recorded relationship' + (nd === 1 ? '' : 's') + '. ' : '') + (res.mentions ? res.mentions.total + ' guide passage' + (res.mentions.total === 1 ? '' : 's') + ' mention it.' : ''), '', h + '<div class="note">Open the full <a href="/research-dashboard">Research Database</a>.</div>');
+}
+
+/* ---- financials */
+const FIN_METRICS = [['revenue','Revenue'],['gross','Gross profit'],['opinc','Operating income'],['netinc','Net income'],['fcf','Free cash flow'],['eps','Diluted EPS'],['gm','Gross margin %'],['om','Operating margin %'],['nm','Net margin %'],['shares','Diluted shares']];
+function finBlock(freq){ const f = curS && curS.fil && curS.fil.fin; return f ? f[freq] : null; }
+function finSeries(b, key){
+  const R = b.rows, n = b.ends.length, g = k => R[k] || new Array(n).fill(null), div = (a, c) => a.map((v, i) => v != null && c[i] ? 100 * v / c[i] : null);
+  if (key === 'fcf') return g('cfo').map((v, i) => v != null ? v - Math.abs(g('capex')[i] || 0) : null);
+  if (key === 'gm') return div(R.gross ? g('gross') : g('revenue').map((v, i) => v != null && g('cogs')[i] != null ? v - g('cogs')[i] : null), g('revenue'));
+  if (key === 'om') return div(g('opinc'), g('revenue')); if (key === 'nm') return div(g('netinc'), g('revenue'));
+  if (key === 'netcash') return g('cash').map((v, i) => v != null ? v + (g('sti')[i] || 0) - (g('debt_lt')[i] || 0) - (g('debt_cur')[i] || 0) : null);
+  return g(key);
+}
+function perLabel(end, freq){ return freq === 'annual' ? 'FY' + end.slice(2, 4) + (end.slice(5, 7) !== '12' ? ' (' + MON[+end.slice(5, 7) - 1] + ')' : '') : MON[+end.slice(5, 7) - 1] + ' ’' + end.slice(2, 4); }
+function finInsights(f){
+  const a = f.annual, out = [], cur = f.currency === 'USD' ? '$' : f.currency + ' ';
+  if (a && a.ends.length >= 2) {
+    const rev = finSeries(a, 'revenue'), n = rev.length, i0 = rev.findIndex(v => v > 0), last = rev[n-1];
+    if (i0 >= 0 && i0 < n - 1 && last > 0) { const yrs = n - 1 - i0, cagr = (Math.pow(last / rev[i0], 1 / yrs) - 1) * 100; out.push('Revenue went from ' + big(rev[i0], cur) + ' (' + perLabel(a.ends[i0], 'annual') + ') to ' + big(last, cur) + ' (' + perLabel(a.ends[n-1], 'annual') + '), a compound growth rate of ' + pct(cagr) + ' a year over ' + yrs + ' year' + (yrs > 1 ? 's' : '') + '. The latest year grew ' + pct((last / rev[n-2] - 1) * 100) + '.'); }
+    [['gm','Gross margin'], ['om','Operating margin'], ['nm','Net margin']].forEach(m => { const s = finSeries(a, m[0]); const j = s.findIndex(v => v != null); if (j >= 0 && s[n-1] != null && j < n - 1) { const hi = Math.max(...s.filter(v => v != null)); out.push(m[1] + ' is ' + s[n-1].toFixed(1) + '% in ' + perLabel(a.ends[n-1], 'annual') + ' versus ' + s[j].toFixed(1) + '% in ' + perLabel(a.ends[j], 'annual') + (Math.abs(hi - s[n-1]) < .05 ? ', its highest of the period.' : ' (peak ' + hi.toFixed(1) + '%).')); } });
+    const ni = finSeries(a, 'netinc').filter(v => v != null); if (ni.length) out.push('Profitable in ' + ni.filter(v => v > 0).length + ' of the last ' + ni.length + ' fiscal years.');
+    const fcf = finSeries(a, 'fcf'), fk = fcf.filter(v => v != null); if (fk.length) out.push('Free cash flow (cash from operations less capital spending) was positive in ' + fk.filter(v => v > 0).length + ' of ' + fk.length + ' years; latest ' + big(fcf[n-1], cur) + (fk.length > 1 ? ', ' + fk.length + '-year total ' + big(sum(fk), cur) + '.' : '.'));
+    const sh = finSeries(a, 'shares'), s0 = sh.findIndex(v => v > 0); if (s0 >= 0 && s0 < n - 1 && sh[n-1] > 0) { const ch = (sh[n-1] / sh[s0] - 1) * 100; out.push('Diluted share count ' + (Math.abs(ch) < 1 ? 'is flat' : ch > 0 ? 'has grown ' + pct(ch).slice(1) + ' (dilution)' : 'has shrunk ' + pct(ch).slice(1) + ' (buybacks)') + ' since ' + perLabel(a.ends[s0], 'annual') + '.'); }
+    const nc = finSeries(a, 'netcash'); if (nc[n-1] != null && (a.rows.cash)) out.push((nc[n-1] >= 0 ? 'Net cash of ' + big(nc[n-1], cur) : 'Net debt of ' + big(-nc[n-1], cur)) + ' at the latest year-end (cash and short-term investments less debt).');
+  }
+  const q = f.quarterly; if (q && q.ends.length >= 5) { const rev = finSeries(q, 'revenue'), n = rev.length; if (rev[n-1] != null && rev[n-5] > 0) { const yo = (rev[n-1] / rev[n-5] - 1) * 100, prev = n >= 6 && rev[n-2] != null && rev[n-6] > 0 ? (rev[n-2] / rev[n-6] - 1) * 100 : null; out.push('Latest quarter (' + perLabel(q.ends[n-1], 'q') + '): revenue ' + big(rev[n-1], cur) + ', ' + pct(yo) + ' on a year earlier' + (prev != null ? ' (' + (yo > prev ? 'faster' : 'slower') + ' than the prior quarter\'s ' + pct(prev) + ').' : '.')); } }
+  return out;
+}
+function secFin(r){
+  const fil = curS && curS.fil, f = fil && fil.fin, pending = !(r[F.flags] & 8) && (r[F.flags] & 32);
+  if (!fil) return sec('s-fin', 'Filings', 'Financial statements', pending ? 'Filings data for ' + esc(r[0]) + ' has not been exported yet. Companies are added with every update, largest first.' : (r[F.cls] === 'stock' ? esc(r[0]) + ' is not in the filings database (it covers SEC filers above $50M market cap).' : 'Not a company, so there are no filings.'), '', '<div class="empty">No filings data.</div>');
+  const docs = fil.docs || {}, co = fil.company || {};
+  const L = (rows, n) => (rows || []).slice(0, n).map(d => '<a href="' + esc((/^https?:/.test(d[4]) ? '' : 'https://www.sec.gov/Archives/edgar/data/') + d[4]) + '" target="_blank" rel="noopener">' + esc(d[1]) + ' ' + (d[2] ? 'for ' + dstr(d[2]) : 'filed ' + dstr(d[0])) + '</a>').join(' · ');
+  let body = '', ctl = '';
+  if (f) {
+    const ins = finInsights(f);
+    ctl = chipRow('Chart', 'finMetric', FIN_METRICS, ui.finMetric) + chipRow('Period', 'finFreq', [['annual','Annual'], ['quarterly','Quarterly']], ui.finFreq)
+      + chipRow('Statement', 'stmt', [['income','Income statement'], ['balance','Balance sheet'], ['cashflow','Cash flow']], ui.stmt) + chipRow('Table period', 'stmtFreq', [['annual','Annual'], ['quarterly','Quarterly']], ui.stmtFreq);
+    body += '<div class="prose"><h4>What the numbers say</h4><ul>' + (ins.map(x => '<li>' + esc(x) + '</li>').join('') || '<li class="dim">Not enough tagged history to analyse.</li>') + '</ul></div>' + chartCard('c-fin', '', '') + stmtHTML(f, docs);
+  } else body += '<div class="empty">No tagged financial statements (XBRL) are stored for this company.</div>';
+  const cnt = docs.counts || {};
+  body += '<div class="prose"><h4>Filings on file</h4><p>' + (Object.keys(cnt).sort((a, b) => cnt[b][0] - cnt[a][0]).map(k => esc(k.replace(/_/g, ' ')) + ' <span class="mono">' + cnt[k][0].toLocaleString() + '</span>').join(' · ') || '–') + '</p>'
+    + (docs.current && docs.current.length ? '<p><b>Recent 8-Ks:</b> ' + docs.current.slice(0, 8).map(d => '<a href="https://www.sec.gov/Archives/edgar/data/' + esc(d[4]) + '" target="_blank" rel="noopener">' + dstr(d[0]) + (d[3] ? ' (items ' + esc(d[3]) + ')' : '') + '</a>').join(' · ') + '</p>' : '')
+    + (docs.exhibits && docs.exhibits.length ? '<p><b>Press releases and presentations:</b> ' + docs.exhibits.slice(0, 10).map(d => '<a href="' + esc((/^https?:/.test(d[3]) ? '' : 'https://www.sec.gov/Archives/edgar/data/') + d[3]) + '" target="_blank" rel="noopener">' + dstr(d[0]) + ' ' + esc(d[1].replace('_', ' ')) + '</a>').join(' · ') + '</p>' : '')
+    + (docs.ipo && docs.ipo.length ? '<p><b>IPO prospectus and revisions:</b> ' + L(docs.ipo, 12) + '</p>' : '') + (docs.proxy && docs.proxy.length ? '<p><b>Proxy statements:</b> ' + L(docs.proxy, 4) + '</p>' : '') + '</div>';
+  const sumTxt = esc(co.name || r[F.name] || r[0]) + (co.sic_description ? ' · ' + esc(co.sic_description) : '') + (co.fiscal_year_end ? ' · fiscal year ends ' + esc(MON[+String(co.fiscal_year_end).slice(0, 2) - 1] || '') + ' ' + esc(String(co.fiscal_year_end).slice(2)) : '') + '. ' + (f ? (f.annual.ends.length + ' fiscal years and ' + f.quarterly.ends.length + ' quarters of tagged figures, in ' + esc(f.currency) + '.') : '');
+  return sec('s-fin', 'Filings', 'Financial statements and trends', sumTxt, ctl, body + '<div class="note">Figures are the values the company tagged in its 10-K / 10-Q filings (as first reported). A fourth quarter is the full year minus the first three quarters; cash-flow quarters are year-to-date figures subtracted. Lines a company does not tag are blank. Filings data built ' + dstr(fil.built) + '.</div>');
+}
+function stmtHTML(f, docs){
+  const b = f[ui.stmtFreq], ends = b.ends; if (!ends.length) return '<div class="empty" style="margin-top:12px">No ' + ui.stmtFreq + ' periods.</div>';
+  let from = ui.stmtFrom && ends.includes(ui.stmtFrom) ? ui.stmtFrom : ends[Math.max(0, ends.length - (ui.stmtFreq === 'annual' ? 10 : 8))], to = ui.stmtTo && ends.includes(ui.stmtTo) ? ui.stmtTo : ends[ends.length-1];
+  if (from > to) [from, to] = [to, from];
+  const idx = ends.map((e, i) => e >= from && e <= to ? i : -1).filter(i => i >= 0), cur = f.currency === 'USD' ? '$' : f.currency + ' ';
+  const lines = f.lines[ui.stmt].filter(l => b.rows[l[0]]);
+  const extra = ui.stmt === 'income' ? [['gm','Gross margin %'], ['om','Operating margin %'], ['nm','Net margin %']] : ui.stmt === 'cashflow' ? [['fcf','Free cash flow']] : [['netcash','Net cash (cash + investments − debt)']];
+  const maxAbs = Math.max(1, ...lines.filter(l => l[0] !== 'eps').map(l => Math.max(...idx.map(i => Math.abs(b.rows[l[0]][i] || 0)))));
+  const unit = maxAbs >= 2e9 ? 1e6 : maxAbs >= 2e6 ? 1e3 : 1, uName = unit === 1e6 ? 'millions' : unit === 1e3 ? 'thousands' : 'units';
+  const cell = (k, v) => v == null ? '<td class="n dim">–</td>' : '<td class="n' + (v < 0 ? ' neg' : '') + '">' + (k === 'eps' ? v.toFixed(2) : ['gm','om','nm'].includes(k) ? v.toFixed(1) + '%' : (v / unit).toLocaleString('en-US', {maximumFractionDigits:unit === 1 ? 0 : (Math.abs(v / unit) < 100 ? 1 : 0)})) + '</td>';
+  const growth = ui.stmt === 'income' && b.rows.revenue ? '<tr><td class="dim">Revenue growth, year on year</td>' + idx.map(i => { const lag = ui.stmtFreq === 'annual' ? 1 : 4, a = b.rows.revenue[i], p = i - lag >= 0 ? b.rows.revenue[i - lag] : null; return '<td class="n">' + (a != null && p > 0 ? pctC((a / p - 1) * 100) : '<span class="dim">–</span>') + '</td>'; }).join('') + '</tr>' : '';
+  const sel = (key, val) => '<select data-sel="' + key + '" aria-label="' + (key === 'stmtFrom' ? 'From period' : 'To period') + '">' + ends.map(e => '<option value="' + e + '"' + (e === val ? ' selected' : '') + '>' + perLabel(e, ui.stmtFreq) + ' · ' + e + '</option>').join('') + '</select>';
+  const within = ((ui.stmtFreq === 'annual' ? docs.annual : (docs.quarterly || []).concat(docs.annual || [])) || []).filter(d => d[2] && d[2] >= from && d[2] <= to).sort((a, c) => a[2] < c[2] ? 1 : -1);
+  return '<div class="prose" style="margin-top:14px"><h4>' + {income:'Income statement', balance:'Balance sheet', cashflow:'Cash flow statement'}[ui.stmt] + ' · ' + cur.trim() + ' ' + uName + ' · choose the period: from ' + sel('stmtFrom', from) + ' to ' + sel('stmtTo', to) + '</h4></div>'
+    + '<div class="tw"><table><thead><tr><th>' + esc(f.currency) + ' ' + uName + '</th>' + idx.map(i => '<th class="n">' + perLabel(ends[i], ui.stmtFreq) + '</th>').join('') + '</tr></thead><tbody>'
+    + lines.map(l => '<tr><td>' + esc(l[1]) + (l[0] === 'eps' ? ' (' + cur.trim() + ' per share)' : l[0] === 'shares' ? '' : '') + '</td>' + idx.map(i => cell(l[0], b.rows[l[0]][i])).join('') + '</tr>').join('') + growth
+    + extra.map(x => { const s = finSeries(b, x[0]); return s.some(v => v != null) ? '<tr class="hl"><td>' + x[1] + '</td>' + idx.map(i => cell(x[0], s[i])).join('') + '</tr>' : ''; }).join('') + '</tbody></table></div>'
+    + (within.length ? '<div class="prose"><p style="margin-top:8px"><b>Full statements as filed for this period:</b> ' + within.slice(0, 44).map(d => '<a href="https://www.sec.gov/Archives/edgar/data/' + esc(d[4]) + '" target="_blank" rel="noopener">' + esc(d[1]) + ' ' + perLabel(d[2], d[1].startsWith('10-Q') ? 'q' : 'annual') + '</a>').join(' · ') + '</p></div>' : '');
+}
+function drawFin(){
+  const f = curS && curS.fil && curS.fil.fin; if (!f || !document.getElementById('c-fin')) return;
+  const b = f[ui.finFreq], key = ui.finMetric, name = FIN_METRICS.find(m => m[0] === key)[1], cur = f.currency === 'USD' ? '$' : f.currency + ' ';
+  let ends = b.ends, vals = finSeries(b, key); const keep = ui.finFreq === 'annual' ? 10 : 12; ends = ends.slice(-keep); vals = vals.slice(-keep);
+  const isPct = ['gm','om','nm'].includes(key), fmt = isPct ? (v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%') : key === 'eps' ? (v => (v < 0 ? '−' : '') + cur + Math.abs(v).toFixed(2)) : key === 'shares' ? bigN : (v => big(v, cur));
+  const ok = vals.map((v, i) => v != null ? i : -1).filter(i => i >= 0);
+  if (!ok.length) { setCardText('c-fin', name + ' is not tagged in this company\'s filings', 'Choose another line with the chips above.'); document.querySelector('#c-fin .plot').innerHTML = '<div class="empty">No data for this line.</div>'; return; }
+  const a = vals[ok[0]], z = vals[ok[ok.length-1]];
+  const head = ok.length < 2 ? name + ': ' + fmt(z) : isPct ? name.replace(' %', '') + ' moved from ' + fmt(a) + ' to ' + fmt(z) + ' between ' + perLabel(ends[ok[0]], ui.finFreq) + ' and ' + perLabel(ends[ok[ok.length-1]], ui.finFreq) : name + ' went from ' + fmt(a) + ' in ' + perLabel(ends[ok[0]], ui.finFreq) + ' to ' + fmt(z) + ' in ' + perLabel(ends[ok[ok.length-1]], ui.finFreq) + (a > 0 && z > 0 ? ' (' + (z / a).toFixed(1) + '×)' : '');
+  setCardText('c-fin', head, (ui.finFreq === 'annual' ? 'Fiscal years' : 'Fiscal quarters') + ', as tagged in ' + cur.trim() + ' in the company\'s SEC filings' + (key === 'fcf' ? '; cash from operations less capital spending' : '') + '.');
+  drawInto('c-fin', host => barChart(host, {cats:ends.map(e => perLabel(e, ui.finFreq)), series:[{name, color:C.s1, values:vals}], fmt, polar:!isPct && key !== 'shares' && vals.some(v => v < 0), h:290, aria:name + ' by period'}));
+}
+
+/* ---- earnings calls */
+function secCalls(r){
+  const c = curS && curS.fil && curS.fil.calls;
+  if (!c || !c.calls.length) return sec('s-calls', 'Filings', 'Earnings calls', (curS && curS.fil) ? 'No earnings-call transcripts are stored for ' + esc(r[0]) + ' yet (transcripts are still being collected).' : 'No filings data for this ticker.', '', '<div class="empty">No transcripts.</div>');
+  const all = c.calls, n = ui.callsN >= 999 ? all.length : Math.min(ui.callsN, all.length), calls = all.slice(-n), T = c.topics;
+  const ctl = chipRow('Calls shown', 'callsN', [[8,'Last 8'], [12,'Last 12'], [20,'Last 20'], [999,'All ' + all.length]], ui.callsN);
+  const mx = T.map((_, k) => Math.max(.01, ...calls.map(x => x[5][k])));
+  const recent = all.slice(-4), before = all.slice(-12, -4), trend = [];
+  if (before.length >= 3) T.forEach((t, k) => { const a = sum(recent.map(x => x[5][k])) / recent.length, b = sum(before.map(x => x[5][k])) / before.length; if (a + b >= .6) trend.push([t, a, b, a - b]); });
+  trend.sort((x, y) => y[3] - x[3]); const up = trend.filter(x => x[3] > .15).slice(0, 4), dn = trend.filter(x => x[3] < -.15).slice(-4).reverse();
+  const top = T.map((t, k) => [t, sum(recent.map(x => x[5][k])) / recent.length]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const prose = '<div class="prose"><h4>What management has been talking about</h4><ul><li>Most-discussed topics in the last ' + recent.length + ' calls: ' + top.map(x => '<b>' + esc(x[0]) + '</b> (' + x[1].toFixed(1) + ' per 1,000 words)').join(', ') + '.</li>'
+    + (up.length ? '<li>Coming up more than in the two years before: ' + up.map(x => '<b>' + esc(x[0]) + '</b> (' + x[2].toFixed(1) + ' → ' + x[1].toFixed(1) + ')').join(', ') + '.</li>' : '') + (dn.length ? '<li>Fading: ' + dn.map(x => '<b>' + esc(x[0]) + '</b> (' + x[2].toFixed(1) + ' → ' + x[1].toFixed(1) + ')').join(', ') + '.</li>' : '') + (before.length < 3 ? '<li class="dim">Too few calls on file to compare periods.</li>' : '') + '</ul></div>';
+  const heat = '<div class="tw heat"><table><thead><tr><th>Mentions per 1,000 words</th>' + calls.map(x => '<th class="n" title="' + esc(x[1] || '') + '">' + (x[6] ? '<a href="' + esc(x[6]) + '" target="_blank" rel="noopener">' + dshort(x[0]) + '</a>' : dshort(x[0])) + '</th>').join('') + '</tr></thead><tbody>'
+    + T.map((t, k) => '<tr><td>' + esc(t) + '</td>' + calls.map(x => { const v = x[5][k], a = Math.min(1, v / Math.max(mx[k], 1.5)); return '<td class="h" style="background:rgba(201,133,0,' + (v ? (.08 + .62 * a).toFixed(2) : 0) + ')">' + (v ? v.toFixed(1) : '<span class="dim">·</span>') + '</td>'; }).join('') + '</tr>').join('')
+    + '<tr class="hl"><td>Words in the call</td>' + calls.map(x => '<td class="n">' + (x[3] / 1000).toFixed(1) + 'k</td>').join('') + '</tr></tbody></table></div>';
+  const src = [...new Set(all.map(x => x[2]).filter(Boolean))].join(', ');
+  return sec('s-calls', 'Filings', 'Earnings calls: topics and tone over time', all.length + ' call transcript' + (all.length === 1 ? '' : 's') + ' from ' + dstr(all[0][0]) + ' to ' + dstr(all[all.length-1][0]) + '. Each is scanned for 15 topics and for upbeat versus cautious wording.', ctl,
+    prose + heat + '<div style="height:14px"></div>' + chartCard('c-tone', '', '') + '<div class="note">This is a word count, not a reading of the call: it shows what was talked about and how the mix has shifted, not what was said. Tone = (upbeat words − cautious words) ÷ both, from fixed word lists. Transcript source: ' + esc(src || '–') + '; the full text stays in filings.db.</div>');
+}
+function drawTone(){
+  const c = curS && curS.fil && curS.fil.calls; if (!c || !document.getElementById('c-tone')) return;
+  const all = c.calls.filter(x => x[4] != null); if (all.length < 2) { setCardText('c-tone', 'Tone needs at least two calls', ''); return; }
+  const last = all[all.length-1][4], avg = sum(all.map(x => x[4])) / all.length;
+  setCardText('c-tone', 'The latest call was ' + (last > avg + .03 ? 'more upbeat than' : last < avg - .03 ? 'more cautious than' : 'about in line with') + ' this company\'s average (' + last.toFixed(2) + ' vs ' + avg.toFixed(2) + ')', 'Tone score per earnings call: +1 = only upbeat words, −1 = only cautious words, from fixed word lists.');
+  drawInto('c-tone', host => lineChart(host, {x:all.map(x => x[0]), series:[{name:'Tone', color:C.s1, values:all.map(x => x[4])}], fmt:v => v.toFixed(2), xl:dshort, xt:dstr, h:230, aria:'Earnings call tone'}));
+}
+
+/* ---- insiders */
+function secInsiders(r){
+  const I = curS && curS.fil && curS.fil.insiders;
+  if (!I) return sec('s-insiders', 'Filings', 'Insider trades', (curS && curS.fil) ? 'No Form 3/4/5 data is stored for ' + esc(r[0]) + '.' : 'No filings data for this ticker.', '', '<div class="empty">No insider data.</div>');
+  const Y = I.years, tb = sum(Y.map(y => y[2])), ts = sum(Y.map(y => y[6])), nb = sum(Y.map(y => y[1])), ns = sum(Y.map(y => y[5]));
+  if (!Y.length) return sec('s-insiders', 'Filings', 'Insider trades', 'No open-market purchases or sales by insiders in the past 10 years (' + (I.rows_total || 0).toLocaleString() + ' other Form 4 lines on file, such as awards and option exercises).', '', '<div class="empty">No open-market insider trades.</div>');
+  const yt = '<div class="tw" style="max-height:340px"><table><thead><tr><th>Year</th><th class="n">Buys</th><th class="n">Bought</th><th class="n">Buyers</th><th class="n">Sells</th><th class="n">Sold</th><th class="n">Sellers</th><th class="n">Net</th></tr></thead><tbody>' + Y.slice().reverse().map(y => '<tr><td>' + y[0] + '</td><td class="n">' + y[1] + '</td><td class="n">' + big(y[2]) + '</td><td class="n">' + y[4] + '</td><td class="n">' + y[5] + '</td><td class="n">' + big(y[6]) + '</td><td class="n">' + y[8] + '</td><td class="n">' + (n => '<span class="' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '') + '">' + (n > 0 ? '+' : n < 0 ? '−' : '') + big(Math.abs(n)) + '</span>')(y[2] - y[6]) + '</td></tr>').join('') + '</tbody></table></div>';
+  const rt = '<div class="tw" style="max-height:420px"><table><thead><tr><th>Date</th><th>Insider</th><th>Role</th><th>Trade</th><th class="n">Shares</th><th class="n">Price</th><th class="n">Value</th><th class="n">Owned after</th><th>10b5-1 plan</th></tr></thead><tbody>' + I.recent.map(x => '<tr><td>' + dstr(x[0]) + '</td><td>' + esc(x[1]) + '</td><td class="dim">' + esc(x[2]) + '</td><td class="' + (x[3] === 'P' ? 'pos' : 'neg') + '">' + (x[3] === 'P' ? 'Buy' : 'Sell') + '</td><td class="n">' + (x[4] != null ? x[4].toLocaleString() : '–') + '</td><td class="n">' + (x[5] != null ? '$' + px(x[5]) : '–') + '</td><td class="n">' + big(x[6]) + '</td><td class="n">' + (x[7] != null ? x[7].toLocaleString() : '–') + '</td><td class="dim">' + (x[8] ? 'yes' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+  return sec('s-insiders', 'Filings', 'Insider trades', 'Open-market trades by officers, directors and 10% owners since ' + Y[0][0] + ': ' + nb + ' purchase' + (nb === 1 ? '' : 's') + ' worth ' + big(tb) + ' and ' + ns + ' sale' + (ns === 1 ? '' : 's') + ' worth ' + big(ts) + '.', '',
+    chartCard('c-ins', '', '') + '<div class="grid2" style="margin-top:14px"><div><div class="prose"><h4>By year</h4></div>' + yt + '</div><div><div class="prose"><h4>Latest ' + I.recent.length + ' open-market trades</h4></div>' + rt + '</div></div><div class="note">From SEC Forms 4 and 5, non-derivative lines with code P (open-market purchase) or S (sale). Awards, option exercises, tax withholding and gifts are left out. Sales under a 10b5-1 plan are pre-scheduled.</div>');
+}
+function drawInsiders(){
+  const I = curS && curS.fil && curS.fil.insiders; if (!I || !I.years.length || !document.getElementById('c-ins')) return;
+  const Y = I.years, tb = sum(Y.map(y => y[2])), ts = sum(Y.map(y => y[6])), by = Y.filter(y => y[2] > y[6]).length;
+  setCardText('c-ins', tb > ts ? 'Insiders have bought more than they sold: ' + big(tb) + ' against ' + big(ts) : 'Insiders have sold ' + (tb > 0 ? (ts / tb).toFixed(ts / tb >= 10 ? 0 : 1) + '× what they bought' : big(ts) + ' and bought nothing') + (tb > 0 ? ': ' + big(ts) + ' against ' + big(tb) : '') + '; buying led in ' + by + ' of ' + Y.length + ' years', 'Dollar value of open-market insider purchases and sales per calendar year.');
+  drawInto('c-ins', host => barChart(host, {cats:Y.map(y => String(y[0])), series:[{name:'Bought', color:C.s2, values:Y.map(y => y[2])}, {name:'Sold', color:C.s1, values:Y.map(y => y[6])}], fmt:v => big(v), h:270, aria:'Insider buying and selling by year'}));
+}
+
+/* ---- 13F */
+function secHolders(r){
+  const Hd = curS && curS.fil && curS.fil.holders;
+  if (!Hd) return sec('s-13f', 'Filings', '13F institutional holders', (curS && curS.fil) ? 'No 13F holdings are matched to ' + esc(r[0]) + ' (13F data is matched by issuer name, so some stocks are missing).' : 'No filings data for this ticker.', '', '<div class="empty">No 13F data.</div>');
+  const Q = Hd.quarters, full = Q.find(q => q[0] === Hd.latest_full), first = Q[0], ch = Hd.changes;
+  const ctl = chipRow('Chart', 'instMetric', [['holders','Number of holders'], ['shares','Shares held'], ['value','Value held']], ui.instMetric);
+  const tiles = '<div class="tiles">' + [['Holders, ' + dshort(full[0]), full[1].toLocaleString(), 'was ' + first[1].toLocaleString() + ' in ' + dshort(first[0])], ['Shares held', bigN(full[2]), ''], ['Value held', big(full[3]), ''], ['New positions', ch ? ch.new : '–', ch ? 'vs ' + dshort(Hd.previous) : ''], ['Sold out', ch ? ch.exited : '–', ''], ['Added / trimmed', ch ? ch.added + ' / ' + ch.trimmed : '–', 'existing holders']].map(x => '<div class="tile"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join('') + '</div>';
+  const top = '<div class="tw" style="max-height:440px"><table><thead><tr><th>Manager</th><th class="n">Shares</th><th class="n">Value</th><th class="n">Change in shares</th><th class="n">Share of 13F holdings</th></tr></thead><tbody>' + Hd.top.map(x => '<tr><td>' + esc(x[0] || '') + '</td><td class="n">' + (x[1] != null ? x[1].toLocaleString() : '–') + '</td><td class="n">' + big(x[2]) + '</td><td class="n">' + (x[3] == null ? '<span class="pos">new</span>' : x[3] === 0 ? '<span class="dim">unchanged</span>' : '<span class="' + (x[3] > 0 ? 'pos' : 'neg') + '">' + (x[3] > 0 ? '+' : '−') + Math.abs(x[3]).toLocaleString() + '</span>') + '</td><td class="n">' + (x[4] != null ? x[4].toFixed(1) + '%' : '–') + '</td></tr>').join('') + '</tbody></table></div>';
+  const mv = (rows, lab) => rows && rows.length ? '<p><b>' + lab + ':</b> ' + rows.map(x => esc(x[0] || '') + ' (' + big(x[2]) + ')').join(' · ') + '</p>' : '';
+  const qt = '<div class="tw" style="max-height:440px"><table><thead><tr><th>Quarter end</th><th class="n">Holders</th><th class="n">Shares held</th><th class="n">Value held</th></tr></thead><tbody>' + Q.slice().reverse().map(q => '<tr' + (q[0] === Hd.latest_full ? ' class="hl"' : '') + '><td>' + dstr(q[0]) + (Hd.newest_partial && q[0] > Hd.latest_full ? ' <span class="dim">(still being filed)</span>' : '') + '</td><td class="n">' + q[1].toLocaleString() + '</td><td class="n">' + bigN(q[2]) + '</td><td class="n">' + big(q[3]) + '</td></tr>').join('') + '</tbody></table></div>';
+  return sec('s-13f', 'Filings', '13F institutional holders', full[1].toLocaleString() + ' institutions reported holding ' + esc(r[0]) + ' at ' + dstr(full[0]) + ', ' + (full[1] >= first[1] ? 'up' : 'down') + ' from ' + first[1].toLocaleString() + ' at ' + dstr(first[0]) + '.', ctl,
+    tiles + chartCard('c-13f', '', '') + '<div class="grid2" style="margin-top:14px"><div><div class="prose"><h4>Largest holders at ' + dstr(full[0]) + '</h4></div>' + top + '</div><div><div class="prose"><h4>Every quarter</h4></div>' + qt + '</div></div>'
+    + (ch ? '<div class="prose" style="margin-top:10px">' + mv(ch.top_new, 'Largest new positions') + mv(ch.top_exited, 'Largest positions sold out') + '</div>' : '')
+    + '<div class="note">From SEC 13F filings (managers with over $100M report long US stock positions each quarter, up to 45 days after quarter end). Options and amended filings are left out. Holdings are matched to the company by issuer name, so totals can miss some share classes.</div>');
+}
+function drawHolders(){
+  const Hd = curS && curS.fil && curS.fil.holders; if (!Hd || !document.getElementById('c-13f')) return;
+  const Q = Hd.quarters.filter(q => q[0] <= Hd.latest_full), k = {holders:1, shares:2, value:3}[ui.instMetric], nm = {holders:'Holders', shares:'Shares held', value:'Value held'}[ui.instMetric];
+  const fmt = k === 1 ? (v => Math.round(v).toLocaleString()) : k === 2 ? bigN : (v => big(v)), a = Q[0][k], z = Q[Q.length-1][k], hi = Q.reduce((m, q) => q[k] > m[k] ? q : m, Q[0]);
+  setCardText('c-13f', (k === 1 ? 'The number of 13F holders' : k === 2 ? 'Shares held by 13F filers' : 'The value of 13F holdings') + ' went from ' + fmt(a) + ' to ' + fmt(z) + (a > 0 ? ' (' + pct((z / a - 1) * 100, 0) + ')' : '') + ' since ' + dshort(Q[0][0]) + (hi[0] !== Q[Q.length-1][0] ? '; peak ' + fmt(hi[k]) + ' in ' + dshort(hi[0]) : ''), 'Quarter-end totals across all institutions reporting the stock on Form 13F, to ' + dstr(Hd.latest_full) + '.');
+  drawInto('c-13f', host => lineChart(host, {x:Q.map(q => q[0]), series:[{name:nm, color:C.s1, values:Q.map(q => q[k])}], fmt, xl:dshort, xt:dstr, zero:true, h:270, aria:nm + ' by quarter'}));
+}
+
+
+/* ============================================================ category view */
+function cAgg(rows, get, measure){
+  const v = []; for (const r of rows) { const x = get(r); if (x != null && !isNaN(x)) v.push([x, r[F.cap] || 0]); }
+  if (!v.length) return null;
+  if (measure === 'avg') return sum(v.map(x => x[0])) / v.length;
+  if (measure === 'capw') { const w = sum(v.map(x => x[1])); return w > 0 ? sum(v.map(x => x[0] * x[1])) / w : null; }
+  return median(v.map(x => x[0]));
+}
+const MEAS = {median:'Median', avg:'Average', capw:'Cap-weighted'};
+function cOrder(rows){ let asof = null; for (const r of rows) if (r[F.asof] && (!asof || r[F.asof] > asof)) asof = r[F.asof]; const fake = []; fake[F.asof] = asof; return {ord:perfOrder(fake), asof}; }
+function upShare(rows){ const k = rows.filter(r => r[F.state] && r[F.state] !== 'NA'); return k.length ? 100 * k.filter(r => (IX.states[r[F.state]] || [])[1] === 'up').length / k.length : null; }
+function renderCat(){
+  const R = vc.rows, c = vc.c, d = vc.dim, y = scrollY;
+  const priced = R.filter(r => r[F.perf]), caps = R.map(r => r[F.cap]).filter(v => v != null), X = d === 'index' ? IX.indexes[c.id] : null;
+  const J = [['g-perf','Performance'],['g-mom','Momentum'],['g-break','Breakdown'],['g-lead','Leaders & laggards'],['g-trades','Trades'],['g-members','Members']];
+  let h = '<div class="hero"><div class="kick">' + DIMNAME[d] + '</div><div><span class="sym" style="font-size:26px">' + esc(c.name) + '</span></div>'
+    + '<div class="meta">' + R.length.toLocaleString() + ' ticker' + (R.length === 1 ? '' : 's') + (c.sub && d !== 'index' ? ' · ' + esc(c.sub) : '') + (caps.length ? ' · combined market cap ' + capS(sum(caps)) + ' · median ' + capS(median(caps)) : '') + ' · ' + priced.length.toLocaleString() + ' with price history</div>'
+    + (X ? '<div class="meta">Equal-weight index: ' + stateTag(X[7]) + (X[9] != null ? ' for ' + X[9] + ' day' + (X[9] === 1 ? '' : 's') : '') + (X[8] != null ? ' · strength score ' + X[8] : '') + (X[14] != null ? ' · ranked ' + X[14] + ' of ' + X[15] + ' in that state' : '') + '</div>' : '')
+    + '<div class="jump">' + J.map(x => '<a href="#' + x[0] + '" data-jump="' + x[0] + '">' + x[1] + '</a>').join('') + '</div></div>';
+  if (!R.length) { $('#main').innerHTML = h + '<div class="sec"><div class="body welcome">No tickers in this category.</div></div>'; return; }
+  h += gPerf(R, X) + gMom(R, X) + gBreak(R) + gLead(R) + gTrades(R) + gMembers(R);
+  $('#main').innerHTML = h; gDrawPerf(R); gDrawMom(R); scrollTo(0, y);
+}
+function gPerf(R, X){
+  const {ord, asof} = cOrder(R), P = R.filter(r => r[F.perf]);
+  if (!P.length) return sec('g-perf', 'Performance', 'Performance', 'None of these tickers has stored daily prices.', '', '<div class="empty">No performance data.</div>');
+  const g = i => r => r[F.perf] ? r[F.perf][i] : null, heatAll = ROWS.filter(r => (r[F.flags] & 2) && r[F.perf]);
+  const line = (lab, f, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + lab + '</td>' + ord.map(o => '<td class="n">' + f(o.i) + '</td>').join('') + '</tr>';
+  const ext = (i, dir) => { let b = null; for (const r of P) { const v = r[F.perf][i]; if (v != null && (b == null || (dir > 0 ? v > b[F.perf][i] : v < b[F.perf][i]))) b = r; } return b ? tk(b[0]) + ' ' + pctC(b[F.perf][i], 0) : '–'; };
+  const xi = {0:10, 1:11, 3:12, 8:13};
+  const tbl = '<div class="tw"><table><thead><tr><th>Measure</th>' + ord.map(o => '<th class="n">' + o.p + '</th>').join('') + '</tr></thead><tbody>'
+    + ['median','avg','capw'].map(m => line(MEAS[m] + ' member', i => pctC(cAgg(P, g(i), m), 2), m === ui.cMeasure ? 'hl' : '')).join('')
+    + (X ? line('The index itself (equal weight)', i => xi[i] != null ? pctC(X[xi[i]], 2) : '<span class="dim">–</span>') : '')
+    + line('Members up', i => { const v = P.map(g(i)).filter(x => x != null); return v.length ? Math.round(100 * v.filter(x => x > 0).length / v.length) + '%' : '–'; })
+    + line('Best', i => ext(i, 1)) + line('Worst', i => ext(i, -1))
+    + line('<span class="dim">Median of all heatmap stocks</span>', i => pctC(cAgg(heatAll, g(i), 'median'), 2)) + '</tbody></table></div>';
+  return sec('g-perf', 'Performance', 'Performance, shortest period to longest', 'Returns of the ' + P.length.toLocaleString() + ' members with price history, over each period ending ' + dstr(asof) + '.', chipRow('Measure', 'cMeasure', [['median','Median member'], ['avg','Average member'], ['capw','Cap-weighted']], ui.cMeasure), chartCard('gc-perf', '', '') + '<div style="height:12px"></div>' + tbl + '<div class="note">Worked out from each member\'s own returns, so it reflects today\'s membership (not who was in the category at the time). Cap-weighted uses current market caps. "The index itself" is the heatmap\'s own equal-weight index figure, as of ' + dstr(IX.heat_asof) + '.</div>');
+}
+function gDrawPerf(R){
+  const P = R.filter(r => r[F.perf]); if (!P.length || !document.getElementById('gc-perf')) return;
+  const {ord, asof} = cOrder(R), vals = ord.map(o => cAgg(P, r => r[F.perf][o.i], ui.cMeasure)), ok = ord.map((o, k) => vals[k] != null ? k : -1).filter(k => k >= 0);
+  if (!ok.length) return; const b = ok.slice().sort((x, y) => vals[y] - vals[x])[0], w = ok.slice().sort((x, y) => vals[x] - vals[y])[0];
+  setCardText('gc-perf', 'The ' + MEAS[ui.cMeasure].toLowerCase() + ' ' + vc.c.name + ' member is up over ' + ok.filter(k => vals[k] > 0).length + ' of ' + ok.length + ' periods; best ' + ord[b].p + ' (' + pct(vals[b]) + '), worst ' + ord[w].p + ' (' + pct(vals[w]) + ')', MEAS[ui.cMeasure] + ' percent change across ' + P.length.toLocaleString() + ' members over each period ending ' + dstr(asof) + ', shortest period to longest.');
+  drawInto('gc-perf', host => barChart(host, {cats:ord.map(o => o.p), series:[{name:MEAS[ui.cMeasure], color:C.pos, values:vals}], polar:true, fmt:v => pct(v, Math.abs(v) >= 100 ? 0 : 1), h:270, aria:'Category performance by period'}));
+}
+function gMom(R, X){
+  const H = R.filter(r => r[F.state]); if (!H.length) return sec('g-mom', 'Momentum', 'Momentum', 'None of these tickers is on the Thematic Heatmap, so there are no momentum states.', '', '<div class="empty">No momentum data.</div>');
+  const sc = H.map(r => r[F.score]).filter(v => v != null), up = upShare(H), cnt = {}; H.forEach(r => cnt[r[F.state]] = (cnt[r[F.state]] || 0) + 1);
+  const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  let tiles = '<div class="tiles">' + [['Members with a state', H.length.toLocaleString(), ''], ['In upward states', up != null ? up.toFixed(0) + '%' : '–', 'of those classified'], ['Average strength score', sc.length ? (sum(sc) / sc.length).toFixed(1) : '–', 'median ' + (sc.length ? median(sc).toFixed(1) : '–')], ['Most common state', esc((IX.states[top] || [top])[0]), cnt[top] + ' members']].map(x => '<div class="tile"><span>' + x[0] + '</span><b style="font-size:' + (String(x[1]).length > 9 ? 14 : 17) + 'px">' + x[1] + '</b><small>' + x[2] + '</small></div>').join('');
+  if (X) tiles += '<div class="tile"><span>Index state</span><b style="font-size:14px">' + stateTag(X[7]) + '</b><small>' + (X[9] ?? '–') + ' days</small></div><div class="tile"><span>Index strength score</span><b>' + (X[8] ?? '–') + '</b><small>' + (X[14] != null ? 'rank ' + X[14] + ' of ' + X[15] + ' in state' : '') + '</small></div><div class="tile"><span>Members above 50-day avg</span><b>' + (X[16] != null ? X[16] + '%' : '–') + '</b></div>';
+  tiles += '</div>';
+  return sec('g-mom', 'Momentum', 'Momentum states across the members', (up != null ? up.toFixed(0) + '% of classified members are in an upward state; ' : '') + 'the most common state is ' + esc((IX.states[top] || [top])[0]) + '. Heatmap data as of ' + dstr(IX.heat_asof) + '.', '', tiles + chartCard('gc-mom', '', ''));
+}
+function gDrawMom(R){
+  if (!document.getElementById('gc-mom')) return; const H = R.filter(r => r[F.state]), keys = Object.keys(IX.states), cnt = keys.map(k => H.filter(r => r[F.state] === k).length);
+  const up = keys.reduce((a, k, i) => a + (IX.states[k][1] === 'up' ? cnt[i] : 0), 0), dn = keys.reduce((a, k, i) => a + (IX.states[k][1] === 'down' ? cnt[i] : 0), 0);
+  setCardText('gc-mom', up + ' members are in upward states and ' + dn + ' in downward states', 'Number of ' + vc.c.name + ' members in each momentum state, as of ' + dstr(IX.heat_asof) + '.');
+  drawInto('gc-mom', host => barChart(host, {cats:keys.map(k => IX.states[k][0]), series:[{name:'Members', color:C.s1, values:cnt}], fmt:v => String(Math.round(v)), h:250, aria:'Members by momentum state'}));
+}
+function gBreak(R){
+  const opts = [['theme','Themes'], ['group','Groups'], ['sector','Sectors'], ['size','Size'], ['style','Style'], ['state','Momentum state']].filter(o => o[0] !== vc.dim && !(vc.dim === 'theme' && o[0] === 'group'));
+  if (!ui.cBreak || !opts.some(o => o[0] === ui.cBreak)) ui.cBreak = (vc.dim === 'group' || vc.dim === 'sector') ? 'theme' : 'sector';
+  const rows = [];
+  catsOf(ui.cBreak).forEach(c => { const m = R.filter(c.f); if (m.length) rows.push([c, m]); });
+  rows.sort((a, b) => b[1].length - a[1].length);
+  const g = i => r => r[F.perf] ? r[F.perf][i] : null, cols = [[0,'1D'], [1,'1W'], [3,'1M'], [4,'3M'], [8,'YTD'], [6,'12M']], lab = opts.find(o => o[0] === ui.cBreak)[1];
+  const body = rows.slice(0, 80).map(([c, m]) => { const sc = m.map(r => r[F.score]).filter(v => v != null), u = upShare(m);
+    return '<tr class="click" data-open="' + ui.cBreak + '|' + esc(c.id) + '"><td><span class="tick">' + esc(c.name) + '</span></td><td class="n">' + m.length + '</td><td class="n">' + capS(sum(m.map(r => r[F.cap]))) + '</td>' + cols.map(x => '<td class="n">' + pctC(cAgg(m, g(x[0]), 'median')) + '</td>').join('') + '<td class="n">' + (sc.length ? (sum(sc) / sc.length).toFixed(0) : '–') + '</td><td class="n">' + (u != null ? u.toFixed(0) + '%' : '–') + '</td></tr>'; }).join('');
+  return sec('g-break', 'Breakdown', 'How the members split', rows.length + ' ' + lab.toLowerCase() + ' represented among the ' + R.length.toLocaleString() + ' members. Returns are the median member\'s.', chipRow('Break down by', 'cBreak', opts, ui.cBreak),
+    '<div class="tw"><table><thead><tr><th>' + lab + '</th><th class="n">Members here</th><th class="n">Mkt cap</th>' + cols.map(x => '<th class="n">' + x[1] + '</th>').join('') + '<th class="n">Avg score</th><th class="n">In upward states</th></tr></thead><tbody>' + body + '</tbody></table></div><div class="note">Click a row to open that ' + DIMNAME[ui.cBreak].toLowerCase() + '\'s own overview (all of its members, not only the ones here).' + (rows.length > 80 ? ' Showing the 80 largest.' : '') + '</div>');
+}
+function gLead(R){
+  const {ord} = cOrder(R), i = +ui.cPeriod, P = R.filter(r => r[F.perf] && r[F.perf][i] != null).sort((a, b) => b[F.perf][i] - a[F.perf][i]);
+  const chips = chipRow('Period', 'cPeriod', ord.map(o => [o.i, o.p]), ui.cPeriod);
+  if (!P.length) return sec('g-lead', 'Leaders and laggards', 'Leaders and laggards', 'No returns for this period.', chips, '<div class="empty">No data.</div>');
+  const n = Math.min(10, Math.ceil(P.length / 2)), t = (rows, lab) => '<div><div class="prose"><h4>' + lab + '</h4></div><div class="tw"><table><thead><tr><th>Ticker</th><th>Company</th><th class="n">Mkt cap</th><th>Momentum</th><th class="n">Score</th><th class="n">' + IX.periods[i] + '</th></tr></thead><tbody>' + rows.map(r => '<tr class="click" data-go="' + esc(r[0]) + '"><td>' + tk(r[0]) + '</td><td>' + esc((r[F.name] || '').slice(0, 30)) + '</td><td class="n">' + capS(r[F.cap]) + '</td><td>' + stateTag(r[F.state]) + '</td><td class="n">' + (r[F.score] != null ? r[F.score].toFixed(0) : '–') + '</td><td class="n">' + pctC(r[F.perf][i]) + '</td></tr>').join('') + '</tbody></table></div></div>';
+  return sec('g-lead', 'Leaders and laggards', 'Leaders and laggards over ' + PLABEL[IX.periods[i]].toLowerCase(), esc(P[0][0]) + ' leads at ' + pct(P[0][F.perf][i]) + ' and ' + esc(P[P.length-1][0]) + ' trails at ' + pct(P[P.length-1][F.perf][i]) + '; the gap between best and worst is ' + (P[0][F.perf][i] - P[P.length-1][F.perf][i]).toFixed(0) + ' points.', chips,
+    '<div class="grid2">' + t(P.slice(0, n), 'Top ' + n) + t(P.slice(-n).reverse(), 'Bottom ' + n) + '</div>');
+}
+function gTrades(R){
+  const T = R.filter(r => r[F.ntr] > 0); if (!T.length) return sec('g-trades', 'Signal dashboards', 'Dashboard trades', 'No member has had a trade on the three signal dashboards.', '', '<div class="empty">No trades.</div>');
+  const nt = sum(T.map(r => r[F.ntr])), np = sum(T.map(r => r[F.nperf])), tr = sum(T.map(r => r[F.altR])), byR = T.filter(r => r[F.altR] != null).sort((a, b) => b[F.altR] - a[F.altR]), win = byR.filter(r => r[F.altR] > 0).length;
+  const tiles = '<div class="tiles">' + [['Members with trades', T.length.toLocaleString(), 'of ' + R.length.toLocaleString()], ['Trades', nt.toLocaleString(), np.toLocaleString() + ' perfect ★'], ['Total, Alt exits', rr(tr), 'closed trades, all types'], ['Members net positive', win + ' of ' + byR.length, 'on Alt exits'], ['Median member', rr(median(byR.map(r => r[F.altR]))), 'total R, Alt exits']].map(x => '<div class="tile"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join('') + '</div>';
+  const n = Math.min(10, Math.ceil(byR.length / 2)), t = (rows, lab) => '<div><div class="prose"><h4>' + lab + '</h4></div><div class="tw"><table><thead><tr><th>Ticker</th><th>Company</th><th class="n">Trades</th><th class="n">Perfect ★</th><th class="n">Total R (Alt)</th></tr></thead><tbody>' + rows.map(r => '<tr class="click" data-go="' + esc(r[0]) + '"><td>' + tk(r[0]) + '</td><td>' + esc((r[F.name] || '').slice(0, 30)) + '</td><td class="n">' + r[F.ntr] + '</td><td class="n">' + r[F.nperf] + '</td><td class="n">' + rrC(r[F.altR]) + '</td></tr>').join('') + '</tbody></table></div></div>';
+  return sec('g-trades', 'Signal dashboards', 'Dashboard trades across the members', nt.toLocaleString() + ' trades on ' + T.length.toLocaleString() + ' members (' + np.toLocaleString() + ' perfect ★), adding up to ' + rr(tr) + ' under Alt exits.', '', tiles + '<div class="grid2">' + t(byR.slice(0, n), 'Most R made') + t(byR.slice(-n).reverse(), 'Most R lost') + '</div><div class="note">Trade counts include open trades; R totals cover closed trades of every type together (daily 2, weekly, monthly, daily 2 shorts, six-month low) on Alt exits. Open a ticker for the split by type, setup quality and exit plan.</div>');
+}
+function gMembers(R){
+  const {ord} = cOrder(R), key = ui.cSort, dir = ui.cDir;
+  const val = r => key === 'az' ? r[0] : key === 'cap' ? r[F.cap] : key === 'score' ? r[F.score] : key === 'ntr' ? r[F.ntr] : key === 'altR' ? (r[F.ntr] ? r[F.altR] : null) : key[0] === 'p' ? (r[F.perf] ? r[F.perf][+key.slice(1)] : null) : null;
+  const S = R.slice().sort((a, b) => { const x = val(a), y = val(b); if (x == null && y == null) return a[0] < b[0] ? -1 : 1; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+  const th = (k, lab, n) => '<th class="' + (n ? 'n' : '') + '" data-msort="' + k + '" style="cursor:pointer" title="Sort by ' + esc(lab) + '">' + lab + (key === k ? (dir > 0 ? ' ▲' : ' ▼') : '') + '</th>';
+  return sec('g-members', 'Members', 'Every member', R.length.toLocaleString() + ' tickers. Click a column heading to sort, click a row to open the ticker.', '',
+    '<div class="tw" style="max-height:640px"><table><thead><tr>' + th('az', 'Ticker') + '<th>Company</th>' + th('cap', 'Mkt cap', 1) + '<th>Momentum</th>' + th('score', 'Score', 1) + ord.map(o => th('p' + o.i, o.p, 1)).join('') + th('ntr', 'Trades', 1) + th('altR', 'Total R (Alt)', 1) + '</tr></thead><tbody>'
+    + S.slice(0, memShown).map(r => '<tr class="click" data-go="' + esc(r[0]) + '"><td>' + tk(r[0]) + '</td><td>' + esc((r[F.name] || '').slice(0, 28)) + '</td><td class="n">' + capS(r[F.cap]) + '</td><td>' + stateTag(r[F.state]) + '</td><td class="n">' + (r[F.score] != null ? r[F.score].toFixed(0) : '–') + '</td>' + ord.map(o => '<td class="n">' + pctC(r[F.perf] ? r[F.perf][o.i] : null) + '</td>').join('') + '<td class="n">' + (r[F.ntr] || '<span class="dim">–</span>') + '</td><td class="n">' + rrC(r[F.ntr] ? r[F.altR] : null) + '</td></tr>').join('') + '</tbody></table></div>'
+    + (S.length > memShown ? '<div class="more" id="memmore">Show ' + Math.min(300, S.length - memShown) + ' more of ' + (S.length - memShown).toLocaleString() + '</div>' : ''));
+}
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-open],[data-msort],#memmore,[data-dim],[data-cat],[data-sort],[data-rs],[data-ui],[data-toggle],[data-png],[data-jump],#more');
+  if (!t) { if (!e.target.closest('.search')) $('#sugg').hidden = true; return; }
+  if (t.id === 'more') { shown += 500; paintTicks(); return; }
+  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); if (!t.closest('.side')) scrollTo({top:0}); return; }
+  if (t.dataset.dim) return setDim(t.dataset.dim);
+  if (t.dataset.cat != null) return openCat(dim, t.dataset.cat);
+  if (t.dataset.open) { e.preventDefault(); const p = t.dataset.open.split('|'); return openCat(p[0], p[1]); }
+  if (t.dataset.msort) { if (ui.cSort === t.dataset.msort) ui.cDir = -ui.cDir; else { ui.cSort = t.dataset.msort; ui.cDir = t.dataset.msort === 'az' ? 1 : -1; } return rerender(); }
+  if (t.id === 'memmore') { memShown += 300; return rerender(); }
+  if (t.dataset.sort) { sortBy = t.dataset.sort; document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === sortBy)); return sortList(); }
+  if (t.dataset.rs) { randScope = t.dataset.rs; document.querySelectorAll('[data-rs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rs === randScope)); return; }
+  if (t.dataset.png) return exportPNG(t.dataset.png);
+  if (t.dataset.jump) { e.preventDefault(); const s = document.getElementById(t.dataset.jump); if (s) { closed.delete(s.id); s.classList.remove('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Hide'; s.scrollIntoView(); } return; }
+  if (t.dataset.toggle) { const s = document.getElementById(t.dataset.toggle), c = s.classList.toggle('closed'); c ? closed.add(s.id) : closed.delete(s.id); t.textContent = c ? 'Show' : 'Hide'; return; }
+  if (t.dataset.ui) { const k = t.dataset.ui, v = t.dataset.v;
+    if (t.dataset.multi) { const set = ui[k]; if (set.has(v) && set.size > 1) set.delete(v); else set.add(v); }
+    else { ui[k] = (k === 'callsN') ? +v : v; if (k === 'stmtFreq') ui.stmtFrom = ui.stmtTo = null; }
+    return rerender(); }
+});
+document.addEventListener('change', e => { const s = e.target.closest('[data-sel]'); if (s) { ui[s.dataset.sel] = s.value; rerender(); } });
+$('#rand').addEventListener('click', random); $('#prev').addEventListener('click', () => step(-1)); $('#next').addEventListener('click', () => step(1));
+$('#collapse').addEventListener('click', () => { document.querySelectorAll('.sec[id]').forEach(s => { closed.add(s.id); s.classList.add('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Show'; }); ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-fin','s-calls','s-insiders','s-13f','g-perf','g-mom','g-break','g-lead','g-trades','g-members'].forEach(i => closed.add(i)); });
+$('#expand').addEventListener('click', () => { closed.clear(); document.querySelectorAll('.sec[id]').forEach(s => { s.classList.remove('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Hide'; }); });
+$('#q').addEventListener('input', suggest); $('#q').addEventListener('focus', suggest);
+$('#q').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!sg.length) return; sgi = (sgi + (e.key === 'ArrowDown' ? 1 : -1) + sg.length) % sg.length; [...$('#sugg').children].forEach((d, i) => d.classList.toggle('on', i === sgi)); }
+  else if (e.key === 'Enter') { const q = $('#q').value.trim().toUpperCase(); if (BY.has(q)) show(q); else if (sg[sgi]) show(sg[sgi][0]); e.target.blur(); } else if (e.key === 'Escape') { $('#sugg').hidden = true; } });
+$('#catq').addEventListener('input', paintCats);
+document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === '/') { e.preventDefault(); $('#q').focus(); } });
+addEventListener('hashchange', () => { const raw = decodeURIComponent(location.hash.slice(1)), h = raw.toUpperCase(); if (raw[0] === '~' && raw.includes(':')) { const i = raw.indexOf(':'); openCat(raw.slice(1, i), raw.slice(i + 1), false); } else if (BY.has(h) && h !== cur) show(h, false); });
+boot();
+</script>
+</body></html>
