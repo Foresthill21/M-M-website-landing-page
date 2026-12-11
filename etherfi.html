@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 </head>
 <body>
 <x-dc>
@@ -19,15 +20,15 @@ html,body{margin:0;padding:0;background:#f4f3fb;}
 a{color:var(--acc,#5b53e0);text-decoration:none;}
 a:hover{opacity:0.8;text-decoration:underline;}
 button{font-family:inherit;}
-.thm-mm [data-shell]{position:relative;background:radial-gradient(1150px 660px at 78% -90px,#331c11 0%,#180f08 48%,#0d0704 100%)!important;}
-.thm-mm [data-shell]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(184,127,53,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(184,127,53,.055) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(1200px 720px at 70% 0%,#000 0%,transparent 92%);mask-image:radial-gradient(1200px 720px at 70% 0%,#000 0%,transparent 92%);}
+.thm-mm [data-shell]{position:relative;background:radial-gradient(1150px 660px at 78% -90px,#0B1220 0%,#0B1220 48%,#0E1626 100%)!important;}
+.thm-mm [data-shell]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(160,172,192,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(160,172,192,.055) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(1200px 720px at 70% 0%,#000 0%,transparent 92%);mask-image:radial-gradient(1200px 720px at 70% 0%,#000 0%,transparent 92%);}
 .thm-mm [data-shell]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);opacity:.45;}
-.thm-mm [data-side]{position:relative;z-index:5;background:#0c0603!important;border-right:1px solid rgba(184,127,53,0.18);}
+.thm-mm [data-side]{position:relative;z-index:5;background:#0E1626!important;border-right:1px solid rgba(160,172,192,0.18);}
 .thm-mm [data-main]{position:relative;z-index:2;}
 .thm-mm h2,.thm-mm h3{letter-spacing:-0.02em;}
 .thm-mm header h2::after{content:"";display:inline-block;width:.5em;height:1.02em;margin-left:.16em;vertical-align:-0.14em;background:#f0a545;box-shadow:0 0 14px rgba(240,165,69,.75);animation:tblink 1.15s steps(1) infinite;}
 @keyframes tblink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
-.thm-mm [data-col="1"]:not([data-stats]),.thm-mm [data-stats="1"]>div{position:relative;background:rgba(31,19,12,0.62)!important;border-color:rgba(184,127,53,0.18)!important;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
+.thm-mm [data-col="1"]:not([data-stats]),.thm-mm [data-stats="1"]>div{position:relative;background:#121B2D!important;border-color:rgba(160,172,192,0.18)!important;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
 .thm-mm [data-col="1"]:not([data-stats])::before,.thm-mm [data-stats="1"]>div::before{content:"";position:absolute;top:-1px;left:-1px;width:16px;height:16px;border-top:1.5px solid #f0a545;border-left:1.5px solid #f0a545;pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px rgba(240,165,69,.6));}
 .thm-mm [data-col="1"]:not([data-stats])::after,.thm-mm [data-stats="1"]>div::after{content:"";position:absolute;bottom:-1px;right:-1px;width:16px;height:16px;border-bottom:1.5px solid #f0a545;border-right:1.5px solid #f0a545;pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px rgba(240,165,69,.6));}
 .thm-mm [data-stats="1"]>div>div:nth-of-type(2){text-shadow:0 0 15px rgba(240,165,69,.42);}
@@ -481,7 +482,7 @@ class Component extends DCLogic {
   theme() { return this.state.theme ?? this.props.theme ?? 'mm'; }
   themeDef() {
     const T = {
-      mm: { bg: '#130b07', sidebg: '#0d0704', card: 'rgba(37,22,14,0.5)', line: 'rgba(184,127,53,0.18)', line2: 'rgba(184,127,53,0.10)', ink: '#f3ece3', mut: '#b5a596', acc: '#e0913f', chipbg: 'rgba(184,127,53,0.10)', chipOn: '#b87f35', chipInk: '#130b07', grid: 'rgba(184,127,53,0.10)', phbg: 'rgba(184,127,53,0.06)', tipbg: '#1c110a', pos: '#7bd46a', neg: '#e56b5a', radlg: '0px', radsm: '0px', rad: 0, fmono: "'Geist Mono','IBM Plex Mono'", fhead: "'Archivo'", fbody: "'Archivo'", brandgrad: 'linear-gradient(135deg,#e0913f,#b87f35)',
+      mm: { bg: '#0B1220', sidebg: '#0E1626', card: '#121B2D', line: 'rgba(160,172,192,0.18)', line2: 'rgba(160,172,192,0.10)', ink: '#E8ECF3', mut: '#A0ACC0', acc: '#E9B949', chipbg: 'rgba(160,172,192,0.10)', chipOn: '#E9B949', chipInk: '#0B1220', grid: 'rgba(160,172,192,0.10)', phbg: 'rgba(160,172,192,0.06)', tipbg: '#121B2D', pos: '#7bd46a', neg: '#e56b5a', radlg: '0px', radsm: '0px', rad: 0, fmono: "'DM Mono','IBM Plex Mono'", fhead: "'Fraunces',Georgia,serif", fbody: "'Figtree'", brandgrad: 'linear-gradient(135deg,#E9B949,#E9B949)',
         tok: { eETH: '#6580E1', weETH: '#8f9bff', eBTC: '#FD8A4C', Liquid: '#55C9A7', ETHFI: '#F0A545', Cash: '#4FA8A8' },
         cat: ['#5B8DEF', '#F0A545', '#3FD08F', '#B98BEF', '#E85D5D', '#39C2D9', '#D9E24C', '#F08FB5', '#9AA7C7', '#7d8aa0'] },
       dark: { radlg: '0px', radsm: '0px', rad: 0, bg: '#000000', sidebg: '#000000', card: 'rgba(2,10,3,0.82)', line: 'rgba(0,220,60,0.22)', line2: 'rgba(0,220,60,0.12)', ink: '#33dd55', mut: '#2a9c48', acc: '#00dd3a', chipbg: 'rgba(0,220,60,0.08)', chipOn: 'rgba(0,220,60,0.20)', grid: 'rgba(0,220,60,0.11)', phbg: 'rgba(0,220,60,0.05)', tipbg: '#010a03', pos: '#33dd55', neg: '#e04444', fhead: "'IBM Plex Mono'", fbody: "'IBM Plex Mono'", fmono: "'IBM Plex Mono'", brandgrad: 'linear-gradient(135deg,#00dd3a,#0a8f2b)',
@@ -545,7 +546,7 @@ class Component extends DCLogic {
     const v = {
       navItems: secs.map((label, i) => ({
         label, num: String(i + 1).padStart(2, '0'), click: () => this.setState({ sec: i, hov: null, drag: null }),
-        style: { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer', padding: '9px 12px', borderRadius: this.theme() === 'mm' ? 4 : 9, fontSize: 13.5, fontWeight: 500, background: S.sec === i ? (this.theme() === 'mm' ? 'rgba(224,145,63,0.14)' : 'rgba(255,255,255,0.13)') : 'transparent', color: S.sec === i ? '#fff' : 'rgba(255,255,255,0.6)', boxShadow: S.sec === i && this.theme() === 'mm' ? 'inset 2px 0 0 #b87f35' : 'none', transition: 'all .15s' }
+        style: { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer', padding: '9px 12px', borderRadius: this.theme() === 'mm' ? 4 : 9, fontSize: 13.5, fontWeight: 500, background: S.sec === i ? (this.theme() === 'mm' ? 'rgba(233,185,73,0.14)' : 'rgba(255,255,255,0.13)') : 'transparent', color: S.sec === i ? '#fff' : 'rgba(255,255,255,0.6)', boxShadow: S.sec === i && this.theme() === 'mm' ? 'inset 2px 0 0 #E9B949' : 'none', transition: 'all .15s' }
       })),
       secOv: S.sec === 0, secEthfi: S.sec === 1, secCash: S.sec === 2, secRe: S.sec === 3, secFin: S.sec === 4
     };
@@ -554,7 +555,7 @@ class Component extends DCLogic {
     v.mmLogo = this.M ? R('img', { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.M.MM_LOGO_TPL.split('__C__').join('#ffffff')), alt: 'Machines & Money', style: { width: '100%', maxWidth: 164, height: 'auto', opacity: 0.8, display: 'block' } }) : null;
     v.themeChips = [['M&M', 'mm'], ['Terminal', 'dark'], ['Corporate', 'light'], ['ether.fi', 'etherfi']].map(([label, key]) => ({
       label, click: () => this.setState({ theme: key }),
-      style: { display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: this.theme() === 'mm' ? 4 : 8, fontSize: 12.5, fontWeight: 600, border: 'none', cursor: 'pointer', background: this.theme() === key ? (this.theme() === 'mm' ? 'rgba(224,145,63,0.14)' : 'rgba(255,255,255,0.13)') : 'transparent', color: this.theme() === key ? '#fff' : 'rgba(255,255,255,0.55)', boxShadow: this.theme() === key && this.theme() === 'mm' ? 'inset 2px 0 0 #b87f35' : 'none', transition: 'all .15s', whiteSpace: 'nowrap' }
+      style: { display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: this.theme() === 'mm' ? 4 : 8, fontSize: 12.5, fontWeight: 600, border: 'none', cursor: 'pointer', background: this.theme() === key ? (this.theme() === 'mm' ? 'rgba(233,185,73,0.14)' : 'rgba(255,255,255,0.13)') : 'transparent', color: this.theme() === key ? '#fff' : 'rgba(255,255,255,0.55)', boxShadow: this.theme() === key && this.theme() === 'mm' ? 'inset 2px 0 0 #E9B949' : 'none', transition: 'all .15s', whiteSpace: 'nowrap' }
     }));
     v.tvSrc = 'https://s.tradingview.com/widgetembed/?symbol=BINANCE%3AETHFIUSDT&interval=D&theme=' + (['mm', 'dark', 'etherfi'].includes(this.theme()) ? 'dark' : 'light') + '&style=1&withdateranges=1&hidesidetoolbar=0&allow_symbol_change=1&saveimage=0&locale=en';
     const liveN = Object.keys(S.src).length;
