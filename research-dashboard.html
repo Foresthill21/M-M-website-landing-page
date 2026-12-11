@@ -126,6 +126,7 @@ input[type=search]{font-family:var(--mm-body);border-radius:999px;padding:7px 14
 footer{margin-top:34px;max-width:none;border-top:3px double var(--mm-rule);padding-top:14px}
 @media (max-width:640px){.wrap{padding:16px 14px 50px}.sb,.sh{padding-left:0;padding-right:0}}
 
+#imapFrame{display:block;width:100%;height:min(86vh,920px);min-height:520px;border:1px solid var(--mm-rule,#34425F);border-radius:8px;background:#0d1013}a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head><body>
 <div class="wrap">
@@ -138,6 +139,10 @@ footer{margin-top:34px;max-width:none;border-top:3px double var(--mm-rule);paddi
     <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button></div>
   </div>
   <div class="tiles" id="tiles"></div>
+  <section class="sec" id="s-imap"><div class="sh"><div><div class="kick">Interactive maps</div><h2 id="imapTitle">Landscape maps</h2><p id="imapSub">The original interactive maps. Click a company for its role and ties; pick another map below.</p></div>
+    <div class="acts"><a class="btn" id="imapOpen" href="#" target="_blank" rel="noopener">Open full page &nearr;</a><button class="btn" id="imapTog">Hide</button></div></div>
+    <div class="sb"><div class="row" id="imapChips" style="justify-content:flex-start;margin-bottom:12px"><span class="lab">Map</span></div>
+    <iframe id="imapFrame" title="Interactive landscape map" loading="lazy"></iframe></div></section>
   <div id="app"><p class="msg">Loading the research data…</p></div>
   <footer>Compiled from published sources; each timeline entry links to its source. Entries the guides could not confirm are labelled. Market caps are as of the date shown and are not live. Not investment advice.</footer>
 </div>
@@ -343,6 +348,25 @@ const tip = $('#tip');
 document.addEventListener('mousemove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.getAttribute('data-tip'); tip.hidden = false;
   const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 14) + 'px'; tip.style.top = Math.max(6, e.clientY - r.height - 10) + 'px'; });
 let rz = null; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (D) keepFocus(render); }, 200); });
+
+/* ---------------------------------------------------- interactive maps */
+const MAPS = [["ai","AI Landscape",263,71],["space-defense","Space & Defense Landscape",227,145],["industrial-machinery","Industrial Machinery Landscape",203,65],["oil-gas","Oil & Gas Landscape",174,75],["quantum","Quantum Computing Landscape",89,68],["nuclear","Nuclear Landscape",95,61],["batteries","Batteries Landscape",65,29],["robotics","Robotics Landscape",83,33],["cybersecurity","Cybersecurity Landscape",73,26],["chips","Next-Generation Chips Landscape",67,29],["edge","Edge Computing Landscape",62,15],["agents","AI Agents Landscape",59,22],["photonics","Photonics Landscape",54,17],["magnetics","Magnetics Landscape",58,23],["graphene","Graphene Landscape",35,13],["printing","3D Printing Landscape",37,13],["biopsy","Liquid Biopsy Landscape",35,18],["precision","Precision Medicine Landscape",58,13],["neobank","Neobanking Landscape",70,22]];
+let IMAP = null;
+function imapShow(slug){
+  const m = MAPS.find(x => x[0] === slug) || MAPS[0]; if (IMAP === m[0]) return; IMAP = m[0];
+  $('#imapChips').innerHTML = '<span class="lab">Map</span>' + MAPS.map(x => `<button class="chip" data-m="${x[0]}" aria-pressed="${x[0] === m[0]}">${esc(x[1].replace(/ Landscape$/, ''))}</button>`).join('');
+  $('#imapTitle').textContent = m[1]; $('#imapSub').textContent = `${fmt(m[2])} companies and ${fmt(m[3])} ties, shown as the original interactive map. Click a company for its role and ties; pick another map below.`;
+  $('#imapOpen').href = '/landscapes/' + m[0]; $('#imapFrame').src = '/landscapes/' + m[0];
+}
+function imapShut(v){ const s = $('#s-imap'); s.classList.toggle('shut', v); $('#imapTog').textContent = s.classList.contains('shut') ? 'Show' : 'Hide'; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-m],#imapTog,#colAll,#expAll,[data-t]'); if (!b) return;
+  if (b.dataset.m) imapShow(b.dataset.m);
+  else if (b.id === 'imapTog') imapShut(!$('#s-imap').classList.contains('shut'));
+  else if (b.id === 'colAll') imapShut(true); else if (b.id === 'expAll') imapShut(false);
+  else if (b.dataset.t != null && D && S.topics.size === 1) { const t = D.topics[[...S.topics][0]], m = t && MAPS.find(x => x[1] === t.mapTitle); if (m) imapShow(m[0]); }
+});
+imapShow((location.hash.match(/^#map=([\w-]+)/) || [])[1] || MAPS[0][0]);
 
 (async function(){
   try {
