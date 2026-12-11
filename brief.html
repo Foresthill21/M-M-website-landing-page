@@ -18,7 +18,12 @@ body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-u
 .bar label{margin-left:auto;color:var(--dim);display:flex;align-items:center;gap:8px}
 select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;padding:5px 8px;cursor:pointer}
 select:focus-visible,.bar a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
+iframe{flex:1;min-height:0;width:100%;border:0;background:#0D131A}
+body[data-t="light"] iframe{background:#EEF1F4}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.seg button{font:500 12px 'IBM Plex Mono',monospace;color:var(--dim);background:transparent;border:0;padding:5px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--bg);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .msg{flex:1;display:flex;align-items:center;justify-content:center;color:var(--dim);padding:24px;text-align:center}
 @media (max-width:560px){.bar label{margin-left:0;width:100%}select{flex:1}}
 </style>
@@ -28,6 +33,7 @@ iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
   <span class="t">Market Brief</span>
   <span class="s" id="when"></span>
   <label>Edition <select id="ed" aria-label="Edition"></select></label>
+  <span class="seg" role="group" aria-label="Theme"><button data-t="dark" aria-pressed="true">Dark</button><button data-t="light" aria-pressed="false">Light</button></span>
 </div>
 <div class="msg" id="msg">Loading the latest edition…</div>
 <iframe id="view" title="Market Brief" hidden></iframe>
@@ -36,13 +42,27 @@ iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
 const B = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/brief-data/';
 const view = document.getElementById('view'), msg = document.getElementById('msg'), ed = document.getElementById('ed'), when = document.getElementById('when');
 const fmt = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
-let STAMP = null, shown = null;
+let STAMP = null, shown = null, RAWHTML = null, THEME = 'dark';
+try { if (localStorage.getItem('mm-brief-theme') === 'light') THEME = 'light'; } catch (e) {}
+/* The briefs follow the reader's system theme unless told otherwise; here they
+   open dark by default. The stored edition is not changed, only how it is shown. */
+function themed(html){
+  return html.replace(/<html(?![^>]*data-theme)/i, '<html data-theme="' + THEME + '"')
+             .split('view.srcdoc=dec(PAGES[k])').join('view.srcdoc=dec(PAGES[k]).replace(/<html(?![^>]*data-theme)/i,\'<html data-theme="' + THEME + '"\')');
+}
+function paint(doc){ try { doc.documentElement.setAttribute('data-theme', THEME);
+  doc.querySelectorAll('iframe').forEach(f => { if (!f.__mm) { f.__mm = 1; f.addEventListener('load', () => paint(f.contentDocument)); } if (f.contentDocument) paint(f.contentDocument); }); } catch (e) {} }
+function setTheme(t){ THEME = t; document.body.dataset.t = t; try { localStorage.setItem('mm-brief-theme', t); } catch (e) {}
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  if (RAWHTML != null) view.srcdoc = themed(RAWHTML); }
+view.addEventListener('load', () => paint(view.contentDocument));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
 function fail(t){ view.hidden = true; msg.hidden = false; msg.textContent = t; }
 async function show(file){
   try {
     const r = await fetch(B + file + '?v=' + encodeURIComponent(STAMP || ''), {cache:'no-store'});
     if (!r.ok) throw 0;
-    view.srcdoc = await r.text(); view.hidden = false; msg.hidden = true; shown = file;
+    RAWHTML = await r.text(); view.srcdoc = themed(RAWHTML); view.hidden = false; msg.hidden = true; shown = file;
   } catch (e) { fail('That edition could not be loaded. Try again in a minute.'); }
 }
 async function load(first){
@@ -59,7 +79,7 @@ async function load(first){
   if (wasLatest) { ed.selectedIndex = 0; show(list[0].file); } else { ed.value = shown; }
 }
 ed.addEventListener('change', () => show(ed.value));
-load(true); setInterval(() => load(false), 300000);
+setTheme(THEME); load(true); setInterval(() => load(false), 300000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
 </script>
 </body></html>
