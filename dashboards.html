@@ -151,6 +151,22 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color
           <div class="stat" data-src="brief"><span class="dot"></span><span class="txt">Checking…</span></div>
         </a>
       </div>
+      <div class="cell">
+        <a class="card" href="/watchlist">
+          <h3>Watchlist Digest <span class="go">&rarr;</span></h3>
+          <p>One page per week of company news and sector read-throughs for S, LEU, SEI, LUNR, KTOS, RKLB, FTC and MP.</p>
+          <div class="sched">Updated daily, about 2 PM ET; a new week starts each Monday</div>
+          <div class="stat" data-src="watchlist"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
+      <div class="cell">
+        <a class="card" href="/watchlist-2">
+          <h3>Watchlist II Digest <span class="go">&rarr;</span></h3>
+          <p>The weekly digest for the second watchlist.</p>
+          <div class="sched">Updated when a new digest is made</div>
+          <div class="stat" data-src="watchlist2"><span class="dot"></span><span class="txt">Checking…</span></div>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -173,7 +189,7 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color
 <script>
 "use strict";
 const RAW = 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/';
-const SRC = {heatmap: RAW + 'heatmap-data/status.json', signals: RAW + 'signals-data/status.json', brief: RAW + 'brief-data/status.json'};
+const SRC = {heatmap: RAW + 'heatmap-data/status.json', signals: RAW + 'signals-data/status.json', brief: RAW + 'brief-data/status.json', watchlist: RAW + 'brief-data/watchlist/status.json', watchlist2: RAW + 'brief-data/watchlist-2/status.json'};
 const fmtT = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour:'numeric', minute:'2-digit'});
 const fmtD = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric'});
 const fmtK = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York'});
@@ -183,7 +199,7 @@ function paint(el, iso, extra){
   const d = iso ? new Date(iso) : null;
   if (!d || isNaN(d)) { dot.className = 'dot'; txt.textContent = 'Not published yet'; return; }
   const now = new Date(), same = fmtK.format(d) === fmtK.format(now), age = now - d;
-  dot.className = 'dot ' + (age < (el.dataset.key === 'research' ? 9*24 : 26)*3600e3 ? 'ok' : 'old');
+  dot.className = 'dot ' + (age < (el.dataset.key === 'research' || el.dataset.src === 'watchlist2' ? 9*24 : el.dataset.src === 'watchlist' ? 74 : 26)*3600e3 ? 'ok' : 'old');
   txt.innerHTML = 'Updated ' + (same ? '' : fmtD.format(d) + ', ') + fmtT.format(d) + ' ET' + (extra ? ' · ' + extra : '') + ' <span class="ago">· ' + ago(age) + '</span>';
 }
 async function load(){
@@ -196,7 +212,7 @@ async function load(){
       const key = el.dataset.key;
       const iso = j && (key ? (j[key] && j[key].updated) : j.updated);
       const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      paint(el, iso, k === 'brief' && j && j.edition ? esc(j.edition) : '');
+      paint(el, iso, k !== 'signals' && k !== 'heatmap' && j && j.edition ? esc(j.edition) : '');
     });
   }));
 }
