@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patterns | Machines &amp; Money</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--ink:#e8eaf0;--mute:#9aa3b2;--up:#2fbf71;--dn:#e5534b;--acc:#6ea8fe;--chip:#1f2430}
+@media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--card:#fff;--line:#dfe3ea;--ink:#141821;--mute:#5d6676;--up:#16803f;--dn:#c0392b;--acc:#1f5fd0;--chip:#eef1f6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0}
+.sub{color:var(--mute);margin:2px 0 0}.top{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button,.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px 16px}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.chips b{font-size:12px;color:var(--mute);font-weight:600;align-self:center;margin-right:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600;white-space:nowrap;cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--mute)}
+.g{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 5px;font-weight:700;font-size:12px}
+.gA{background:var(--up);color:#fff}.gB{background:var(--acc);color:#fff}.gC{background:var(--chip);color:var(--mute)}
+.note{border-left:3px solid var(--acc);padding:4px 12px;margin:12px 0}.note h3{margin:0 0 2px;font-size:15px}.note p{margin:6px 0;white-space:pre-wrap}
+.cy{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.cy h3{margin:0;font-size:15px}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--chip);margin-left:6px}
+ul.cav{color:var(--mute);font-size:13px;padding-left:18px}.hide{display:none}
+</style></head><body><div class="wrap">
+<h1>Patterns</h1><p class="sub" id="stamp">Loading…</p>
+<div class="top"><button onclick="all_(false)">Collapse all</button><button onclick="all_(true)">Expand all</button></div>
+<div id="app"></div></div>
+<script>
+const BASE="https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/patterns-data/";
+const LOCAL=new URLSearchParams(location.search).get("data");
+const $=(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=(x,d=1)=>x==null?"":`<span class="${x>0?"up":x<0?"dn":""}">${x>0?"+":""}${(x*100).toFixed(d)}%</span>`;
+const num=(x,d=2)=>x==null?"":`<span class="${x>0?"up":x<0?"dn":""}">${x>0?"+":""}${(+x).toFixed(d)}</span>`;
+const grade=g=>`<span class="g g${(g||"C")[0]}">${esc(g||"")}</span>`;
+const F={};let D,CY;
+function all_(open){document.querySelectorAll("section .body").forEach(b=>b.classList.toggle("hide",!open));document.querySelectorAll("section .tg").forEach(b=>b.textContent=open?"Hide":"Show")}
+function sec(id,title,sub,filters,render){
+  const s=$(`<section id="${id}"><div class="head"><div><h2>${esc(title)}</h2><p class="sub">${esc(sub)}</p></div><button class="tg">Hide</button></div><div class="chips"></div><div class="body"></div></section>`);
+  const body=s.querySelector(".body"),chips=s.querySelector(".chips");
+  s.querySelector(".tg").onclick=e=>{body.classList.toggle("hide");e.target.textContent=body.classList.contains("hide")?"Show":"Hide"};
+  F[id]={};
+  for(const [key,label,opts] of filters){F[id][key]=opts[0];chips.append($(`<b>${esc(label)}</b>`));
+    for(const o of opts){const c=$(`<span class="chip${o===opts[0]?" on":""}">${esc(o)}</span>`);c.dataset.k=key;
+      c.onclick=()=>{F[id][key]=o;chips.querySelectorAll(`.chip`).forEach(x=>{if(x.dataset.k===key)x.classList.toggle("on",x===c)});body.innerHTML=render(F[id])};chips.append(c)}}
+  body.innerHTML=render(F[id]);document.getElementById("app").append(s)}
+function table(cols,rows){if(!rows.length)return `<p class="mute">Nothing here yet.</p>`;
+  return `<div class="tw"><table><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+const uniq=a=>[...new Set(a)];
+function patterns(study,f){let p=D.patterns.filter(r=>r.study===study&&r.split!=="Era");
+  if(f.family&&f.family!=="All")p=p.filter(r=>r.family===f.family);
+  if(f.grade==="A and B")p=p.filter(r=>"AB".includes(r.grade[0]));else if(f.grade==="A only")p=p.filter(r=>r.grade[0]==="A");
+  if(f.view==="Whole pattern")p=p.filter(r=>r.split==="all");else if(f.view&&f.view!=="Every split")p=p.filter(r=>r.split===f.view);
+  p.sort((a,b)=>Math.abs(b.t||0)-Math.abs(a.t||0));return p.slice(0,250)}
+function build(){
+  document.getElementById("stamp").textContent=`Updated ${D.made.replace("T"," ")} (${D.slot} run). ${D.coverage.patterns_tested.toLocaleString()} patterns tested: ${D.coverage.graded_A} graded A, ${D.coverage.graded_B} graded B. ${D.coverage.transcripts_scored.toLocaleString()} earnings calls read so far.`;
+  sec("notes","What the analysts are saying","Written by the Claude analyst desks after each run, from the tested patterns below.",[["slot","Run",["All",...uniq(D.notes.map(n=>n.slot))]]],f=>{
+    const n=D.notes.filter(x=>f.slot==="All"||x.slot===f.slot);if(!n.length)return `<p class="mute">No desk notes yet.</p>`;
+    return n.map(x=>{let b={};try{b=JSON.parse(x.body)}catch(e){}
+      return `<div class="note"><h3>${esc(x.headline)}</h3><span class="mute">${esc(x.slot)} · ${esc(x.written.replace("T"," "))}</span>${(b.sections||[]).map(s=>`<p><b>${esc(s.title)}</b>\n${esc(s.text)}</p>`).join("")}${(b.calls||[]).length?table([["Stock",c=>`<b>${esc(c.symbol)}</b>`],["Side",c=>esc(c.direction)],["Conviction",c=>esc(c.conviction)],["Why",c=>esc(c.why)],["What argues against",c=>esc(c.against)]],b.calls):""}</div>`}).join("")});
+  const L=D.live||{matches:[]};
+  sec("live","Today's matches",`Stocks and themes that fit a tested pattern as of ${L.as_of_bar||""}${L.unfinished_day?" (live prices, candle not final)":""}.`,[["kind","Kind",["All","trigger","filing","theme change","stock change"]],["grade","Grade",["All","A and B"]]],f=>{
+    let m=L.matches.filter(x=>(f.kind==="All"||x.kind===f.kind)&&(f.grade==="All"||"AB".includes((x.grade||"C")[0])));
+    return table([["Stock / index",r=>`<b>${esc(r.kind==="theme change"?(r.detail.index||{}).name:r.symbol)}</b>`],["Kind",r=>esc(r.kind)],["Lean",r=>esc(r.direction)],["What happened",r=>esc(r.headline)],["Grade",r=>grade(r.grade)],["Pattern behind it",r=>`<span class="mute">${esc((r.pattern_id||"").split("|").slice(1).join(" · "))}</span>`]],m)});
+  if(CY&&CY.cycles&&CY.cycles.length){const st=uniq(CY.cycles.map(c=>c.stage));
+    sec("cycles","Business cycles",`Where each cycle stands and who is most exposed. Written ${(CY.written||"").replace("T"," ")}.`,[["stage","Stage",["All",...st]]],f=>
+      `<p>${esc(CY.summary||"")}</p>`+CY.cycles.filter(c=>f.stage==="All"||c.stage===f.stage).map(c=>`<div class="cy"><h3>${esc(c.name)}<span class="tag">${esc(c.stage)}</span></h3><p>${esc(c.why)}</p>${c.evidence?`<p class="mute">${esc(c.evidence)}</p>`:""}${(c.sensitive||[]).length?table([["Company",s=>`<b>${esc(s.symbol)}</b>`],["Why it is sensitive",s=>esc(s.why)]],c.sensitive):""}${c.watch?`<p><b>What would change the call:</b> ${esc(c.watch)}</p>`:""}</div>`).join(""))}
+  const pc=[["Grade",r=>grade(r.grade)],["Pattern",r=>`<b>${esc(r.trait)}</b><br><span class="mute">${esc(r.family)}${r.split==="all"?"":" · "+esc(r.split)+": "+esc(r.split_value)}</span>`],["Events",r=>r.n.toLocaleString(),"n"],["Last 2y",r=>r.n_last_2y.toLocaleString(),"n"],["5d vs mkt",r=>pct(r.detail.abn_5d),"n"],["21d vs mkt",r=>pct(r.abn),"n"],["63d vs mkt",r=>pct(r.detail.abn_63d),"n"],["21d raw",r=>pct(r.value),"n"],["Beat mkt",r=>r.win==null?"":(r.win*100).toFixed(0)+"%","n"],["t",r=>num(r.t,1),"n"]];
+  sec("filings","After the filings","What prices did after traits in earnings, insider, 13F and other filings became public. Returns start at the close of the session after the filing.",[["family","Filing",["All",...uniq(D.patterns.filter(r=>r.study==="filings").map(r=>r.family)).sort()]],["grade","Grade",["A and B","A only","All"]],["view","View",["Whole pattern","Every split","Theme momentum","Price reaction","Prior 3 months","Stock momentum state"]]],f=>table(pc,patterns("filings",f)));
+  sec("momentum","Thematic momentum","What followed each momentum state change, for stocks and for theme and group indexes.",[["family","Level",["All",...uniq(D.patterns.filter(r=>r.study==="momentum").map(r=>r.family)).sort()]],["grade","Grade",["A and B","A only","All"]],["view","View",["Whole pattern","Every split","Theme momentum","Recent theme shift","Kind of change"]]],f=>table(pc,patterns("momentum",f))+`<h3 style="margin:18px 0 0;font-size:15px">Holding everything in one state (re-balanced daily, no costs)</h3>`+table([["Universe",r=>esc(r.universe)],["Held when yesterday's state was",r=>`<b>${esc(r.rule)}</b>`],["Days invested",r=>(r.share_of_days*100).toFixed(0)+"%","n"],["Avg names",r=>Math.round(r.avg_names),"n"],["Return / yr",r=>pct(r.ann_return),"n"],["Market, same days",r=>pct(r.market_same_days),"n"],["Edge / yr",r=>pct(r.excess),"n"],["Edge since 2021",r=>pct(r.excess_2021_on),"n"],["Edge Sharpe",r=>num(r.excess_sharpe),"n"]],D.strategies));
+  const cf=D.patterns.filter(r=>r.study==="confluence");
+  sec("confluence","Triggers that line up with theme momentum","EMA/MACD, daily 2 short and six-month-low trades, split by what the stock's theme was doing on the entry day. Edge = average R versus the same system's average.",[["system","System",["All",...uniq(cf.map(r=>r.family.split(" (")[0])).sort()]],["book","Trades",["dashboard trades","all trades"]],["exit","Exit",["Alt","Regular","Avg Out"]],["view","Split by",["Theme alignment","Fresh theme shift","Theme momentum","Stock momentum state"]]],f=>{
+    let p=cf.filter(r=>(f.system==="All"||r.family.startsWith(f.system+" ("))&&r.family.includes("("+f.book+", "+f.exit+" exit)")&&r.split===f.view);
+    p.sort((a,b)=>a.family.localeCompare(b.family)||b.abn-a.abn);
+    return table([["Grade",r=>grade(r.grade)],["System",r=>esc(r.family.split(" (")[0])],["Condition at entry",r=>`<b>${esc(r.split_value)}</b>`],["Trades",r=>r.n.toLocaleString(),"n"],["Last 2y",r=>r.n_last_2y.toLocaleString(),"n"],["Avg R",r=>num(r.value),"n"],["System avg R",r=>num(r.detail.system_avg_r),"n"],["Edge (R)",r=>num(r.abn),"n"],["Win",r=>(r.win*100).toFixed(0)+"%","n"],["Total R",r=>num(r.detail.total_r,0),"n"],["t",r=>num(r.t,1),"n"]],p)});
+  sec("limits","Read this before trusting any of it","The known weak spots in the data behind this page.",[],()=>`<ul class="cav">${D.caveats.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);
+}
+const get=f=>fetch((LOCAL||BASE)+f+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([get("site_data.json"),get("cycles.json")]).then(([d,c])=>{if(!d){document.getElementById("stamp").textContent="No pattern data has been published yet.";return}D=d;CY=c;build()});
+</script></body></html>
