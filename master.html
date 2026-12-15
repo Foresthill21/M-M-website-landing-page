@@ -68,6 +68,9 @@ button,input,select{font:inherit;color:inherit}
 .sugg b{font:600 13px var(--mm-mono);min-width:74px}
 .sugg span{color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spacer{flex:1}
+.recent{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border)}
+.recent .chip b{font-weight:600;color:var(--text)}
+.recent .chip[aria-current="true"]{border-color:var(--acc);color:var(--text)}
 /* layout */
 .cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
 .side{position:sticky;top:64px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;max-height:calc(100vh - 78px)}
@@ -183,15 +186,18 @@ footer{border-top:3px double var(--mm-rule);padding-top:14px}
     </div>
     <button class="btn big" id="prev" title="Previous in the list (←)">◀ Prev</button>
     <button class="btn big" id="next" title="Next in the list (→)">Next ▶</button>
+    <button class="chip" id="recentBtn" aria-pressed="false" aria-controls="recent" title="Show or hide the 10 tickers and categories you opened most recently">Recent</button>
     <span class="spacer"></span>
     <button class="btn" id="collapse">Collapse all</button>
     <button class="btn" id="expand">Expand all</button>
+    <div class="recent" id="recent" role="group" aria-label="Recently viewed" hidden></div>
   </div>
 
   <div class="cols">
     <aside class="side" aria-label="Browse tickers">
       <h2>Browse by</h2>
       <div class="chips" id="dims" role="group" aria-label="Browse by"></div>
+      <div class="chips" id="idxf" role="group" aria-label="Show indexes in this momentum state" hidden></div>
       <input id="catq" type="search" placeholder="Filter this list…" aria-label="Filter categories">
       <div class="list cats" id="cats"></div>
       <div class="crumb" id="crumb"></div>
@@ -283,7 +289,7 @@ async function boot(){
   ROWS = IX.rows; ROWS.forEach(r => BY.set(r[0], r));
   const g = new Date(IX.generated);
   $('#stamp').textContent = 'Data updated ' + new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}).format(g) + ' ET · ' + ROWS.length.toLocaleString() + ' tickers';
-  buildDims(); setDim('group');
+  buildDims(); setDim('group'); paintRecent();
   const h = decodeURIComponent(location.hash.slice(1));
   if (h[0] === '~' && h.includes(':')) { const i = h.indexOf(':'); openCat(h.slice(1, i), h.slice(i + 1), false); if (view !== 'cat') welcome(); }
   else if (h && BY.has(h.toUpperCase())) show(h.toUpperCase(), false); else welcome();
@@ -301,7 +307,7 @@ function catsFor(d){
   const count = f => { let n = 0; for (const r of ROWS) if (f(r)) n++; return n; };
   if (d === 'group') IX.groups.forEach((g, i) => { const ths = new Set(IX.themes.map((t, j) => t[1] === i ? j : -1)); out.push({id:i, name:g, f:r => r[F.themes].some(t => ths.has(t))}); });
   else if (d === 'theme') IX.themes.forEach((t, i) => out.push({id:i, name:t[0], sub:IX.groups[t[1]] || '', f:r => r[F.themes].includes(i)}));
-  else if (d === 'index') IX.indexes.forEach((x, i) => out.push({id:i, name:x[1], sub:(IX.states[x[7]] || [''])[0] + (x[8] != null ? ' · score ' + x[8] : ''), n:x[6], f:r => r[F.idx].includes(i)}));
+  else if (d === 'index') IX.indexes.forEach((x, i) => out.push({id:i, name:x[1], sub:(IX.states[x[7]] || [''])[0] + (x[8] != null ? ' · score ' + x[8] : ''), n:x[6], st:x[7] || 'none', score:x[8], f:r => r[F.idx].includes(i)}));
   else if (d === 'sector') IX.industries.forEach((s, i) => out.push({id:i, name:s, f:r => r[F.ind] === i}));
   else if (d === 'size') Object.keys(TIERS).forEach(k => out.push({id:k, name:TIERS[k], f:r => r[F.tier] === k}));
   else if (d === 'style') Object.keys(STYLES).forEach(k => out.push({id:k, name:STYLES[k], f:r => r[F.style] === k}));
@@ -316,7 +322,15 @@ function catsFor(d){
 let CATS = [];
 function setDim(d){
   dim = d; document.querySelectorAll('[data-dim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dim === d));
-  CATS = catsOf(d); $('#catq').value = ''; paintCats(); setCat(CATS[0] ? CATS[0].id : null);
+  CATS = catsOf(d); $('#catq').value = ''; paintIdxF(); paintCats(); setCat(CATS[0] ? CATS[0].id : null);
+}
+let idxState = 'all';
+function paintIdxF(){
+  const box = $('#idxf'); box.hidden = dim !== 'index'; if (dim !== 'index') return;
+  const all = catsOf('index'), n = k => all.filter(c => c.st === k).length, keys = Object.keys(IX.states).filter(k => n(k) > 0);
+  if (n('none')) keys.push('none');
+  box.innerHTML = '<span class="lab">State</span><button class="chip" data-idxst="all" aria-pressed="' + (idxState === 'all') + '">All (' + all.length + ')</button>'
+    + keys.map(k => '<button class="chip" data-idxst="' + esc(k) + '" aria-pressed="' + (idxState === k) + '" title="' + esc(k === 'none' ? 'No state recorded' : IX.states[k][0]) + '">' + esc(k === 'none' ? 'No state' : IX.states[k][0]) + ' (' + n(k) + ')</button>').join('');
 }
 function openCat(d, id, push=true){
   const c = catsOf(d).find(x => String(x.id) === String(id)); if (!c) return;
@@ -325,11 +339,13 @@ function openCat(d, id, push=true){
   if (push) history.replaceState(null, '', '#~' + d + ':' + encodeURIComponent(c.id));
   document.title = c.name + ' — Master Dashboard — Machines & Money';
   paintTicks(); const on = $('#cats .row.on'); if (on) on.scrollIntoView({block:'nearest'});
+  pushRecent({d, id:c.id});
   render(); scrollTo(0, 0);
 }
 function paintCats(){
   const q = $('#catq').value.trim().toLowerCase();
-  $('#cats').innerHTML = CATS.filter(c => !q || c.name.toLowerCase().includes(q) || (c.sub || '').toLowerCase().includes(q)).map(c =>
+  const pool = dim === 'index' && idxState !== 'all' ? CATS.filter(c => c.st === idxState).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) : CATS;
+  $('#cats').innerHTML = pool.filter(c => !q || c.name.toLowerCase().includes(q) || (c.sub || '').toLowerCase().includes(q)).map(c =>
     '<div class="row' + (c.id === cat ? ' on' : '') + '" data-cat="' + esc(c.id) + '" title="' + esc(c.name + (c.sub ? ' — ' + c.sub : '')) + '"><span class="nm">' + esc(c.name) + '</span><span class="ct">' + c.n.toLocaleString() + '</span></div>').join('') || '<div class="row dim">Nothing matches</div>';
 }
 function setCat(id){
@@ -350,6 +366,28 @@ function paintTicks(){
 }
 function step(n){ if (!list.length) return; let i = list.findIndex(r => r[0] === cur); i = i < 0 ? (n > 0 ? 0 : list.length - 1) : (i + n + list.length) % list.length; show(list[i][0]); }
 function random(){ const pool = randScope === 'list' && list.length ? list : ROWS; show(pool[Math.floor(Math.random() * pool.length)][0]); }
+
+/* ----------------------------------------------------------------- recent */
+const RKEY = 'mm-master-recent', ROPEN = 'mm-master-recent-open';
+let RECENT = [], recentOpen = false;
+try { RECENT = JSON.parse(localStorage.getItem(RKEY) || '[]').filter(x => x && (x.s || x.d)).slice(0, 10); recentOpen = localStorage.getItem(ROPEN) === '1'; } catch (e) { RECENT = []; }
+function saveRecent(){ try { localStorage.setItem(RKEY, JSON.stringify(RECENT)); localStorage.setItem(ROPEN, recentOpen ? '1' : '0'); } catch (e) {} }
+function pushRecent(item){
+  const key = x => x.s ? 't|' + x.s : 'c|' + x.d + '|' + x.id;
+  RECENT = [item].concat(RECENT.filter(x => key(x) !== key(item))).slice(0, 10); saveRecent(); paintRecent();
+}
+function paintRecent(){
+  const btn = $('#recentBtn'), box = $('#recent'); if (!btn || !box) return;
+  btn.textContent = 'Recent (' + RECENT.length + ')'; btn.setAttribute('aria-pressed', recentOpen); box.hidden = !recentOpen;
+  if (!recentOpen) return;
+  const items = RECENT.filter(x => x.s ? BY.has(x.s) : catsOf(x.d).some(c => String(c.id) === String(x.id)));
+  box.innerHTML = '<span class="lab" style="font:500 11px var(--mm-mono,monospace);color:var(--dim);letter-spacing:.08em;text-transform:uppercase">Last ' + (items.length || '') + ' viewed</span>' + (items.map(x => {
+    if (x.s) { const r = BY.get(x.s), on = view === 'ticker' && cur === x.s; return '<button class="chip" data-go="' + esc(x.s) + '" aria-current="' + on + '" title="' + esc(r[F.name] || x.s) + '"><b>' + esc(x.s) + '</b>' + (r[F.name] ? ' ' + esc(r[F.name].slice(0, 18)) : '') + '</button>'; }
+    const c = catsOf(x.d).find(c => String(c.id) === String(x.id)), on = view === 'cat' && vc && vc.dim === x.d && String(vc.c.id) === String(x.id);
+    return '<button class="chip" data-open="' + esc(x.d) + '|' + esc(x.id) + '" aria-current="' + on + '" title="' + esc(DIMNAME[x.d] + ': ' + c.name) + '">' + esc(DIMNAME[x.d]) + ': <b>' + esc(c.name.slice(0, 30)) + '</b></button>'; }).join('')
+    || '<span class="dim" style="font-size:12.5px">Nothing viewed yet. Tickers, groups, themes, indexes and sectors you open will be listed here, newest first.</span>')
+    + (items.length ? '<button class="chip" id="recentClear" title="Forget the recently viewed list">Clear</button>' : '');
+}
 
 /* ----------------------------------------------------------------- search */
 let sg = [], sgi = -1;
@@ -469,7 +507,7 @@ function welcome(){
 let loadN = 0;
 async function show(sym, push=true){
   const row = BY.get(sym); if (!row) return;
-  cur = sym; view = 'ticker'; const my = ++loadN; $('#q').value = ''; $('#sugg').hidden = true;
+  cur = sym; view = 'ticker'; const my = ++loadN; pushRecent({s:sym}); $('#q').value = ''; $('#sugg').hidden = true;
   if (push) history.replaceState(null, '', '#' + encodeURIComponent(sym));
   document.title = sym + ' — Master Dashboard — Machines & Money';
   paintTicks(); const on = $('#ticks .row.on'); if (on) on.scrollIntoView({block:'nearest'});
@@ -942,11 +980,12 @@ function gMembers(R){
 
 /* ------------------------------------------------------------------ events */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-open],[data-msort],#memmore,[data-dim],[data-cat],[data-sort],[data-rs],[data-ui],[data-toggle],[data-png],[data-jump],#more');
+  const t = e.target.closest('[data-idxst],[data-go],[data-open],[data-msort],#memmore,[data-dim],[data-cat],[data-sort],[data-rs],[data-ui],[data-toggle],[data-png],[data-jump],#more');
   if (!t) { if (!e.target.closest('.search')) $('#sugg').hidden = true; return; }
   if (t.id === 'more') { shown += 500; paintTicks(); return; }
   if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); if (!t.closest('.side')) scrollTo({top:0}); return; }
   if (t.dataset.dim) return setDim(t.dataset.dim);
+  if (t.dataset.idxst) { idxState = t.dataset.idxst; paintIdxF(); return paintCats(); }
   if (t.dataset.cat != null) return openCat(dim, t.dataset.cat);
   if (t.dataset.open) { e.preventDefault(); const p = t.dataset.open.split('|'); return openCat(p[0], p[1]); }
   if (t.dataset.msort) { if (ui.cSort === t.dataset.msort) ui.cDir = -ui.cDir; else { ui.cSort = t.dataset.msort; ui.cDir = t.dataset.msort === 'az' ? 1 : -1; } return rerender(); }
@@ -962,6 +1001,8 @@ document.addEventListener('click', e => {
     return rerender(); }
 });
 document.addEventListener('change', e => { const s = e.target.closest('[data-sel]'); if (s) { ui[s.dataset.sel] = s.value; rerender(); } });
+$('#recentBtn').addEventListener('click', () => { recentOpen = !recentOpen; saveRecent(); paintRecent(); });
+document.addEventListener('click', e => { if (e.target.closest('#recentClear')) { RECENT = []; saveRecent(); paintRecent(); } });
 $('#rand').addEventListener('click', random); $('#prev').addEventListener('click', () => step(-1)); $('#next').addEventListener('click', () => step(1));
 $('#collapse').addEventListener('click', () => { document.querySelectorAll('.sec[id]').forEach(s => { closed.add(s.id); s.classList.add('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Show'; }); ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-fin','s-calls','s-insiders','s-13f','g-perf','g-mom','g-break','g-lead','g-trades','g-members'].forEach(i => closed.add(i)); });
 $('#expand').addEventListener('click', () => { closed.clear(); document.querySelectorAll('.sec[id]').forEach(s => { s.classList.remove('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Hide'; }); });
