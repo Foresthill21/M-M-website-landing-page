@@ -132,13 +132,29 @@ footer{margin-top:34px;max-width:none;border-top:3px double var(--mm-rule);paddi
 .stage{display:inline-block;font:600 10.5px var(--mm-mono);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--border);white-space:nowrap}
 .st-expansion{color:var(--mm-up);border-color:var(--mm-up)}.st-early{color:var(--mm-up)}.st-late{color:var(--mm-acc);border-color:var(--mm-acc)}
 .st-contraction{color:var(--mm-down);border-color:var(--mm-down)}.st-bottoming{color:var(--mm-down)}.st-mixed{color:var(--dim)}
-.cyc{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:12px;background:var(--bg)}
+.cyc{border:1px solid var(--border);border-radius:10px;margin-top:8px;background:var(--bg)}
 .cyc h3{font-size:16.5px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .cyc .meta{font:400 12px var(--mm-mono);color:var(--dim);margin-top:3px}
 .cyc p{margin-top:9px;max-width:100ch}.cyc p.evd{color:var(--dim);font-size:13.5px}.cyc p b{font-weight:600}
 .cyc .tw{margin-top:10px;overflow-x:auto;border:1px solid var(--border);border-radius:8px}
 .tw{overflow-x:auto}.up{color:var(--mm-up)}.dn{color:var(--mm-down)}
 .sum{max-width:100ch;white-space:pre-wrap}.xc{margin:10px 0 0 18px;color:var(--dim);max-width:100ch}.xc li{margin-top:5px}
+.grid th.c,.grid td.c{text-align:center}.grid td{vertical-align:middle}.grid td:first-child{white-space:nowrap}.grid td.mini{white-space:normal;min-width:200px}
+.here{display:inline-block;min-width:74px;font:600 11.5px var(--mm-mono);border-radius:7px;padding:5px 8px;color:var(--mm-bg);white-space:nowrap}
+.h-early{background:color-mix(in srgb,var(--mm-up) 55%,var(--mm-bg))}.h-expansion{background:var(--mm-up)}.h-late{background:var(--mm-acc)}.h-contraction{background:var(--mm-down)}
+.h-border{background:repeating-linear-gradient(45deg,var(--mm-line),var(--mm-line) 3px,transparent 3px,transparent 6px);border:1px solid var(--mm-line)}
+.nothere{color:var(--mm-line)}
+.cat{font-size:15px;font-weight:700;margin:20px 0 2px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.cat:first-of-type{margin-top:6px}
+.cyc.shutc{padding:0}.cyc.openc{padding:0 16px 14px}
+.cyh{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%;cursor:pointer;padding:11px 16px;font:600 14.5px var(--mm-body);color:var(--text)}
+.cyc.openc .cyh{padding:12px 0 2px}
+.cyh:hover .nm{color:var(--acc)}.cyh:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.cyh .chev{font:500 12px var(--mm-mono);color:var(--dim);width:12px;flex:none}.cyh .tks{font:400 12px var(--mm-mono);color:var(--dim);margin-left:auto;text-align:right}
+@media (max-width:640px){.cyh .tks{display:none}}
+.strip{display:flex;gap:3px;align-items:center}.strip i{display:block;width:17px;height:17px;border-radius:4px}
+.strip i.now{outline:2px solid var(--mm-text);outline-offset:1px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:2px 0 10px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mini{font:500 11.5px var(--mm-mono);color:var(--dim);white-space:nowrap}
 .spark{display:block}.msg{color:var(--dim);padding:10px 0}
 </style>
 </head><body>
@@ -166,8 +182,8 @@ const stName = s => ({early: 'early recovery', late: 'late cycle'}[stKey(s)] || 
 const stageTag = s => `<span class="stage st-${stKey(s)}">${esc(stName(s))}</span>`;
 const SN = {HU: 'High upward', BU: 'Building upward', LU: 'Low upward', HD: 'High downward', BD: 'Building downward', LD: 'Low downward', NA: 'Unclassified'};
 let W = null, P = null;
-const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1};
-const IDS = ['overview', 'cycles', 'chart', 'numbers', 'method'];
+const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gsort: 'Stage', open: new Set()};
+const IDS = ['overview', 'grid', 'cycles', 'chart', 'numbers', 'method'];
 
 function sec(id, kick, title, sub, chips, body, png) {
   return `<section class="sec${S.shut.has(id) ? ' shut' : ''}" id="s-${id}"><div class="sh"><div><div class="kick">${kick}</div><h2>${esc(title)}</h2><p>${sub}</p></div>`
@@ -181,6 +197,38 @@ function spark(q) {
   const v = q.map(x => x.growth).filter(x => x != null); if (v.length < 2) return '';
   const lo = Math.min(0, ...v), hi = Math.max(0, ...v), w = 96, h = 26, X = i => 2 + i * (w - 4) / (v.length - 1), Y = y => h - 3 - (y - lo) / ((hi - lo) || 1) * (h - 6);
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Revenue growth, last ${v.length} quarters"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mm-line)" stroke-width="1"/><polyline fill="none" stroke="var(--mm-acc)" stroke-width="1.6" points="${v.map((y, i) => X(i).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}"/><circle cx="${X(v.length - 1)}" cy="${Y(v[v.length - 1])}" r="2.2" fill="var(--mm-acc)"/></svg>`;
+}
+const RULE = ['early', 'expansion', 'late', 'contraction'], RNAME = {early: 'Early recovery', expansion: 'Expansion', late: 'Late cycle', contraction: 'Contraction'};
+function stageHist(c) {            // the same rule the engine uses, replayed over the quarters on file
+  const q = c.last_12_quarters, g = q.map(x => x.growth), sm = g.map((v, i) => i ? (v + g[i - 1]) / 2 : null), out = [];
+  for (let t = 3; t < g.length; t++) { const above = sm[t] >= c.its_10y_norm, rising = sm[t] > sm[t - 2];
+    out.push({q: q[t].q, st: above ? (rising ? 'expansion' : 'late') : (rising ? 'early' : 'contraction')}); }
+  const now = stKey(c.stage_by_rule), k = Math.min(c.quarters_in_stage, out.length);
+  for (let i = out.length - k; i < out.length; i++) out[i].st = now;          // the engine's count is the authority
+  if (k < out.length && out[out.length - k - 1].st === now) out[out.length - k - 1].st = 'border';   // too close to call from rounded figures
+  return out;
+}
+function gridSection() {
+  let rows = P.cycles.filter(c => (S.gshow === 'Sectors') === (c.kind === 'group'));
+  const ord = c => RULE.indexOf(stKey(c.stage_by_rule));
+  rows.sort(S.gsort === 'Stage' ? (a, b) => ord(a) - ord(b) || b.quarters_in_stage - a.quarters_in_stage || a.name.localeCompare(b.name)
+    : S.gsort === 'Longest in stage' ? (a, b) => b.quarters_in_stage - a.quarters_in_stage || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name));
+  const by = {}; (W && W.cycles || []).forEach(c => { (by[c.sector] = by[c.sector] || {})[stName(c.stage)] = ((by[c.sector] || {})[stName(c.stage)] || 0) + 1; });
+  const n = Math.max(...rows.map(c => stageHist(c).length), 0);
+  const head = rows.length ? stageHist(rows[0]).map(h => h.q) : [];
+  const qtxt = k => k + (k === 1 ? ' quarter' : ' quarters');
+  const key = `<div class="key">${RULE.map(r => `<span><i class="h-${r}"></i>${RNAME[r]}</span>`).join('')}<span><i class="h-border"></i>Borderline</span><span>Outlined square = latest quarter</span></div>`;
+  const body = rows.map(c => { const st = stKey(c.stage_by_rule), h = stageHist(c);
+    const calls = S.gshow === 'Sectors' && by[c.name] ? STAGES.filter(x => by[c.name][x]).map(x => `${by[c.name][x]} ${x}`).join(' · ') : '';
+    return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'theme' ? `<br><span class="tk">${esc(c.group)}</span>` : ''}</td>`
+      + RULE.map(r => `<td class="c">${r === st ? `<span class="here h-${r}">${qtxt(c.quarters_in_stage)}</span>` : '<span class="nothere">&middot;</span>'}</td>`).join('')
+      + `<td><div class="strip">${h.map((x, i) => `<i class="h-${x.st}${i === h.length - 1 ? ' now' : ''}" title="${esc(x.q)}: ${RNAME[x.st] || 'borderline between two stages'}"></i>`).join('')}</div></td>`
+      + `<td class="n">${pct(c.median_growth_now)}</td><td class="mini">${esc(calls)}</td></tr>`; }).join('');
+  return sec('grid', 'Stage grid', 'Which stage each sector is in, and how long it has been there',
+    `Each sector sits in one column; the label says how many quarters in a row it has been in that stage. The squares replay the last ${n} quarters${head.length ? ` (${esc(head[0])} to ${esc(head[head.length - 1])})` : ''}, oldest on the left. Stage here is the simple rule on reported revenue; the analysts\u2019 calls for the cycles inside each sector are in the last column.`,
+    chipRow('Show', 'gshow', ['Sectors', 'Themes']) + chipRow('Order by', 'gsort', ['Stage', 'Longest in stage', 'Name']),
+    key + `<div class="tw"><table class="grid"><thead><tr><th>${S.gshow === 'Sectors' ? 'Sector' : 'Theme'}</th>${RULE.map(r => `<th class="c">${RNAME[r]}</th>`).join('')}<th>Last ${n} quarters</th><th class="n">Revenue growth now</th><th>${S.gshow === 'Sectors' ? 'Analysts\u2019 calls inside it' : ''}</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + `<p class="mini" style="margin-top:10px;white-space:normal">Fourth-quarter squares rest on fewer companies and are noisier. A stage can flip back and forth when growth sits close to the sector\u2019s norm.</p>`);
 }
 function groupsOf() { return P ? P.cycles.filter(c => c.kind === 'group').sort((a, b) => b.median_growth_now - a.median_growth_now) : []; }
 function chartSvg() {
@@ -210,16 +258,22 @@ function render() {
   if (W && (W.summary || (W.cross_cutting || []).length))
     out.push(sec('overview', 'Overview', 'Where the cycles stand', `Written ${esc((W.written || '').replace('T', ' ').slice(0, 16))} from filings data through ${esc(W.latest_quarter || (P && P.cycles[0] ? P.cycles[0].latest_quarter : ''))}.`, '',
       `<p class="sum">${esc(W.summary || '')}</p>` + ((W.cross_cutting || []).length ? `<ul class="xc">${W.cross_cutting.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')));
+  if (P) out.push(gridSection());
   // cycles
   if (cyc.length) {
     const sectors = ['All', ...[...new Set(cyc.map(c => c.sector).filter(Boolean))].sort()];
     const stages = ['All', ...STAGES.filter(s => cnt[s])];
     const list = cyc.filter(c => (S.stage === 'All' || stName(c.stage) === S.stage) && (S.sector === 'All' || c.sector === S.sector));
-    out.push(sec('cycles', 'The list', 'Every cycle, its stage, and who is most exposed', `${list.length} of ${cyc.length} cycles shown. Sensitive companies are those whose revenue growth has tracked the cycle most closely.`,
-      chipRow('Stage', 'stage', stages) + chipRow('Sector', 'sector', sectors),
-      list.map(c => `<div class="cyc"><h3>${esc(c.name)} ${stageTag(c.stage)}</h3><div class="meta">${esc(c.sector || '')}${c.confidence ? ' · confidence: ' + esc(c.confidence) : ''}${c.rule_said ? ' · simple rule said: ' + esc(String(c.rule_said).split(' (')[0]) : ''}</div>`
-        + `<p>${esc(c.why)}</p>${c.evidence ? `<p class="evd"><b>Evidence:</b> ${esc(c.evidence)}</p>` : ''}${c.watch ? `<p><b>What would change the call:</b> ${esc(c.watch)}</p>` : ''}`
-        + ((c.sensitive || []).length ? `<div class="tw"><table><thead><tr><th>Company</th><th>Why it is sensitive</th></tr></thead><tbody>${c.sensitive.map(s => `<tr><td style="white-space:nowrap"><b>${esc(s.symbol)}</b><br><span class="tk">${esc(s.name || '')}</span></td><td>${esc(s.why)}</td></tr>`).join('')}</tbody></table></div>` : '') + `</div>`).join('') || '<p class="msg">No cycles match those filters.</p>'));
+    const cats = [...new Set(list.map(c => c.sector))].sort();
+    const card = c => { const open = S.open.has(c.name);
+      return `<div class="cyc ${open ? 'openc' : 'shutc'}"><button class="cyh" data-cyc="${esc(c.name)}" aria-expanded="${open}"><span class="chev">${open ? '\u25BE' : '\u25B8'}</span><span class="nm">${esc(c.name)}</span>${stageTag(c.stage)}<span class="tks">${open ? '' : esc((c.sensitive || []).slice(0, 5).map(x => x.symbol).join('  '))}</span></button>`
+        + (open ? `<div class="meta">${esc(c.sector || '')}${c.confidence ? ' · confidence: ' + esc(c.confidence) : ''}${c.rule_said ? ' · simple rule said: ' + esc(String(c.rule_said).split(' (')[0]) : ''}</div>`
+          + `<p>${esc(c.why)}</p>${c.evidence ? `<p class="evd"><b>Evidence:</b> ${esc(c.evidence)}</p>` : ''}${c.watch ? `<p><b>What would change the call:</b> ${esc(c.watch)}</p>` : ''}`
+          + ((c.sensitive || []).length ? `<div class="tw"><table><thead><tr><th>Company</th><th>Why it is sensitive</th></tr></thead><tbody>${c.sensitive.map(x => `<tr><td style="white-space:nowrap"><b>${esc(x.symbol)}</b><br><span class="tk">${esc(x.name || '')}</span></td><td>${esc(x.why)}</td></tr>`).join('')}</tbody></table></div>` : '') : '') + `</div>`; };
+    out.push(sec('cycles', 'The list', 'Every cycle, its stage, and who is most exposed', `${list.length} of ${cyc.length} cycles shown, grouped by sector. Click a cycle to open its write-up and its most sensitive companies.`,
+      chipRow('Stage', 'stage', stages) + chipRow('Sector', 'sector', sectors) + `<div class="row" style="margin-bottom:8px"><span class="lab">Write-ups</span><button class="btn" id="wOpen">Expand all</button><button class="btn" id="wShut">Collapse all</button></div>`,
+      cats.map(k => { const inC = list.filter(c => c.sector === k);
+        return `<h3 class="cat">${esc(k)}<span class="mini">${inC.length} ${inC.length === 1 ? 'cycle' : 'cycles'}</span></h3>` + inC.map(card).join(''); }).join('') || '<p class="msg">No cycles match those filters.</p>'));
   } else out.push(sec('cycles', 'The list', 'Every cycle, its stage, and who is most exposed', 'The written list has not been published yet. The raw numbers are below.', '', ''));
   if (P) {
     out.push(sec('chart', 'By group', 'Revenue growth now against each group\u2019s own norm', `Median year-over-year revenue growth of the companies in each group, ${esc(P.cycles[0].latest_quarter)}, with the group\u2019s 10-year norm marked. Colour is the stage by the simple rule.`, '', `<div class="chart">${chartSvg()}</div>`, 'cychart'));
@@ -259,7 +313,10 @@ function png(id) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button, th[data-s]'); if (!b) return;
   if (b.dataset.png) return png(b.dataset.png);
-  if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
+  if (b.dataset.cyc) { const n = b.dataset.cyc; S.open.has(n) ? S.open.delete(n) : S.open.add(n); }
+  else if (b.id === 'wOpen') (W && W.cycles || []).forEach(c => S.open.add(c.name));
+  else if (b.id === 'wShut') S.open.clear();
+  else if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
   else if (b.dataset.k) S[b.dataset.k] = b.dataset.v;
   else if (b.dataset.s) { if (S.sort === b.dataset.s) S.dir = -S.dir; else { S.sort = b.dataset.s; S.dir = b.dataset.s === 'name' ? 1 : -1; } }
   else if (b.id === 'colAll') IDS.forEach(x => S.shut.add(x));
