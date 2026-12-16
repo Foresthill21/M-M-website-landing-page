@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-mm-theme="dark"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Cycles — Machines &amp; Money</title>
+<meta name="description" content="Where each industry is in its business cycle, why, and which companies swing most with it, built from reported revenue and margins in SEC filings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<script>(function(){var k='mm-theme',t;try{t=localStorage.getItem(k)}catch(e){}if(t!=='light'&&t!=='dark')t='dark';var d=document.documentElement;d.setAttribute('data-mm-theme',t);window.mmSetTheme=function(v){d.setAttribute('data-mm-theme',v);try{localStorage.setItem(k,v)}catch(e){}var bs=document.querySelectorAll('[data-mm-set]');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-mm-set')===v?'true':'false');try{document.dispatchEvent(new CustomEvent('mm-theme',{detail:v}))}catch(e){}};document.addEventListener('DOMContentLoaded',function(){window.mmSetTheme(d.getAttribute('data-mm-theme'));document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-mm-set]'):null;if(b)window.mmSetTheme(b.getAttribute('data-mm-set'))})})})();</script>
+<style>
+:root{--mm-bg:#0B1220;--mm-panel:#121B2D;--mm-panel2:#1A2540;--mm-line:#34425F;--mm-text:#E8ECF3;--mm-dim:#A0ACC0;--mm-acc:#E9B949;--mm-onacc:#0B1220;--mm-up:#4FD18B;--mm-down:#FF8E86;--mm-rule:#E8ECF3;--mm-disp:"Fraunces",Georgia,serif;--mm-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--mm-mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
+html[data-mm-theme="light"]{--mm-bg:#F7F8FA;--mm-panel:#ECEFF4;--mm-panel2:#E1E6EE;--mm-line:#B9C2D0;--mm-text:#0E1A2B;--mm-dim:#4C586B;--mm-acc:#7A5000;--mm-onacc:#FFFFFF;--mm-up:#0B6E3F;--mm-down:#B4261F;--mm-rule:#0E1A2B;color-scheme:light}
+
+.mm-mast{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--mm-rule);padding-bottom:8px;font-family:var(--mm-body)}
+.mm-name{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0;color:var(--mm-text);text-decoration:none}
+.mm-name:hover{color:var(--mm-text)}
+.mm-name span{font-family:var(--mm-disp);font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em}
+.mm-mast.big .mm-name span{font-size:54px}
+.mm-mark{color:var(--mm-acc);flex:none;height:26px;width:auto}
+.mm-mast.big .mm-mark{height:42px}
+.mm-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:3px double var(--mm-rule);padding-top:8px;min-height:36px}
+.mm-bar-l{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--mm-mono);font-size:12px;color:var(--mm-dim)}
+.mm-bar-l a{color:var(--mm-acc);text-decoration:none}.mm-bar-l a:hover{text-decoration:underline}
+.mm-theme{display:flex;gap:6px;align-items:center}
+.mm-lab{font-family:var(--mm-mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mm-dim)}
+.mm-pill{font-family:var(--mm-body);font-size:13px;font-weight:500;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--mm-line);background:transparent;color:var(--mm-text);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.mm-pill:hover{border-color:var(--mm-acc)}
+.mm-pill[aria-pressed="true"],.mm-pill.on{background:var(--mm-acc);border-color:var(--mm-acc);color:var(--mm-onacc);font-weight:600}
+.mm-pill:focus-visible,.mm-name:focus-visible{outline:2px solid var(--mm-acc);outline-offset:2px}
+.mm-tab{display:block;width:36px;height:4px;background:var(--mm-acc)}
+.mm-flank{display:flex;align-items:center;gap:18px}
+.mm-flank::before,.mm-flank::after{content:"";flex:1;height:1px;background:var(--mm-rule)}
+.mm-flank>*{margin:0;font-family:var(--mm-disp);font-weight:500;font-style:italic;font-size:28px;color:var(--mm-text)}
+.mm-foot{border-top:3px double var(--mm-rule);padding-top:14px;font-family:var(--mm-body);font-size:12.5px;line-height:1.6;color:var(--mm-dim)}
+
+
+:root{--bg:var(--mm-bg);--panel:var(--mm-panel);--panel2:var(--mm-panel2);--border:var(--mm-line);--text:var(--mm-text);--dim:var(--mm-dim);--acc:var(--mm-acc);--bar:var(--mm-acc);--grid:var(--mm-line)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--mm-body);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}a:hover{color:var(--text)}
+.mono{font-family:var(--mm-mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 22px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--border);font:500 12.5px var(--mm-mono)}
+.top a{text-decoration:none}.brand{letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:26px 0 8px;text-wrap:balance}
+.lede{color:var(--dim);max-width:70ch;font-size:15.5px}
+.stamp{font:400 12px var(--mm-mono);color:var(--dim);margin-top:8px}
+.ctl{margin:22px 0 4px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:6px 6px;flex-wrap:wrap;align-items:center}
+.lab{font:600 10.5px var(--mm-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.chip,.btn{font:500 12px var(--mm-mono);color:var(--dim);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn{border-radius:7px}
+.chip:hover,.btn:hover{color:var(--text);border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gsep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:20px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font:600 24px var(--mm-mono);letter-spacing:-.02em}
+.tile span{font-size:12px;color:var(--dim)}
+section.sec{margin-top:22px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.sh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 18px 0}
+.kick{font:600 10.5px var(--mm-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.sh h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:2px;text-wrap:balance}
+.sh p{color:var(--dim);font-size:13.5px;margin-top:2px;max-width:86ch}
+.sh .acts{display:flex;gap:6px;flex:none}
+.sb{padding:12px 18px 18px}
+.sec.shut .sb{display:none}.sec.shut .sh{padding-bottom:16px}
+.tools{display:flex;gap:8px 8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+input[type=search]{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font:400 13px var(--mm-mono);padding:7px 11px;min-width:220px;flex:1;max-width:340px}
+.count{font:400 12px var(--mm-mono);color:var(--dim)}
+.chart{width:100%;overflow:hidden}.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:2px 0 8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:9px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font:600 10.5px var(--mm-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:var(--panel2);white-space:nowrap;position:sticky;top:0}
+th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--mm-mono);white-space:nowrap}
+td .tk{font:500 12px var(--mm-mono);color:var(--dim)}
+tr.exp{cursor:pointer}tr.exp:hover td{background:var(--panel2)}
+tr.det td{background:var(--bg);color:var(--dim)}tr.det b{color:var(--text);font-weight:600}
+.tag{display:inline-block;font:500 10.5px var(--mm-mono);border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--dim);white-space:nowrap}
+.ev{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--border)}
+.ev:last-child{border-bottom:0}
+.ev .d{font:500 12.5px var(--mm-mono)}.ev .t{font-size:12px;color:var(--dim)}
+.ev .w{color:var(--dim);font-size:13px;margin-top:3px}
+.more{margin-top:12px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gl div{border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--dim)}
+.gl b{color:var(--text);display:block;font-size:14px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#0c0704;border:1px solid var(--acc);border-radius:7px;padding:6px 9px;font:500 12px var(--mm-mono);color:var(--text);max-width:280px}
+.msg{padding:40px 0;color:var(--dim);text-align:center}
+footer{margin-top:34px;color:var(--dim);font-size:12.5px;max-width:86ch}
+@media (max-width:640px){.wrap{padding:18px 12px 50px}.ev{grid-template-columns:1fr}.sh{flex-direction:column}.sb,.sh{padding-left:13px;padding-right:13px}input[type=search]{max-width:none}}
+
+/* --- Machines & Money: Nameplate layout, Ledger colours --- */
+.wrap{max-width:1240px;padding:20px 32px 60px}
+h1{font-family:var(--mm-disp);font-weight:400;font-size:clamp(36px,5.2vw,56px);letter-spacing:-.03em;line-height:1;text-align:center;margin:34px auto 12px}
+.lede{margin:0 auto;text-align:center;max-width:88ch;font-size:15.5px}
+.stamp{text-align:center;font-family:var(--mm-mono)}
+.mono{font-family:var(--mm-mono)}
+.ctl{align-items:center;background:var(--mm-panel);padding:14px 18px;margin:22px 0 4px}
+.row{justify-content:center}
+.lab{font-family:var(--mm-mono);font-weight:500;font-size:11px}
+.chip,.btn,select{font-family:var(--mm-body);font-size:13px;font-weight:500;border-radius:999px;min-height:30px;padding:4px 13px;color:var(--mm-text)}
+.btn,select{border-radius:999px}
+.chip[aria-pressed="true"]{color:var(--mm-onacc)}
+.tiles{gap:16px 0;margin-top:24px}
+.tile{background:none;border:0;border-left:1px solid var(--mm-line);border-radius:0;text-align:center;padding:4px 12px}
+.tile b{font-family:var(--mm-disp);font-weight:500;font-size:34px;line-height:1.05}
+.tile.wide b{font-family:var(--mm-disp);font-weight:500;font-size:20px}
+section.sec{background:none;border:0;border-top:1px solid var(--mm-rule);border-radius:0;margin-top:26px}
+.sh{padding:14px 0 0}.sb{padding:12px 0 18px}
+.sec.shut .sh{padding-bottom:4px}
+.kick{font-family:var(--mm-mono);font-weight:500}
+.sh h2{font-family:var(--mm-disp);font-size:24px;font-weight:500;letter-spacing:-.01em}
+.tw{border:0;border-top:1px solid var(--mm-line);border-radius:0}
+th{background:transparent;font-family:var(--mm-mono);font-weight:500}
+td.n,th.n,td .tk,.count,.tag,.ev .d{font-family:var(--mm-mono)}
+input[type=search]{font-family:var(--mm-body);border-radius:999px;padding:7px 14px}
+.gl div{border:0;border-top:1px solid var(--mm-line);border-radius:0;padding:10px 4px}
+#tip{background:var(--mm-panel2);font-family:var(--mm-mono);border-radius:0}
+footer{margin-top:34px;max-width:none;border-top:3px double var(--mm-rule);padding-top:14px}
+@media (max-width:640px){.wrap{padding:16px 14px 50px}.sb,.sh{padding-left:0;padding-right:0}}
+
+#imapFrame{display:block;width:100%;height:min(86vh,920px);min-height:520px;border:1px solid var(--mm-rule,#34425F);border-radius:8px;background:#0d1013}a.btn{text-decoration:none;display:inline-flex;align-items:center}
+</style>
+<style>
+.stage{display:inline-block;font:600 10.5px var(--mm-mono);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--border);white-space:nowrap}
+.st-expansion{color:var(--mm-up);border-color:var(--mm-up)}.st-early{color:var(--mm-up)}.st-late{color:var(--mm-acc);border-color:var(--mm-acc)}
+.st-contraction{color:var(--mm-down);border-color:var(--mm-down)}.st-bottoming{color:var(--mm-down)}.st-mixed{color:var(--dim)}
+.cyc{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:12px;background:var(--bg)}
+.cyc h3{font-size:16.5px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cyc .meta{font:400 12px var(--mm-mono);color:var(--dim);margin-top:3px}
+.cyc p{margin-top:9px;max-width:100ch}.cyc p.evd{color:var(--dim);font-size:13.5px}.cyc p b{font-weight:600}
+.cyc .tw{margin-top:10px;overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.tw{overflow-x:auto}.up{color:var(--mm-up)}.dn{color:var(--mm-down)}
+.sum{max-width:100ch;white-space:pre-wrap}.xc{margin:10px 0 0 18px;color:var(--dim);max-width:100ch}.xc li{margin-top:5px}
+.spark{display:block}.msg{color:var(--dim);padding:10px 0}
+</style>
+</head><body>
+<div class="wrap">
+  <header class="mm-mast"><a class="mm-name" href="/" aria-label="Machines &amp; Money home"><svg class="mm-mark" xmlns="http://www.w3.org/2000/svg" width="34.0" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M 0.155 5.418 C -0.488 2.776 0.911 0.622 3.532 0.554 C 10.805 0.369 18.079 0.187 25.352 0.002 C 27.966 -0.067 30.847 2.063 31.516 4.821 C 33.954 14.785 33.954 25.215 31.516 35.179 C 30.847 37.934 27.966 40.067 25.352 39.998 C 18.079 39.817 10.805 39.631 3.532 39.45 C 0.911 39.381 -0.488 37.227 0.155 34.586 C 2.496 25.013 2.496 14.991 0.155 5.418 Z M 4.768 20.66 C 4.764 21.038 4.874 21.353 5.104 21.61 C 5.334 21.85 5.63 21.971 6 21.971 C 6.126 21.971 6.253 21.971 6.376 21.971 C 6.746 21.971 7.052 21.854 7.292 21.614 C 7.535 21.357 7.658 21.041 7.662 20.66 C 7.708 16.27 7.289 11.88 6.403 7.561 C 6.326 7.191 6.379 6.886 6.559 6.645 C 6.739 6.388 7.009 6.258 7.378 6.251 C 9.38 6.217 11.381 6.179 13.38 6.145 C 13.749 6.138 14.079 6.261 14.369 6.512 C 14.655 6.745 14.838 7.05 14.918 7.427 C 15.814 11.79 16.24 16.232 16.19 20.671 C 16.187 21.051 16.297 21.374 16.523 21.634 C 16.753 21.878 17.049 22.001 17.419 22.001 C 17.546 22.001 17.672 22.001 17.795 22.001 C 18.165 22.001 18.471 21.881 18.711 21.638 C 18.954 21.377 19.078 21.055 19.081 20.671 C 19.128 16.218 18.701 11.76 17.802 7.379 C 17.726 7.002 17.775 6.693 17.955 6.45 C 18.132 6.189 18.405 6.055 18.775 6.049 C 20.766 6.014 22.761 5.977 24.752 5.942 C 25.122 5.935 25.452 6.059 25.745 6.316 C 26.031 6.553 26.218 6.862 26.294 7.246 C 27.203 11.674 27.633 16.181 27.586 20.681 C 27.583 21.068 27.693 21.394 27.919 21.658 C 28.149 21.905 28.446 22.029 28.815 22.029 C 28.942 22.029 29.068 22.029 29.192 22.029 C 29.561 22.029 29.868 21.905 30.107 21.662 C 30.35 21.398 30.474 21.072 30.477 20.681 C 30.524 16.164 30.094 11.639 29.182 7.198 C 29.102 6.817 28.918 6.505 28.629 6.265 C 28.336 6.007 28.006 5.884 27.636 5.891 C 27.51 5.891 27.387 5.894 27.26 5.898 C 26.89 5.905 26.564 5.788 26.271 5.551 C 25.975 5.297 25.781 4.982 25.688 4.601 C 25.661 4.488 25.632 4.378 25.605 4.265 C 25.508 3.888 25.308 3.582 25.009 3.346 C 24.706 3.095 24.366 2.972 24 2.982 C 22.008 3.023 20.02 3.068 18.029 3.109 C 17.659 3.116 17.396 3.25 17.229 3.51 C 17.059 3.754 17.023 4.059 17.119 4.433 C 17.146 4.543 17.176 4.653 17.203 4.766 C 17.296 5.14 17.256 5.459 17.079 5.716 C 16.9 5.959 16.627 6.083 16.257 6.09 C 16.13 6.09 16.007 6.093 15.881 6.097 C 15.511 6.104 15.185 5.99 14.895 5.757 C 14.602 5.507 14.409 5.195 14.315 4.821 C 14.289 4.711 14.259 4.601 14.232 4.491 C 14.136 4.121 13.939 3.819 13.639 3.586 C 13.336 3.339 13 3.219 12.63 3.226 C 10.632 3.27 8.634 3.312 6.632 3.356 C 6.263 3.363 6 3.497 5.833 3.751 C 5.663 3.991 5.627 4.292 5.72 4.659 C 5.747 4.769 5.777 4.876 5.803 4.985 C 5.896 5.356 5.853 5.668 5.677 5.922 C 5.497 6.162 5.224 6.285 4.854 6.292 C 4.728 6.292 4.604 6.296 4.478 6.299 C 4.108 6.306 3.838 6.436 3.659 6.693 C 3.475 6.934 3.425 7.235 3.499 7.606 C 4.381 11.907 4.801 16.284 4.754 20.657 L 4.768 20.66 Z M 2.953 36.212 C 2.786 35.958 2.753 35.646 2.846 35.282 C 3.529 32.617 4.028 29.914 4.348 27.198 C 4.391 26.824 4.541 26.519 4.801 26.282 C 5.061 26.028 5.377 25.901 5.743 25.905 C 5.87 25.905 5.996 25.905 6.12 25.905 C 6.489 25.905 6.802 25.791 7.059 25.551 C 7.315 25.298 7.462 24.982 7.488 24.605 C 7.495 24.495 7.505 24.382 7.512 24.272 C 7.538 23.895 7.671 23.586 7.921 23.349 C 8.171 23.092 8.477 22.965 8.847 22.965 C 10.852 22.972 12.857 22.979 14.861 22.989 C 15.231 22.989 15.528 23.123 15.747 23.384 C 15.97 23.627 16.067 23.939 16.04 24.32 C 16.034 24.433 16.024 24.546 16.017 24.656 C 15.987 25.037 16.08 25.359 16.29 25.62 C 16.503 25.864 16.793 25.987 17.163 25.99 C 17.289 25.99 17.416 25.99 17.539 25.99 C 17.909 25.99 18.222 25.874 18.478 25.634 C 18.738 25.376 18.881 25.054 18.911 24.673 C 18.921 24.56 18.928 24.447 18.934 24.334 C 18.961 23.95 19.098 23.637 19.344 23.397 C 19.594 23.137 19.9 23.006 20.27 23.01 C 22.265 23.017 24.263 23.024 26.258 23.034 C 26.627 23.034 26.924 23.168 27.143 23.432 C 27.367 23.679 27.463 23.998 27.437 24.382 C 27.43 24.495 27.42 24.612 27.413 24.725 C 27.383 25.112 27.473 25.438 27.686 25.702 C 27.899 25.949 28.189 26.076 28.559 26.076 C 28.685 26.076 28.812 26.076 28.935 26.076 C 29.305 26.076 29.595 26.213 29.801 26.477 C 30.011 26.724 30.094 27.043 30.047 27.431 C 29.718 30.24 29.198 33.032 28.496 35.786 C 28.399 36.164 28.196 36.483 27.893 36.733 C 27.593 36.97 27.257 37.083 26.89 37.073 C 26.764 37.073 26.641 37.066 26.514 37.066 C 26.144 37.059 25.878 36.932 25.711 36.688 C 25.548 36.428 25.515 36.109 25.612 35.732 C 26.314 32.988 26.83 30.206 27.16 27.407 C 27.207 27.023 27.12 26.704 26.91 26.457 C 26.704 26.193 26.414 26.059 26.044 26.056 C 24.05 26.042 22.055 26.025 20.057 26.011 C 19.687 26.011 19.374 26.134 19.111 26.395 C 18.851 26.635 18.701 26.947 18.655 27.328 C 18.328 30.096 17.819 32.847 17.123 35.563 C 17.026 35.937 16.826 36.249 16.523 36.496 C 16.224 36.73 15.891 36.839 15.521 36.833 C 15.394 36.833 15.271 36.826 15.145 36.826 C 14.775 36.819 14.508 36.692 14.339 36.452 C 14.172 36.195 14.139 35.879 14.235 35.509 C 14.928 32.806 15.438 30.062 15.761 27.304 C 15.804 26.923 15.721 26.611 15.511 26.368 C 15.301 26.107 15.011 25.973 14.645 25.973 C 12.64 25.96 10.639 25.942 8.634 25.929 C 8.264 25.929 7.951 26.052 7.691 26.306 C 7.432 26.543 7.282 26.851 7.239 27.225 C 6.919 29.955 6.416 32.665 5.73 35.341 C 5.637 35.708 5.437 36.016 5.134 36.26 C 4.837 36.49 4.501 36.599 4.135 36.589 C 4.008 36.589 3.885 36.582 3.758 36.582 C 3.389 36.575 3.122 36.452 2.953 36.215 L 2.953 36.212 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Machines &amp; Money</span></a><div class="mm-bar"><div class="mm-bar-l"><a href="/dashboards">&larr; Dashboards</a></div><div class="mm-theme"><span class="mm-lab">Theme</span><button type="button" class="mm-pill" data-mm-set="dark" aria-pressed="true">Dark</button><button type="button" class="mm-pill" data-mm-set="light" aria-pressed="false">Light</button></div></div></header>
+  <h1>Business Cycles</h1>
+  <p class="lede">Where each industry is in its cycle, why, and which companies swing most with it. Built from the revenue and margins companies reported in their SEC filings, with the thematic momentum indexes as a cross-check.</p>
+  <div class="stamp" id="stamp">Loading…</div>
+  <div class="ctl">
+    <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button><span class="gsep"></span><a class="btn" href="/dashboards" style="text-decoration:none">All dashboards</a><a class="btn" href="/research-dashboard" style="text-decoration:none">Research Database</a></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div id="app"><p class="msg">Loading the cycle data…</p></div>
+  <footer>Stages are judgements from reported revenue and operating margins, which lag the real economy by a quarter or more. Only companies listed today are covered, statement data starts around 2009, and inventories, capital spending and order backlogs are not included. Research, not investment advice.</footer>
+</div>
+<script>
+"use strict";
+const BASE = new URLSearchParams(location.search).get('data') || 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/patterns-data/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (x, d) => x == null ? '' : `<span class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x > 0 ? '+' : ''}${(x * 100).toFixed(d == null ? 1 : d)}%</span>`;
+const STAGES = ['early recovery', 'expansion', 'late cycle', 'contraction', 'bottoming', 'mixed'];
+const stKey = s => { s = String(s || '').toLowerCase(); return s.startsWith('early') ? 'early' : s.startsWith('late') ? 'late' : STAGES.find(x => s.startsWith(x)) || 'mixed'; };
+const stName = s => ({early: 'early recovery', late: 'late cycle'}[stKey(s)] || stKey(s));
+const stageTag = s => `<span class="stage st-${stKey(s)}">${esc(stName(s))}</span>`;
+const SN = {HU: 'High upward', BU: 'Building upward', LU: 'Low upward', HD: 'High downward', BD: 'Building downward', LD: 'Low downward', NA: 'Unclassified'};
+let W = null, P = null;
+const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1};
+const IDS = ['overview', 'cycles', 'chart', 'numbers', 'method'];
+
+function sec(id, kick, title, sub, chips, body, png) {
+  return `<section class="sec${S.shut.has(id) ? ' shut' : ''}" id="s-${id}"><div class="sh"><div><div class="kick">${kick}</div><h2>${esc(title)}</h2><p>${sub}</p></div>`
+    + `<div class="acts">${png ? `<button class="btn" data-png="${png}">&darr; PNG</button>` : ''}<button class="btn" data-tog="${id}">${S.shut.has(id) ? 'Show' : 'Hide'}</button></div></div>`
+    + `<div class="sb">${chips || ''}${body}</div></section>`;
+}
+function chipRow(label, key, opts) {
+  return `<div class="row" style="margin-bottom:8px"><span class="lab">${label}</span>${opts.map(o => `<button class="chip" data-k="${key}" data-v="${esc(o)}" aria-pressed="${S[key] === o}">${esc(o)}</button>`).join('')}</div>`;
+}
+function spark(q) {
+  const v = q.map(x => x.growth).filter(x => x != null); if (v.length < 2) return '';
+  const lo = Math.min(0, ...v), hi = Math.max(0, ...v), w = 96, h = 26, X = i => 2 + i * (w - 4) / (v.length - 1), Y = y => h - 3 - (y - lo) / ((hi - lo) || 1) * (h - 6);
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Revenue growth, last ${v.length} quarters"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mm-line)" stroke-width="1"/><polyline fill="none" stroke="var(--mm-acc)" stroke-width="1.6" points="${v.map((y, i) => X(i).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}"/><circle cx="${X(v.length - 1)}" cy="${Y(v[v.length - 1])}" r="2.2" fill="var(--mm-acc)"/></svg>`;
+}
+function groupsOf() { return P ? P.cycles.filter(c => c.kind === 'group').sort((a, b) => b.median_growth_now - a.median_growth_now) : []; }
+function chartSvg() {
+  const g = groupsOf(); if (!g.length) return '';
+  const rowH = 24, L = 236, R = 64, Wd = 960, H = g.length * rowH + 34;
+  const hi = Math.max(...g.map(c => Math.max(c.median_growth_now, c.its_10y_norm))), lo = Math.min(0, ...g.map(c => Math.min(c.median_growth_now, c.its_10y_norm)));
+  const X = v => L + (v - lo) / (hi - lo) * (Wd - L - R);
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="cychart" font-family="Figtree, system-ui, sans-serif">`;
+  o += `<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${H - 28}" stroke="var(--mm-line)"/>`;
+  g.forEach((c, i) => { const y = 8 + i * rowH, col = {expansion: 'var(--mm-up)', early: 'var(--mm-up)', late: 'var(--mm-acc)', contraction: 'var(--mm-down)'}[stKey(c.stage_by_rule)] || 'var(--mm-dim)';
+    const x0 = Math.min(X(0), X(c.median_growth_now)), bw = Math.abs(X(c.median_growth_now) - X(0));
+    o += `<text x="${L - 10}" y="${y + 13}" text-anchor="end" font-size="12.5" fill="var(--mm-text)">${esc(c.name)}</text><rect x="${x0}" y="${y + 2}" width="${Math.max(bw, 1)}" height="${rowH - 8}" rx="3" fill="${col}"/>`
+      + `<line x1="${X(c.its_10y_norm)}" x2="${X(c.its_10y_norm)}" y1="${y - 1}" y2="${y + rowH - 3}" stroke="var(--mm-text)" stroke-width="2"/>`
+      + `<text x="${Math.max(X(c.median_growth_now), X(c.its_10y_norm)) + 7}" y="${y + 13}" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${(c.median_growth_now * 100).toFixed(1)}%</text>`; });
+  const ly = H - 10;
+  o += `<g font-size="12" fill="var(--mm-dim)"><rect x="${L}" y="${ly - 10}" width="12" height="12" rx="2" fill="var(--mm-up)"/><text x="${L + 18}" y="${ly}">Expansion / early recovery</text><rect x="${L + 190}" y="${ly - 10}" width="12" height="12" rx="2" fill="var(--mm-acc)"/><text x="${L + 208}" y="${ly}">Late cycle</text><rect x="${L + 290}" y="${ly - 10}" width="12" height="12" rx="2" fill="var(--mm-down)"/><text x="${L + 308}" y="${ly}">Contraction</text><line x1="${L + 400}" x2="${L + 400}" y1="${ly - 11}" y2="${ly + 3}" stroke="var(--mm-text)" stroke-width="2"/><text x="${L + 408}" y="${ly}">Its own 10-year norm</text></g>`;
+  return o + '</svg>';
+}
+function render() {
+  const out = [];
+  const cyc = W && W.cycles ? W.cycles : [];
+  // tiles
+  const cnt = {}; cyc.forEach(c => cnt[stName(c.stage)] = (cnt[stName(c.stage)] || 0) + 1);
+  $('#tiles').innerHTML = cyc.length ? `<div class="tile"><b>${cyc.length}</b><span>cycles tracked</span></div>` + STAGES.filter(s => cnt[s]).map(s => `<div class="tile"><b>${cnt[s]}</b><span>${s}</span></div>`).join('') + (P ? `<div class="tile"><b>${P.cycles.length}</b><span>groups and themes measured</span></div>` : '')
+    : (P ? `<div class="tile"><b>${P.cycles.length}</b><span>groups and themes measured</span></div>` : '');
+  // overview
+  if (W && (W.summary || (W.cross_cutting || []).length))
+    out.push(sec('overview', 'Overview', 'Where the cycles stand', `Written ${esc((W.written || '').replace('T', ' ').slice(0, 16))} from filings data through ${esc(W.latest_quarter || (P && P.cycles[0] ? P.cycles[0].latest_quarter : ''))}.`, '',
+      `<p class="sum">${esc(W.summary || '')}</p>` + ((W.cross_cutting || []).length ? `<ul class="xc">${W.cross_cutting.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')));
+  // cycles
+  if (cyc.length) {
+    const sectors = ['All', ...[...new Set(cyc.map(c => c.sector).filter(Boolean))].sort()];
+    const stages = ['All', ...STAGES.filter(s => cnt[s])];
+    const list = cyc.filter(c => (S.stage === 'All' || stName(c.stage) === S.stage) && (S.sector === 'All' || c.sector === S.sector));
+    out.push(sec('cycles', 'The list', 'Every cycle, its stage, and who is most exposed', `${list.length} of ${cyc.length} cycles shown. Sensitive companies are those whose revenue growth has tracked the cycle most closely.`,
+      chipRow('Stage', 'stage', stages) + chipRow('Sector', 'sector', sectors),
+      list.map(c => `<div class="cyc"><h3>${esc(c.name)} ${stageTag(c.stage)}</h3><div class="meta">${esc(c.sector || '')}${c.confidence ? ' · confidence: ' + esc(c.confidence) : ''}${c.rule_said ? ' · simple rule said: ' + esc(String(c.rule_said).split(' (')[0]) : ''}</div>`
+        + `<p>${esc(c.why)}</p>${c.evidence ? `<p class="evd"><b>Evidence:</b> ${esc(c.evidence)}</p>` : ''}${c.watch ? `<p><b>What would change the call:</b> ${esc(c.watch)}</p>` : ''}`
+        + ((c.sensitive || []).length ? `<div class="tw"><table><thead><tr><th>Company</th><th>Why it is sensitive</th></tr></thead><tbody>${c.sensitive.map(s => `<tr><td style="white-space:nowrap"><b>${esc(s.symbol)}</b><br><span class="tk">${esc(s.name || '')}</span></td><td>${esc(s.why)}</td></tr>`).join('')}</tbody></table></div>` : '') + `</div>`).join('') || '<p class="msg">No cycles match those filters.</p>'));
+  } else out.push(sec('cycles', 'The list', 'Every cycle, its stage, and who is most exposed', 'The written list has not been published yet. The raw numbers are below.', '', ''));
+  if (P) {
+    out.push(sec('chart', 'By group', 'Revenue growth now against each group\u2019s own norm', `Median year-over-year revenue growth of the companies in each group, ${esc(P.cycles[0].latest_quarter)}, with the group\u2019s 10-year norm marked. Colour is the stage by the simple rule.`, '', `<div class="chart">${chartSvg()}</div>`, 'cychart'));
+    let rows = P.cycles.filter(c => (S.kind === 'All' || (S.kind === 'Groups') === (c.kind === 'group')) && (S.rule === 'All' || stName(c.stage_by_rule) === S.rule));
+    const val = {name: c => c.name, growth: c => c.median_growth_now, norm: c => c.its_10y_norm, gap: c => c.median_growth_now - c.its_10y_norm, breadth: c => (c.last_12_quarters.slice(-1)[0] || {}).growing, margin: c => (c.last_12_quarters.slice(-1)[0] || {}).margin_change, r3: c => (c.price || {}).ret_3m, r12: c => (c.price || {}).ret_12m, n: c => c.companies_reporting, q: c => c.quarters_in_stage}[S.sort];
+    rows.sort((a, b) => { const x = val(a), y = val(b); return (x == null) - (y == null) || (typeof x === 'string' ? x.localeCompare(y) : x - y) * S.dir; });
+    const th = (k, t, n) => `<th data-s="${k}" class="${n ? 'n' : ''}" tabindex="0">${t}${S.sort === k ? (S.dir < 0 ? ' \u2193' : ' \u2191') : ''}</th>`;
+    out.push(sec('numbers', 'The numbers', 'Every group and theme, measured the same way', `${rows.length} rows. Stage here is the simple rule (growth against its own norm, and whether it rose over two quarters), before any judgement. Click a column to sort.`,
+      chipRow('Show', 'kind', ['Groups', 'Themes', 'All']) + chipRow('Stage by rule', 'rule', ['All', 'early recovery', 'expansion', 'late cycle', 'contraction']),
+      `<div class="tw"><table><thead><tr>${th('name', 'Group / theme')}<th>Stage by rule</th>${th('q', 'Quarters in it', 1)}${th('growth', 'Revenue growth now', 1)}${th('norm', '10-year norm', 1)}${th('gap', 'Gap', 1)}<th>Last 12 quarters</th>${th('breadth', 'Companies growing', 1)}${th('margin', 'Margin change', 1)}<th>Index momentum</th>${th('r3', 'Index 3m', 1)}${th('r12', 'Index 12m', 1)}${th('n', 'Companies', 1)}</tr></thead><tbody>`
+      + rows.map(c => { const l = c.last_12_quarters.slice(-1)[0] || {}, p = c.price || {};
+        return `<tr><td><b>${esc(c.name)}</b>${c.kind === 'theme' ? `<br><span class="tk">${esc(c.group)}</span>` : ''}</td><td>${stageTag(c.stage_by_rule)}</td><td class="n">${c.quarters_in_stage}</td><td class="n">${pct(c.median_growth_now)}</td><td class="n">${pct(c.its_10y_norm)}</td><td class="n">${pct(c.median_growth_now - c.its_10y_norm)}</td><td>${spark(c.last_12_quarters)}</td><td class="n">${l.growing == null ? '' : Math.round(l.growing * 100) + '%'}</td><td class="n">${l.margin_change == null ? '' : pct(l.margin_change)}</td><td>${esc(SN[p.momentum_state] || '')}</td><td class="n">${pct(p.ret_3m)}</td><td class="n">${pct(p.ret_12m)}</td><td class="n">${c.companies_reporting}</td></tr>`; }).join('') + '</tbody></table></div>'));
+    out.push(sec('method', 'Read this first', 'How the numbers are built and where they are weak', 'The same limits apply to every stage call above.', '',
+      `<ul class="xc" style="margin-top:0">${Object.entries(P.how_to_read || {}).map(([k, v]) => `<li><b style="color:var(--text)">${esc(k)}:</b> ${esc(v)}</li>`).join('')}${(P.limits || []).map(x => `<li>${esc(x)}</li>`).join('')}<li>Calendar fourth quarters carry fewer companies, because most only report full-year figures then, so fourth-quarter points are noisier.</li></ul>`));
+  }
+  $('#app').innerHTML = out.join('') || '<p class="msg">No cycle data has been published yet.</p>';
+  const when = [W && W.written ? 'List written ' + W.written.replace('T', ' ').slice(0, 16) : null, P ? 'numbers refreshed ' + P.made.replace('T', ' ').slice(0, 16) + ' ET' : null].filter(Boolean).join(' · ');
+  $('#stamp').textContent = when || 'Not published yet';
+}
+function png(id) {
+  const svg = document.getElementById(id); if (!svg) return;
+  const s = svg.closest('section'), title = s.querySelector('h2').textContent, sub = s.querySelector('.sh p').textContent;
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  const vb = svg.viewBox.baseVal, W0 = 1200, pad = 36, k = (W0 - 2 * pad) / vb.width;
+  let xml = new XMLSerializer().serializeToString(svg).replace(/var\((--mm-[a-z0-9]+)\)/g, (m, n) => v(n));
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = '15px Figtree, sans-serif';
+    const words = sub.split(' '), lines = []; let cur = '';
+    words.forEach(w => { if (x.measureText(cur + ' ' + w).width > W0 - 2 * pad) { lines.push(cur); cur = w; } else cur = (cur ? cur + ' ' : '') + w; }); lines.push(cur);
+    const top = pad + 34 + lines.length * 22 + 14; c.width = W0 * 2; c.height = (top + vb.height * k + pad) * 2; x.scale(2, 2);
+    x.fillStyle = v('--mm-bg'); x.fillRect(0, 0, W0, c.height); x.fillStyle = v('--mm-text'); x.font = '700 26px Figtree, sans-serif'; x.fillText(title, pad, pad + 22);
+    x.fillStyle = v('--mm-dim'); x.font = '15px Figtree, sans-serif'; lines.forEach((l, i) => x.fillText(l, pad, pad + 50 + i * 22));
+    x.drawImage(img, pad, top, vb.width * k, vb.height * k);
+    const a = document.createElement('a'); a.download = 'business-cycles-by-group.png'; a.href = c.toDataURL('image/png'); a.click(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, th[data-s]'); if (!b) return;
+  if (b.dataset.png) return png(b.dataset.png);
+  if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
+  else if (b.dataset.k) S[b.dataset.k] = b.dataset.v;
+  else if (b.dataset.s) { if (S.sort === b.dataset.s) S.dir = -S.dir; else { S.sort = b.dataset.s; S.dir = b.dataset.s === 'name' ? 1 : -1; } }
+  else if (b.id === 'colAll') IDS.forEach(x => S.shut.add(x));
+  else if (b.id === 'expAll') S.shut.clear();
+  else return;
+  render();
+});
+const get = f => fetch(BASE + f + '?t=' + Math.floor(Date.now() / 60000)).then(r => r.ok ? r.json() : null).catch(() => null);
+Promise.all([get('cycles.json'), get('cycles_pack.json')]).then(([w, p]) => { W = w; P = p; render(); });
+</script>
+</body></html>
