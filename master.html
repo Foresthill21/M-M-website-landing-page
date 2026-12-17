@@ -68,6 +68,9 @@ button,input,select{font:inherit;color:inherit}
 .sugg b{font:600 13px var(--mm-mono);min-width:74px}
 .sugg span{color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spacer{flex:1}
+details.wr{border:1px solid var(--border);border-radius:9px;padding:9px 13px;margin-top:8px;background:var(--bg)}
+details.wr summary{cursor:pointer;font-size:13.5px}
+details.wr[open] summary{margin-bottom:2px}
 .recent{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border)}
 .recent .chip b{font-weight:600;color:var(--text)}
 .recent .chip[aria-current="true"]{border-color:var(--acc);color:var(--text)}
@@ -229,7 +232,7 @@ let view = 'ticker', vc = null, memShown = 150;
 const CATCACHE = {};
 function catsOf(d){ return CATCACHE[d] || (CATCACHE[d] = catsFor(d)); }
 const DIMNAME = {group:'Group', theme:'Theme', index:'Index', sector:'Sector', size:'Size', style:'Style', state:'Momentum state', cover:'Coverage'};
-const ui = {range:'3Y', tTypes:null, tQual:'all', tPlan:'alt', finMetric:'revenue', finFreq:'annual', stmt:'income', stmtFreq:'annual', stmtFrom:null, stmtTo:null, callsN:12, instMetric:'holders', cMeasure:'median', cPeriod:'3', cBreak:null, cSort:'cap', cDir:-1};
+const ui = {range:'3Y', tTypes:null, tQual:'all', tPlan:'alt', finMetric:'revenue', finFreq:'annual', stmt:'income', stmtFreq:'annual', stmtFrom:null, stmtTo:null, callsN:12, instMetric:'holders', cMeasure:'median', cPeriod:'3', cBreak:null, cSort:'cap', cDir:-1, cyUnit:null};
 
 /* ---------------------------------------------------------------- formats */
 const sign = v => v > 0 ? '+' : v < 0 ? '−' : '';
@@ -251,6 +254,10 @@ function dnum(n){ if (!n) return '–'; n = +n; return MON[Math.floor(n/100)%100
 function dstr(s){ if (!s) return '–'; return MON[+s.slice(5,7)-1] + ' ' + (+s.slice(8,10)) + ', ' + s.slice(0,4); }
 function dshort(s){ return s ? MON[+s.slice(5,7)-1] + ' ’' + s.slice(2,4) : ''; }
 function dnumISO(n){ n = String(n); return n.slice(0,4) + '-' + n.slice(4,6) + '-' + n.slice(6,8); }
+/* momentum = the heatmap's 0-10 score in bands (Strong 7-10, Mixed 4-6, Weak 0-3) once the data carries it */
+function S10(){ return !!IX && IX.score_kind === 'score10'; }
+function bw(){ return S10() ? 'band' : 'state'; }
+function scS(v){ return v == null ? '–' : S10() ? v + '/10' : (+v).toFixed(0); }
 function stateTag(code){ if (!code) return '<span class="dim">–</span>'; const s = IX.states[code] || [code, '']; return '<span class="st ' + (s[1] || '') + '" title="' + esc(s[0]) + '">' + esc(s[0]) + '</span>'; }
 function tk(sym){ return BY.has(sym) ? '<a class="tick" data-go="' + esc(sym) + '" href="#' + encodeURIComponent(sym) + '">' + esc(sym) + '</a>' : esc(sym || ''); }
 function fnv(s){ const b = new TextEncoder().encode(s); let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 0x01000193) >>> 0; return h; }
@@ -289,7 +296,7 @@ async function boot(){
   ROWS = IX.rows; ROWS.forEach(r => BY.set(r[0], r));
   const g = new Date(IX.generated);
   $('#stamp').textContent = 'Data updated ' + new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}).format(g) + ' ET · ' + ROWS.length.toLocaleString() + ' tickers';
-  buildDims(); setDim('group'); paintRecent();
+  buildDims(); setDim('group'); paintRecent(); loadCyc();
   const h = decodeURIComponent(location.hash.slice(1));
   if (h[0] === '~' && h.includes(':')) { const i = h.indexOf(':'); openCat(h.slice(1, i), h.slice(i + 1), false); if (view !== 'cat') welcome(); }
   else if (h && BY.has(h.toUpperCase())) show(h.toUpperCase(), false); else welcome();
@@ -522,9 +529,9 @@ function render(){
   const row = BY.get(cur), loading = curD === null, y = scrollY;
   let h = heroHTML(row);
   if (loading) h += '<div class="sec"><div class="body welcome">Loading ' + esc(cur) + '…</div></div>';
-  else h += secPrice(row) + secPerf(row) + secClass(row) + secPeers(row) + secTrades(row) + secResearch(row) + secFin(row) + secCalls(row) + secInsiders(row) + secHolders(row);
+  else h += secPrice(row) + secPerf(row) + secClass(row) + secPeers(row) + secTrades(row) + secResearch(row) + secCycle(row) + secFin(row) + secCalls(row) + secInsiders(row) + secHolders(row);
   $('#main').innerHTML = h;
-  if (!loading) { drawPrice(row); drawPerf(row); drawScore(); drawTrades(); drawFin(); drawTone(); drawInsiders(); drawHolders(); }
+  if (!loading) { drawPrice(row); drawPerf(row); drawScore(); drawTrades(); drawCycle(row); drawFin(); drawTone(); drawInsiders(); drawHolders(); }
   scrollTo(0, y);
 }
 function rerender(only){ const y = scrollY; render(); scrollTo(0, y); }
@@ -539,7 +546,7 @@ function heroHTML(r){
   if (r[F.ind] != null) bits.push(esc(IX.industries[r[F.ind]]));
   const p = r[F.perf];
   const b = (ok, t, pend) => '<span class="badge' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : pend ? '… ' : '– ') + t + '</span>';
-  const J = [['s-price','Price'],['s-perf','Performance'],['s-class','Classification & momentum'],['s-peers','Peers'],['s-trades','Trades'],['s-research','Research'],['s-fin','Financials'],['s-calls','Earnings calls'],['s-insiders','Insiders'],['s-13f','13F holders']];
+  const J = [['s-price','Price'],['s-perf','Performance'],['s-class','Classification & momentum'],['s-peers','Peers'],['s-trades','Trades'],['s-research','Research'],['s-cycle','Cyclicality'],['s-fin','Financials'],['s-calls','Earnings calls'],['s-insiders','Insiders'],['s-13f','13F holders']];
   return '<div class="hero"><div><span class="sym">' + esc(r[0]) + '</span><span class="name">' + esc(r[F.name] || '') + '</span></div>'
     + '<div class="meta">' + bits.join(' · ') + '</div>'
     + (r[F.close] != null ? '<div class="meta"><span class="mono" style="color:var(--text);font-size:17px">' + px(r[F.close]) + '</span> &nbsp;' + (p ? pctC(p[0], 2) + ' on the day' : '') + ' · close of ' + dstr(r[F.asof]) + '</div>' : '')
@@ -602,33 +609,35 @@ function secClass(r){
   const sn = (heat && heat.snap) || null, ths = r[F.themes];
   const groups = [...new Set(ths.map(t => IX.themes[t][1]))].map(g => IX.groups[g]).filter(Boolean);
   let tiles = '<div class="tiles">'
-    + '<div class="tile"><span>Momentum state</span><b style="font-size:14px">' + stateTag(r[F.state]) + '</b><small>' + (r[F.days] != null ? r[F.days] + ' trading day' + (r[F.days] === 1 ? '' : 's') + ' in it' : '') + (sn && sn.prev ? ' · before: ' + esc((IX.states[sn.prev] || [sn.prev])[0]) : '') + '</small></div>'
-    + '<div class="tile"><span>Strength score (0–100)</span><b>' + (r[F.score] != null ? r[F.score].toFixed(1) : '–') + '</b><small>percentile vs all heatmap stocks</small></div>';
+    + '<div class="tile"><span>Momentum ' + bw() + '</span><b style="font-size:14px">' + stateTag(r[F.state]) + '</b><small>' + (r[F.days] != null ? r[F.days] + ' trading day' + (r[F.days] === 1 ? '' : 's') + ' in it' : '') + (sn && sn.prev ? ' · before: ' + esc((IX.states[sn.prev] || [sn.prev])[0]) : '') + '</small></div>'
+    + (S10() ? '<div class="tile"><span>Momentum score (0–10)</span><b>' + scS(r[F.score]) + '</b><small>' + (sn && sn.rank ? 'rank ' + sn.rank.toLocaleString() + ' of ' + sn.rank_n.toLocaleString() + ' heatmap stocks' : 'one point per trend test met') + '</small></div>' + (sn && sn.strength != null ? '<div class="tile"><span>Strength (tie-breaker)</span><b>' + sn.strength.toFixed(1) + '</b><small>0–100, orders stocks with the same score</small></div>' : '')
+      : '<div class="tile"><span>Strength score (0–100)</span><b>' + (r[F.score] != null ? r[F.score].toFixed(1) : '–') + '</b><small>percentile vs all heatmap stocks</small></div>');
   if (sn) tiles += '<div class="tile"><span>vs 13-day EMA</span><b>' + pctC(sn.vs_ema13) + '</b></div><div class="tile"><span>vs 50-day average</span><b>' + pctC(sn.vs_sma50) + '</b></div><div class="tile"><span>vs 200-day average</span><b>' + pctC(sn.vs_sma200) + '</b></div><div class="tile"><span>5 vs 13 EMA gap</span><b>' + pctC(sn.gap_5_13, 2) + '</b><small>5-day change ' + pct(sn.gap_change_5d, 2) + '</small></div>';
   tiles += '</div>';
   const cls = '<div class="prose"><h4>Where it sits</h4><p><b>Group' + (groups.length > 1 ? 's' : '') + ':</b> ' + ([...new Set(ths.map(t => IX.themes[t][1]))].filter(g => IX.groups[g]).map(g => '<a class="tick" data-open="group|' + g + '" href="#">' + esc(IX.groups[g]) + '</a>').join(' · ') || '–') + '<br><b>Theme' + (ths.length > 1 ? 's' : '') + ':</b> ' + (ths.map(t => '<a class="tick" data-open="theme|' + t + '" href="#">' + esc(IX.themes[t][0]) + '</a>').join(' · ') || '–') + '<br><b>Sector (GICS sub-industry):</b> ' + (r[F.ind] != null ? '<a class="tick" data-open="sector|' + r[F.ind] + '" href="#">' + esc(IX.industries[r[F.ind]]) + '</a>' : '–') + '<br><b>Style:</b> ' + esc(STYLES[r[F.style]] || '–') + ' &nbsp; <b>Size:</b> ' + esc(TIERS[r[F.tier]] || '–') + '</p></div>';
   const idx = r[F.idx].map(i => IX.indexes[i].concat([i])).sort((a, b) => a[6] - b[6]);
-  const it = idx.length ? '<div class="prose"><h4>Indexes it belongs to (' + idx.length + ')</h4></div><div class="tw" style="max-height:330px"><table><thead><tr><th>Index</th><th class="n">Members</th><th>State</th><th class="n">Days</th><th class="n">Score</th><th class="n">Rank in state</th><th class="n">1D</th><th class="n">1W</th><th class="n">1M</th><th class="n">YTD</th><th class="n">Above 50d</th></tr></thead><tbody>'
-    + idx.map(x => '<tr><td><a class="tick" data-open="index|' + x[17] + '" href="#">' + esc(x[1]) + '</a></td><td class="n">' + x[6] + '</td><td>' + stateTag(x[7]) + '</td><td class="n">' + (x[9] ?? '–') + '</td><td class="n">' + (x[8] ?? '–') + '</td><td class="n">' + (x[14] != null ? x[14] + ' of ' + x[15] : '–') + '</td><td class="n">' + pctC(x[10], 2) + '</td><td class="n">' + pctC(x[11], 2) + '</td><td class="n">' + pctC(x[12], 2) + '</td><td class="n">' + pctC(x[13], 2) + '</td><td class="n">' + (x[16] != null ? x[16] + '%' : '–') + '</td></tr>').join('') + '</tbody></table></div>' : '';
+  const it = idx.length ? '<div class="prose"><h4>Indexes it belongs to (' + idx.length + ')</h4></div><div class="tw" style="max-height:330px"><table><thead><tr><th>Index</th><th class="n">Members</th><th>' + (S10() ? 'Band' : 'State') + '</th><th class="n">Days</th><th class="n">Score</th><th class="n">Rank in ' + bw() + '</th><th class="n">1D</th><th class="n">1W</th><th class="n">1M</th><th class="n">YTD</th><th class="n">Above 50d</th></tr></thead><tbody>'
+    + idx.map(x => '<tr><td><a class="tick" data-open="index|' + x[17] + '" href="#">' + esc(x[1]) + '</a></td><td class="n">' + x[6] + '</td><td>' + stateTag(x[7]) + '</td><td class="n">' + (x[9] ?? '–') + '</td><td class="n">' + scS(x[8]) + '</td><td class="n">' + (x[14] != null ? x[14] + ' of ' + x[15] : '–') + '</td><td class="n">' + pctC(x[10], 2) + '</td><td class="n">' + pctC(x[11], 2) + '</td><td class="n">' + pctC(x[12], 2) + '</td><td class="n">' + pctC(x[13], 2) + '</td><td class="n">' + (x[16] != null ? x[16] + '%' : '–') + '</td></tr>').join('') + '</tbody></table></div>' : '';
   let al = '';
   if (heat && heat.alerts && heat.alerts.length) {
     const A = heat.alerts.slice().reverse(), st = {};
     heat.alerts.forEach(a => { const s = st[a[2]] = st[a[2]] || {n:0, w:[], w2:[], m:[]}; s.n++; if (a[4] != null) s.w.push(a[4]); if (a[5] != null) s.w2.push(a[5]); if (a[6] != null) s.m.push(a[6]); });
     const avg = a => a.length ? sum(a) / a.length : null;
-    al = '<div class="grid2" style="margin-top:14px"><div><div class="prose"><h4>What followed each kind of momentum alert</h4></div><div class="tw"><table><thead><tr><th>Moved into</th><th class="n">Times</th><th class="n">Avg +1W</th><th class="n">Avg +2W</th><th class="n">Avg +1M</th><th class="n">Up after 1M</th></tr></thead><tbody>'
+    al = '<div class="grid2" style="margin-top:14px"><div><div class="prose"><h4>' + (S10() ? 'What followed each change of band' : 'What followed each kind of momentum alert') + '</h4></div><div class="tw"><table><thead><tr><th>Moved into</th><th class="n">Times</th><th class="n">Avg +1W</th><th class="n">Avg +2W</th><th class="n">Avg +1M</th><th class="n">Up after 1M</th></tr></thead><tbody>'
       + Object.keys(st).sort((a, b) => st[b].n - st[a].n).map(k => '<tr><td>' + stateTag(k) + '</td><td class="n">' + st[k].n + '</td><td class="n">' + pctC(avg(st[k].w)) + '</td><td class="n">' + pctC(avg(st[k].w2)) + '</td><td class="n">' + pctC(avg(st[k].m)) + '</td><td class="n">' + (st[k].m.length ? Math.round(100 * st[k].m.filter(v => v > 0).length / st[k].m.length) + '%' : '–') + '</td></tr>').join('') + '</tbody></table></div></div>'
-      + '<div><div class="prose"><h4>Momentum alerts, newest first (' + (heat.alerts_total || A.length) + ' since Jan 2025)</h4></div><div class="tw" style="max-height:300px"><table><thead><tr><th>Date</th><th>From</th><th>To</th><th class="n">+1W</th><th class="n">+2W</th><th class="n">+1M</th></tr></thead><tbody>'
+      + '<div><div class="prose"><h4>' + (S10() ? 'Changes of band' : 'Momentum alerts') + ', newest first (' + (heat.alerts_total || A.length) + ' since Jan 2025)</h4></div><div class="tw" style="max-height:300px"><table><thead><tr><th>Date</th><th>From</th><th>To</th><th class="n">+1W</th><th class="n">+2W</th><th class="n">+1M</th></tr></thead><tbody>'
       + A.map(a => '<tr><td>' + dstr(a[0]) + '</td><td>' + stateTag(a[1]) + '</td><td>' + stateTag(a[2]) + (a[3] ? ' <span class="dim">re-entry</span>' : '') + '</td><td class="n">' + pctC(a[4]) + '</td><td class="n">' + pctC(a[5]) + '</td><td class="n">' + pctC(a[6]) + '</td></tr>').join('') + '</tbody></table></div></div></div>';
   }
   const hist = heat && heat.history && heat.history.length >= 3 ? '<div style="margin-top:14px">' + chartCard('c-score', '', '') + '</div>' : '';
-  const sumTxt = esc(r[0]) + ' is in ' + (groups.length ? esc(groups.join(' and ')) : 'no group') + ', currently <b>' + esc((IX.states[r[F.state]] || ['unclassified'])[0]) + '</b>' + (r[F.score] != null ? ' with a strength score of ' + r[F.score].toFixed(0) : '') + '. Heatmap data as of ' + dstr(sn ? sn.asof : IX.heat_asof) + '.';
+  const sumTxt = esc(r[0]) + ' is in ' + (groups.length ? esc(groups.join(' and ')) : 'no group') + ', currently <b>' + esc((IX.states[r[F.state]] || ['unclassified'])[0]) + '</b>' + (r[F.score] != null ? (S10() ? ' with a momentum score of ' + r[F.score] + ' out of 10' + (sn && sn.rank ? ' (rank ' + sn.rank.toLocaleString() + ' of ' + sn.rank_n.toLocaleString() + ')' : '') : ' with a strength score of ' + r[F.score].toFixed(0)) : '') + '. Heatmap data as of ' + dstr(sn ? sn.asof : IX.heat_asof) + '.';
   return sec('s-class', 'Thematic Heatmap', 'Classification and momentum', sumTxt, '', tiles + cls + it + al + hist);
 }
 function drawScore(){
   const h = curD && curD.heat && curD.heat.history; if (!h || h.length < 3 || !document.getElementById('c-score')) return;
   const a = h[0][2], b = h[h.length-1][2];
-  setCardText('c-score', 'Strength score has gone from ' + (a ?? '–') + ' to ' + (b ?? '–') + ' since ' + dstr(h[0][0]), 'Daily strength score (0–100 percentile against all heatmap stocks), as recorded on each day.');
-  drawInto('c-score', host => lineChart(host, {x:h.map(x => x[0]), series:[{name:'Strength score', color:C.s1, values:h.map(x => x[2])}], fmt:v => v.toFixed(0), xl:dshort, xt:dstr, h:240, aria:'Strength score history'}));
+  const nm = S10() ? 'Momentum score' : 'Strength score';
+  setCardText('c-score', nm + ' has gone from ' + (a ?? '–') + ' to ' + (b ?? '–') + ' since ' + dstr(h[0][0]), S10() ? 'Daily 0–10 momentum score: one point for each of ten trend tests met (price and the 5 / 13-day EMAs and 50 / 200-day averages in bullish order). 7–10 is Strong, 4–6 Mixed, 0–3 Weak.' : 'Daily strength score (0–100 percentile against all heatmap stocks), as recorded on each day.');
+  drawInto('c-score', host => lineChart(host, {x:h.map(x => x[0]), series:[{name:nm, color:C.s1, values:h.map(x => x[2])}], fmt:v => v.toFixed(0), xl:dshort, xt:dstr, h:240, aria:nm + ' history'}));
 }
 
 /* ---- peers */
@@ -824,11 +833,11 @@ function secCalls(r){
   const prose = '<div class="prose"><h4>What management has been talking about</h4><ul><li>Most-discussed topics in the last ' + recent.length + ' calls: ' + top.map(x => '<b>' + esc(x[0]) + '</b> (' + x[1].toFixed(1) + ' per 1,000 words)').join(', ') + '.</li>'
     + (up.length ? '<li>Coming up more than in the two years before: ' + up.map(x => '<b>' + esc(x[0]) + '</b> (' + x[2].toFixed(1) + ' → ' + x[1].toFixed(1) + ')').join(', ') + '.</li>' : '') + (dn.length ? '<li>Fading: ' + dn.map(x => '<b>' + esc(x[0]) + '</b> (' + x[2].toFixed(1) + ' → ' + x[1].toFixed(1) + ')').join(', ') + '.</li>' : '') + (before.length < 3 ? '<li class="dim">Too few calls on file to compare periods.</li>' : '') + '</ul></div>';
   const heat = '<div class="tw heat"><table><thead><tr><th>Mentions per 1,000 words</th>' + calls.map(x => '<th class="n" title="' + esc(x[1] || '') + '">' + (x[6] ? '<a href="' + esc(x[6]) + '" target="_blank" rel="noopener">' + dshort(x[0]) + '</a>' : dshort(x[0])) + '</th>').join('') + '</tr></thead><tbody>'
-    + T.map((t, k) => '<tr><td>' + esc(t) + '</td>' + calls.map(x => { const v = x[5][k], a = Math.min(1, v / Math.max(mx[k], 1.5)); return '<td class="h" style="background:rgba(201,133,0,' + (v ? (.08 + .62 * a).toFixed(2) : 0) + ')">' + (v ? v.toFixed(1) : '<span class="dim">·</span>') + '</td>'; }).join('') + '</tr>').join('')
+    + T.map((t, k) => (c.n_general && k === c.n_general ? '<tr class="hl"><td colspan="' + (calls.length + 1) + '">' + esc(c.sector || 'Sector') + ' sector topics</td></tr>' : '') + '<tr><td>' + esc(t) + '</td>' + calls.map(x => { const v = x[5][k], a = Math.min(1, v / Math.max(mx[k], 1.5)); return '<td class="h" style="background:rgba(201,133,0,' + (v ? (.08 + .62 * a).toFixed(2) : 0) + ')">' + (v ? v.toFixed(1) : '<span class="dim">·</span>') + '</td>'; }).join('') + '</tr>').join('')
     + '<tr class="hl"><td>Words in the call</td>' + calls.map(x => '<td class="n">' + (x[3] / 1000).toFixed(1) + 'k</td>').join('') + '</tr></tbody></table></div>';
   const src = [...new Set(all.map(x => x[2]).filter(Boolean))].join(', ');
-  return sec('s-calls', 'Filings', 'Earnings calls: topics and tone over time', all.length + ' call transcript' + (all.length === 1 ? '' : 's') + ' from ' + dstr(all[0][0]) + ' to ' + dstr(all[all.length-1][0]) + '. Each is scanned for 15 topics and for upbeat versus cautious wording.', ctl,
-    prose + heat + '<div style="height:14px"></div>' + chartCard('c-tone', '', '') + '<div class="note">This is a word count, not a reading of the call: it shows what was talked about and how the mix has shifted, not what was said. Tone = (upbeat words − cautious words) ÷ both, from fixed word lists. Transcript source: ' + esc(src || '–') + '; the full text stays in filings.db.</div>');
+  return sec('s-calls', 'Filings', 'Earnings calls: topics and tone over time', all.length + ' call transcript' + (all.length === 1 ? '' : 's') + ' from ' + dstr(all[0][0]) + ' to ' + dstr(all[all.length-1][0]) + '. Each is scanned for ' + T.length + ' topics' + (c.sector ? ' (' + (c.n_general || 15) + ' general, ' + (T.length - (c.n_general || 15)) + ' specific to ' + esc(c.sector) + ')' : '') + ' and for upbeat versus cautious wording.', ctl,
+    prose + heat + '<div style="height:14px"></div>' + chartCard('c-tone', '', '') + '<div class="note">This is a word count, not a reading of the call: it shows what was talked about and how the mix has shifted, not what was said. Tone = (upbeat words − cautious words) ÷ both, from fixed word lists. Sector topics use the words that companies in the same sector use in the management discussion of their quarterly filings. Transcript source: ' + esc(src || '–') + '; the full text stays in filings.db.</div>');
 }
 function drawTone(){
   const c = curS && curS.fil && curS.fil.calls; if (!c || !document.getElementById('c-tone')) return;
@@ -894,14 +903,14 @@ function upShare(rows){ const k = rows.filter(r => r[F.state] && r[F.state] !== 
 function renderCat(){
   const R = vc.rows, c = vc.c, d = vc.dim, y = scrollY;
   const priced = R.filter(r => r[F.perf]), caps = R.map(r => r[F.cap]).filter(v => v != null), X = d === 'index' ? IX.indexes[c.id] : null;
-  const J = [['g-perf','Performance'],['g-mom','Momentum'],['g-break','Breakdown'],['g-lead','Leaders & laggards'],['g-trades','Trades'],['g-members','Members']];
+  const J = [['g-perf','Performance'],['g-mom','Momentum'],['g-cycle','Cyclicality'],['g-break','Breakdown'],['g-lead','Leaders & laggards'],['g-trades','Trades'],['g-members','Members']];
   let h = '<div class="hero"><div class="kick">' + DIMNAME[d] + '</div><div><span class="sym" style="font-size:26px">' + esc(c.name) + '</span></div>'
     + '<div class="meta">' + R.length.toLocaleString() + ' ticker' + (R.length === 1 ? '' : 's') + (c.sub && d !== 'index' ? ' · ' + esc(c.sub) : '') + (caps.length ? ' · combined market cap ' + capS(sum(caps)) + ' · median ' + capS(median(caps)) : '') + ' · ' + priced.length.toLocaleString() + ' with price history</div>'
-    + (X ? '<div class="meta">Equal-weight index: ' + stateTag(X[7]) + (X[9] != null ? ' for ' + X[9] + ' day' + (X[9] === 1 ? '' : 's') : '') + (X[8] != null ? ' · strength score ' + X[8] : '') + (X[14] != null ? ' · ranked ' + X[14] + ' of ' + X[15] + ' in that state' : '') + '</div>' : '')
+    + (X ? '<div class="meta">Equal-weight index: ' + stateTag(X[7]) + (X[9] != null ? ' for ' + X[9] + ' day' + (X[9] === 1 ? '' : 's') : '') + (X[8] != null ? (S10() ? ' · momentum score ' + X[8] + '/10' : ' · strength score ' + X[8]) : '') + (X[14] != null ? ' · ranked ' + X[14] + ' of ' + X[15] + ' in that ' + bw() : '') + '</div>' : '')
     + '<div class="jump">' + J.map(x => '<a href="#' + x[0] + '" data-jump="' + x[0] + '">' + x[1] + '</a>').join('') + '</div></div>';
   if (!R.length) { $('#main').innerHTML = h + '<div class="sec"><div class="body welcome">No tickers in this category.</div></div>'; return; }
-  h += gPerf(R, X) + gMom(R, X) + gBreak(R) + gLead(R) + gTrades(R) + gMembers(R);
-  $('#main').innerHTML = h; gDrawPerf(R); gDrawMom(R); scrollTo(0, y);
+  h += gPerf(R, X) + gMom(R, X) + gCycle(R) + gBreak(R) + gLead(R) + gTrades(R) + gMembers(R);
+  $('#main').innerHTML = h; gDrawPerf(R); gDrawMom(R); gDrawCycle(); scrollTo(0, y);
 }
 function gPerf(R, X){
   const {ord, asof} = cOrder(R), P = R.filter(r => r[F.perf]);
@@ -929,15 +938,15 @@ function gMom(R, X){
   const H = R.filter(r => r[F.state]); if (!H.length) return sec('g-mom', 'Momentum', 'Momentum', 'None of these tickers is on the Thematic Heatmap, so there are no momentum states.', '', '<div class="empty">No momentum data.</div>');
   const sc = H.map(r => r[F.score]).filter(v => v != null), up = upShare(H), cnt = {}; H.forEach(r => cnt[r[F.state]] = (cnt[r[F.state]] || 0) + 1);
   const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-  let tiles = '<div class="tiles">' + [['Members with a state', H.length.toLocaleString(), ''], ['In upward states', up != null ? up.toFixed(0) + '%' : '–', 'of those classified'], ['Average strength score', sc.length ? (sum(sc) / sc.length).toFixed(1) : '–', 'median ' + (sc.length ? median(sc).toFixed(1) : '–')], ['Most common state', esc((IX.states[top] || [top])[0]), cnt[top] + ' members']].map(x => '<div class="tile"><span>' + x[0] + '</span><b style="font-size:' + (String(x[1]).length > 9 ? 14 : 17) + 'px">' + x[1] + '</b><small>' + x[2] + '</small></div>').join('');
-  if (X) tiles += '<div class="tile"><span>Index state</span><b style="font-size:14px">' + stateTag(X[7]) + '</b><small>' + (X[9] ?? '–') + ' days</small></div><div class="tile"><span>Index strength score</span><b>' + (X[8] ?? '–') + '</b><small>' + (X[14] != null ? 'rank ' + X[14] + ' of ' + X[15] + ' in state' : '') + '</small></div><div class="tile"><span>Members above 50-day avg</span><b>' + (X[16] != null ? X[16] + '%' : '–') + '</b></div>';
+  let tiles = '<div class="tiles">' + [[S10() ? 'Members with a score' : 'Members with a state', H.length.toLocaleString(), ''], [S10() ? 'Strong (7–10)' : 'In upward states', up != null ? up.toFixed(0) + '%' : '–', S10() ? 'of members with a score' : 'of those classified'], [S10() ? 'Average momentum score' : 'Average strength score', sc.length ? (sum(sc) / sc.length).toFixed(1) : '–', 'median ' + (sc.length ? median(sc).toFixed(1) : '–')], ['Most common ' + bw(), esc((IX.states[top] || [top])[0]), cnt[top] + ' members']].map(x => '<div class="tile"><span>' + x[0] + '</span><b style="font-size:' + (String(x[1]).length > 9 ? 14 : 17) + 'px">' + x[1] + '</b><small>' + x[2] + '</small></div>').join('');
+  if (X) tiles += '<div class="tile"><span>Index ' + bw() + '</span><b style="font-size:14px">' + stateTag(X[7]) + '</b><small>' + (X[9] ?? '–') + ' days</small></div><div class="tile"><span>' + (S10() ? 'Index momentum score' : 'Index strength score') + '</span><b>' + scS(X[8]) + '</b><small>' + (X[14] != null ? 'rank ' + X[14] + ' of ' + X[15] + ' in ' + bw() : '') + '</small></div><div class="tile"><span>Members above 50-day avg</span><b>' + (X[16] != null ? X[16] + '%' : '–') + '</b></div>';
   tiles += '</div>';
-  return sec('g-mom', 'Momentum', 'Momentum states across the members', (up != null ? up.toFixed(0) + '% of classified members are in an upward state; ' : '') + 'the most common state is ' + esc((IX.states[top] || [top])[0]) + '. Heatmap data as of ' + dstr(IX.heat_asof) + '.', '', tiles + chartCard('gc-mom', '', ''));
+  return sec('g-mom', 'Momentum', S10() ? 'Momentum scores across the members' : 'Momentum states across the members', (up != null ? up.toFixed(0) + (S10() ? '% of members with a score are Strong (7–10); ' : '% of classified members are in an upward state; ') : '') + 'the most common ' + bw() + ' is ' + esc((IX.states[top] || [top])[0]) + '. Heatmap data as of ' + dstr(IX.heat_asof) + '.', '', tiles + chartCard('gc-mom', '', ''));
 }
 function gDrawMom(R){
   if (!document.getElementById('gc-mom')) return; const H = R.filter(r => r[F.state]), keys = Object.keys(IX.states), cnt = keys.map(k => H.filter(r => r[F.state] === k).length);
   const up = keys.reduce((a, k, i) => a + (IX.states[k][1] === 'up' ? cnt[i] : 0), 0), dn = keys.reduce((a, k, i) => a + (IX.states[k][1] === 'down' ? cnt[i] : 0), 0);
-  setCardText('gc-mom', up + ' members are in upward states and ' + dn + ' in downward states', 'Number of ' + vc.c.name + ' members in each momentum state, as of ' + dstr(IX.heat_asof) + '.');
+  setCardText('gc-mom', S10() ? up + ' members are Strong and ' + dn + ' are Weak' : up + ' members are in upward states and ' + dn + ' in downward states', 'Number of ' + vc.c.name + ' members in each momentum ' + bw() + ', as of ' + dstr(IX.heat_asof) + '.');
   drawInto('gc-mom', host => barChart(host, {cats:keys.map(k => IX.states[k][0]), series:[{name:'Members', color:C.s1, values:cnt}], fmt:v => String(Math.round(v)), h:250, aria:'Members by momentum state'}));
 }
 function gBreak(R){
@@ -948,9 +957,9 @@ function gBreak(R){
   rows.sort((a, b) => b[1].length - a[1].length);
   const g = i => r => r[F.perf] ? r[F.perf][i] : null, cols = [[0,'1D'], [1,'1W'], [3,'1M'], [4,'3M'], [8,'YTD'], [6,'12M']], lab = opts.find(o => o[0] === ui.cBreak)[1];
   const body = rows.slice(0, 80).map(([c, m]) => { const sc = m.map(r => r[F.score]).filter(v => v != null), u = upShare(m);
-    return '<tr class="click" data-open="' + ui.cBreak + '|' + esc(c.id) + '"><td><span class="tick">' + esc(c.name) + '</span></td><td class="n">' + m.length + '</td><td class="n">' + capS(sum(m.map(r => r[F.cap]))) + '</td>' + cols.map(x => '<td class="n">' + pctC(cAgg(m, g(x[0]), 'median')) + '</td>').join('') + '<td class="n">' + (sc.length ? (sum(sc) / sc.length).toFixed(0) : '–') + '</td><td class="n">' + (u != null ? u.toFixed(0) + '%' : '–') + '</td></tr>'; }).join('');
+    return '<tr class="click" data-open="' + ui.cBreak + '|' + esc(c.id) + '"><td><span class="tick">' + esc(c.name) + '</span></td><td class="n">' + m.length + '</td><td class="n">' + capS(sum(m.map(r => r[F.cap]))) + '</td>' + cols.map(x => '<td class="n">' + pctC(cAgg(m, g(x[0]), 'median')) + '</td>').join('') + '<td class="n">' + (sc.length ? (sum(sc) / sc.length).toFixed(S10() ? 1 : 0) : '–') + '</td><td class="n">' + (u != null ? u.toFixed(0) + '%' : '–') + '</td></tr>'; }).join('');
   return sec('g-break', 'Breakdown', 'How the members split', rows.length + ' ' + lab.toLowerCase() + ' represented among the ' + R.length.toLocaleString() + ' members. Returns are the median member\'s.', chipRow('Break down by', 'cBreak', opts, ui.cBreak),
-    '<div class="tw"><table><thead><tr><th>' + lab + '</th><th class="n">Members here</th><th class="n">Mkt cap</th>' + cols.map(x => '<th class="n">' + x[1] + '</th>').join('') + '<th class="n">Avg score</th><th class="n">In upward states</th></tr></thead><tbody>' + body + '</tbody></table></div><div class="note">Click a row to open that ' + DIMNAME[ui.cBreak].toLowerCase() + '\'s own overview (all of its members, not only the ones here).' + (rows.length > 80 ? ' Showing the 80 largest.' : '') + '</div>');
+    '<div class="tw"><table><thead><tr><th>' + lab + '</th><th class="n">Members here</th><th class="n">Mkt cap</th>' + cols.map(x => '<th class="n">' + x[1] + '</th>').join('') + '<th class="n">Avg score</th><th class="n">' + (S10() ? 'Strong' : 'In upward states') + '</th></tr></thead><tbody>' + body + '</tbody></table></div><div class="note">Click a row to open that ' + DIMNAME[ui.cBreak].toLowerCase() + '\'s own overview (all of its members, not only the ones here).' + (rows.length > 80 ? ' Showing the 80 largest.' : '') + '</div>');
 }
 function gLead(R){
   const {ord} = cOrder(R), i = +ui.cPeriod, P = R.filter(r => r[F.perf] && r[F.perf][i] != null).sort((a, b) => b[F.perf][i] - a[F.perf][i]);
@@ -976,6 +985,202 @@ function gMembers(R){
     '<div class="tw" style="max-height:640px"><table><thead><tr>' + th('az', 'Ticker') + '<th>Company</th>' + th('cap', 'Mkt cap', 1) + '<th>Momentum</th>' + th('score', 'Score', 1) + ord.map(o => th('p' + o.i, o.p, 1)).join('') + th('ntr', 'Trades', 1) + th('altR', 'Total R (Alt)', 1) + '</tr></thead><tbody>'
     + S.slice(0, memShown).map(r => '<tr class="click" data-go="' + esc(r[0]) + '"><td>' + tk(r[0]) + '</td><td>' + esc((r[F.name] || '').slice(0, 28)) + '</td><td class="n">' + capS(r[F.cap]) + '</td><td>' + stateTag(r[F.state]) + '</td><td class="n">' + (r[F.score] != null ? r[F.score].toFixed(0) : '–') + '</td>' + ord.map(o => '<td class="n">' + pctC(r[F.perf] ? r[F.perf][o.i] : null) + '</td>').join('') + '<td class="n">' + (r[F.ntr] || '<span class="dim">–</span>') + '</td><td class="n">' + rrC(r[F.ntr] ? r[F.altR] : null) + '</td></tr>').join('') + '</tbody></table></div>'
     + (S.length > memShown ? '<div class="more" id="memmore">Show ' + Math.min(300, S.length - memShown) + ' more of ' + (S.length - memShown).toLocaleString() + '</div>' : ''));
+}
+
+
+/* ============================================================== cyclicality
+   Reads the two files the Business Cycles page (/cycles) already publishes:
+   cycles_pack.json (the engine's numbers per group and theme) and cycles.json
+   (the written stage calls), and joins them to the ticker / category on show. */
+const PRAW = LOCAL ? '../patterns/out/' : 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/patterns-data/';
+let CYC = null, CYCERR = false;
+const TIERN = {deep:['Deep cyclical', 'Sales can fall outright in a downturn and surge in a recovery.'], cyc:['Cyclical', 'Sales rise and fall with the economy, credit or capital spending, but less violently.'],
+  mild:['Mildly cyclical', 'Growth slows in a downturn rather than reversing, or only part of the sector is cyclical.'], def:['Defensive', 'Demand is steady or set by regulation and budgets.']};
+// How cyclical each sector is by nature. The Business Cycles page owns this table; it is re-read from that page when it loads, and this copy is only the fallback.
+let CYCL = {'Autos & EVs':['deep','Big-ticket purchases bought on credit; buyers can simply wait'],'Oil & Gas':['deep','Revenue follows oil and gas prices'],'Metals & Minerals':['deep','Commodity prices and industrial demand'],'AI & Compute':['deep','Chips and memory swing with capacity build-outs and inventory'],'Transportation & Logistics':['cyc','Freight volumes and rates move with goods demand'],'Chemicals & Packaging':['cyc','Chemicals follow industrial output; packaging is steadier'],'Agriculture':['cyc','Crop prices and farm income, on their own multi-year cycle'],'Consumer & Leisure':['cyc','Discretionary spending is the first thing households cut'],'Retail & Apparel':['cyc','Discretionary goods; staples retailers are steadier'],'Hardware':['cyc','Tied to business equipment spending and inventory restocking'],'Data Centers':['cyc','Driven by a capital-spending build-out that can pause'],'Real Estate & Construction':['cyc','Sensitive to interest rates and credit'],'Banks & Lending':['cyc','The credit cycle: loan demand, rates and losses'],'Asset Management & Capital Markets':['cyc','Fees follow market levels and deal activity'],'Fintech & Payments':['cyc','Spending volumes, lending appetite and crypto prices'],'Media & Entertainment':['cyc','Advertising budgets are cut quickly in a slowdown'],'Networks & Optics':['cyc','Lumpy spending by carriers and cloud companies'],'Drones & Space':['cyc','Young, contract-driven businesses funded by capital markets'],'Business Services':['mild','Staffing is cyclical; waste, facilities and outsourcing are steady'],'Software':['mild','Subscription revenue slows in a downturn but rarely shrinks'],'Healthcare & Biotech':['mild','Care demand is steady; biotech funding and research tools are not'],'Food & Restaurants':['mild','Food is steady; restaurants bend with consumer confidence'],'Insurance':['mild','Runs on its own pricing cycle more than on the economy'],'Power & Nuclear':['def','Regulated rates and steady demand'],'Security & Defense':['def','Multi-year government budgets and contracts']};
+const STN = {early:'Early recovery', expansion:'Expansion', late:'Late cycle', contraction:'Contraction', bottoming:'Bottoming', mixed:'Mixed'};
+const BANDN = {W:'Weak', M:'Mixed', S:'Strong'};
+function stKey(s){ s = String(s || '').toLowerCase(); return s.startsWith('early') ? 'early' : s.startsWith('late') ? 'late' : ['expansion','contraction','bottoming','mixed'].find(x => s.startsWith(x)) || 'mixed'; }
+function stageTag(s){ if (!s) return '<span class="dim">–</span>'; const k = stKey(s); return '<span class="st ' + (k === 'expansion' || k === 'early' ? 'up' : k === 'contraction' ? 'down' : '') + '">' + STN[k] + '</span>'; }
+function tierTag(g){ const t = CYCL[g]; return t && TIERN[t[0]] ? '<span class="st" title="' + esc(TIERN[t[0]][1] + ' ' + t[1]) + '">' + TIERN[t[0]][0] + '</span>' : '<span class="dim">–</span>'; }
+function p100(v, d=1){ return v == null ? null : +(v * 100).toFixed(d + 2); }
+async function loadCyc(){
+  const t = Math.floor(Date.now() / 600000);
+  try {
+    const [pack, wr, page] = await Promise.all([getJSON(PRAW + 'cycles_pack.json?t=' + t), getJSON(PRAW + 'cycles.json?t=' + t).catch(() => null), getText(LOCAL ? 'cycles.html' : '/cycles').catch(() => null)]);
+    if (page) { const m = {}, re = /'([^']+)':\s*\['(deep|cyc|mild|def)',\s*'([^']*)'\]/g; let x; while ((x = re.exec(page))) m[x[1]] = [x[2], x[3]]; if (Object.keys(m).length >= 10) CYCL = m; }
+    const byId = {}, group = {}, theme = {};
+    (pack.cycles || []).forEach(c => { byId[c.id] = c; (c.kind === 'group' ? group : theme)[c.name] = c; });
+    CYC = {pack, wr:(wr && wr.cycles) || [], written:wr && wr.written, byId, group, theme};
+    getJSON(PRAW + 'reports/latest.json?t=' + t).then(rp => { if (rp && rp.units && CYC) { CYC.rep = rp; if (IX && (cur || (view === 'cat' && vc))) rerender(); } }).catch(() => {});
+  } catch (e) { CYCERR = true; }
+  if (IX && (cur || (view === 'cat' && vc))) rerender();
+}
+function cyJudged(u){            // the analysts' written stage for a theme (its cycle) or a group (what most of its themes are in)
+  if (!CYC || !u) return null;
+  if (u.kind === 'theme') { const hit = CYC.wr.find(x => (x.units || []).includes(u.name)); return hit ? hit.stage : null; }
+  const w = {}; CYC.wr.filter(x => x.sector === u.name).forEach(x => { const k = stKey(x.stage); w[k] = (w[k] || 0) + Math.max((x.units || []).length, 1); });
+  const top = Object.keys(w).sort((a, b) => w[b] - w[a])[0]; return top ? STN[top] : null;
+}
+function cyWrite(list, sym){
+  return list.map(x => { const me = sym && (x.sensitive || []).find(s => s.symbol === sym);
+    return '<details class="wr"><summary><b>' + esc(x.name) + '</b> &nbsp;' + stageTag(x.stage) + ' <span class="dim">· ' + esc(x.sector || '') + ' · ' + esc(x.confidence || '') + ' confidence' + (me ? ' · names ' + esc(sym) + ' as sensitive' : '') + '</span></summary><div class="prose" style="margin-top:8px">'
+      + (me ? '<p><b>Why ' + esc(sym) + ' is sensitive to it:</b> ' + esc(me.why || '') + '</p>' : '') + '<p>' + esc(x.why || '') + '</p>' + (x.evidence ? '<p class="dim"><b>Evidence:</b> ' + esc(x.evidence) + '</p>' : '') + (x.watch ? '<p><b>What would change the call:</b> ' + esc(x.watch) + '</p>' : '')
+      + ((x.sensitive || []).length ? '<p><b>Most sensitive companies:</b> ' + x.sensitive.map(s => tk(s.symbol)).join(' · ') + '</p>' : '') + '</div></details>'; }).join('');
+}
+function cyQ(end){ const d = new Date(end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 45); return d.getUTCFullYear() + ' Q' + (Math.floor(d.getUTCMonth() / 3) + 1); }
+function cyOwn(){               // this company's own revenue cycle, from the statements already on the page
+  const f = curS && curS.fil && curS.fil.fin; if (!f) return null;
+  const out = {q:{}, qs:[], ann:[]};
+  const yoy = (b, lag, lo, hi) => { const rev = finSeries(b, 'revenue'), r = []; for (let i = lag; i < rev.length; i++) { const days = (new Date(b.ends[i]) - new Date(b.ends[i - lag])) / 864e5; if (rev[i] != null && rev[i - lag] > 0 && days >= lo && days <= hi) r.push([b.ends[i], rev[i] / rev[i - lag] - 1]); } return r; };
+  if (f.quarterly && f.quarterly.ends.length > 4) yoy(f.quarterly, 4, 350, 380).forEach(x => { out.q[cyQ(x[0])] = x[1]; out.qs.push([cyQ(x[0]), x[1], x[0]]); });
+  if (f.annual && f.annual.ends.length > 1) out.ann = yoy(f.annual, 1, 340, 390);
+  if (!out.qs.length && !out.ann.length) return null;
+  const ag = out.ann.map(x => x[1]), base = ag.length >= 3 ? ag : out.qs.map(x => x[1]);
+  out.norm = base.length ? median(base) : null; out.normFrom = ag.length >= 3 ? ag.length + ' fiscal years' : out.qs.length + ' quarters';
+  if (ag.length) { const hi = out.ann.reduce((a, b) => b[1] > a[1] ? b : a), lo = out.ann.reduce((a, b) => b[1] < a[1] ? b : a); out.peak = hi; out.trough = lo; out.swing = (hi[1] - lo[1]) * 100; out.down = ag.filter(v => v < 0).length; }
+  const g = out.qs.map(x => x[1]);
+  if (g.length) { out.now = g[g.length - 1]; out.nowQ = out.qs[g.length - 1][0]; }
+  if (g.length >= 4 && out.norm != null) { const sm = g.map((v, i) => i ? (v + g[i - 1]) / 2 : null), t = g.length - 1, above = sm[t] >= out.norm, rising = sm[t] > sm[t - 2]; out.stage = above ? (rising ? 'expansion' : 'late') : (rising ? 'early' : 'contraction'); }
+  return out;
+}
+function cySens(u, sym, own){    // how closely this company's revenue growth tracks a group or theme
+  const hit = (u.most_sensitive || []).concat(u.moves_against_it || []).find(s => s.symbol === sym);
+  if (hit) return {corr:hit.corr, swing:hit.swing, n:hit.quarters, src:'engine'};
+  if (!own) return null;
+  const xs = [], ys = []; (u.last_12_quarters || []).forEach(q => { if (q.growth != null && own.q[q.q] != null) { xs.push(q.growth); ys.push(own.q[q.q]); } });
+  if (xs.length < 6) return null;
+  const mx = sum(xs) / xs.length, my = sum(ys) / ys.length; let sxy = 0, sxx = 0, syy = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; syy += (ys[i] - my) ** 2; });
+  if (!sxx || !syy) return null;
+  return {corr:+(sxy / Math.sqrt(sxx * syy)).toFixed(2), swing:+(sxy / sxx).toFixed(2), n:xs.length, src:'page'};
+}
+function cyUnitsOf(r){          // the measured groups and themes a ticker sits in: [unit, dim, id]
+  if (!CYC) return []; const out = [], seen = new Set();
+  r[F.themes].forEach(t => { const g = IX.themes[t][1], gn = IX.groups[g]; if (gn && CYC.group[gn] && !seen.has('g' + g)) { seen.add('g' + g); out.push([CYC.group[gn], 'group', g]); } });
+  r[F.themes].forEach(t => { const u = CYC.theme[IX.themes[t][0]]; if (u) out.push([u, 'theme', t]); });
+  return out;
+}
+const CYNOTE = 'Stages come from the Business Cycles page: median year-over-year revenue growth of the companies in a group or theme, against its own 10-year norm and whether it rose over the last two quarters. Correlation says how closely a company\'s revenue growth has tracked the group\'s; swing is how many points it moves per point of group growth. Revenue only, companies listed today, statements from about 2009.';
+function cyLoading(id, title){ return sec(id, 'Research · Business cycles', title, CYCERR ? 'The business-cycle data could not be loaded just now.' : 'Loading the business-cycle data…', '', '<div class="empty">' + (CYCERR ? 'Not available. The Business Cycles page has the same data.' : 'Loading…') + '</div>'); }
+
+/* ---- the monthly Cycle Reports (/cycle-reports): the measured cyclicality score, when an edition has been published */
+function cyRep(u){ return (CYC && CYC.rep && CYC.rep.units && u && CYC.rep.units[u.id]) || null; }
+function cyRepEd(){ const e = (CYC && CYC.rep && CYC.rep.edition) || ''; return e ? ['January','February','March','April','May','June','July','August','September','October','November','December'][+e.slice(5) - 1] + ' ' + e.slice(0, 4) : ''; }
+function cyRepCell(u){ const x = cyRep(u); return '<td class="n">' + (x && x.score != null ? '<b>' + x.score.toFixed(0) + '</b> <span class="dim">' + esc(TIERN[x.tier] ? TIERN[x.tier][0].toLowerCase() : '') + '</span>' : '<span class="dim">–</span>') + '</td>'; }
+function cyRepTile(u){ const x = cyRep(u); if (!x || x.score == null) return '';
+  return '<div class="tile"><span>Cyclicality score, measured</span><b>' + x.score.toFixed(0) + '<span class="dim" style="font-size:12px"> / 100</span></b><small>' + esc(TIERN[x.tier] ? TIERN[x.tier][0] : '') + ' · #' + x.rank + ' of ' + CYC.rep.scored + ' sectors and themes</small></div>'; }
+function cyRepBlock(u){
+  try {
+    const x = cyRep(u); if (!x) return '';
+    const link = '<a href="/cycle-reports?u=' + encodeURIComponent(x.key) + '">Open the full ' + esc(u.name) + ' report</a>';
+    if (x.score == null) return '<div class="note">' + esc(u.name) + ' does not have enough reported history for a cyclicality score yet. ' + link + '.</div>';
+    const fmt = (v, unit, k) => v == null ? '<span class="dim">no data</span>' : (k === 'max_dd' ? '-' : '') + (unit === '%' ? v.toFixed(1) + '%' : unit === 'x' ? v.toFixed(2) + '×' : v.toFixed(1) + ' pts');
+    const bar = p => p == null ? '<span class="dim">–</span>' : '<span class="dim">' + p.toFixed(0) + ' of 100</span><span style="display:block;height:7px;border-radius:4px;background:var(--border);margin-top:4px;min-width:70px"><span style="display:block;height:7px;border-radius:4px;width:' + Math.max(2, p) + '%;background:currentColor;opacity:.75"></span></span>';
+    const rows = (CYC.rep.measures || []).map((m, i) => { const p = (x.parts || [])[i] || [null, null];
+      return '<tr><td title="' + esc(m.what || '') + '">' + esc(m.label) + '</td><td class="dim">' + (m.group === 'rev' ? 'Revenue' : 'Price') + '</td><td class="n">' + fmt(p[0], m.unit, m.key) + '</td><td>' + bar(p[1]) + '</td></tr>'; }).join('');
+    const e = x.extra || {}, bits = [];
+    if (e.worst != null) bits.push('Worst quarter ' + e.worst.toFixed(1) + '% (' + esc(e.worst_q) + '), best ' + e.best.toFixed(1) + '% (' + esc(e.best_q) + ')');
+    if (e.slowdowns != null) bits.push(e.slowdowns + ' slowdown' + (e.slowdowns === 1 ? '' : 's') + ' below its own norm in 10 years' + (e.slowdown_len != null ? ', ' + e.slowdown_len.toFixed(1) + ' quarters each on average' : ''));
+    if (e.dd_from) bits.push('largest index fall ran ' + esc(e.dd_from) + ' to ' + esc(e.dd_to));
+    return '<div class="prose"><h4>How cyclical ' + esc(u.name) + ' measures: ' + x.score.toFixed(0) + ' of 100, ' + esc(TIERN[x.tier] ? TIERN[x.tier][0].toLowerCase() : '') + ' (#' + x.rank + ' of ' + CYC.rep.scored + ')</h4></div>'
+      + '<div class="tw"><table><thead><tr><th>Measure</th><th>Side</th><th class="n">Value</th><th>Rank against every other sector and theme</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      + '<div class="note">From the ' + esc(cyRepEd()) + ' Cycle Reports edition. The score ranks each sector and theme against the rest on these seven measures over 10 years (0 = steadiest, 100 = most cyclical); it describes the group or theme, not one company. ' + (bits.length ? bits.join('; ') + '. ' : '') + link + ', with its full history, slowdowns and past editions.</div>';
+  } catch (err) { return ''; }
+}
+
+/* ---- a single ticker */
+function secCycle(r){
+  if (r[F.cls] !== 'stock') return sec('s-cycle', 'Research · Business cycles', 'Cyclicality', 'Business cycles are measured from company revenue, so this section only applies to stocks.', '', '<div class="empty">Not a company.</div>');
+  if (!CYC) return cyLoading('s-cycle', 'Cyclicality');
+  const own = cyOwn(), U = cyUnitsOf(r), sym = r[0];
+  if (!own && !U.length) return sec('s-cycle', 'Research · Business cycles', 'Cyclicality', esc(sym) + ' is not on the Thematic Heatmap and has no revenue history on file, so there is nothing to measure its cycle from.', '', '<div class="empty">No cycle data.</div>');
+  const gcount = {}; r[F.themes].forEach(t => { const g = IX.groups[IX.themes[t][1]]; if (g) gcount[g] = (gcount[g] || 0) + 1; });
+  const gnames = Object.keys(gcount).sort((a, b) => gcount[b] - gcount[a]), g0 = gnames.find(g => CYCL[g]), tier = g0 ? CYCL[g0] : null;
+  const sensAll = U.map(u => [u, cySens(u[0], sym, own)]).filter(x => x[1]).sort((a, b) => b[1].corr - a[1].corr), best = sensAll[0] && sensAll[0][1].corr >= 0.3 ? [sensAll[0][0][0], sensAll[0][1]] : null;
+  if (!U.some(u => String(u[0].id) === String(ui.cyUnit))) ui.cyUnit = U.length ? (best ? best[0].id : (U.find(u => u[1] === 'group' && u[0].name === g0) || U[0])[0].id) : null;
+  const main = U.find(u => String(u[0].id) === String(ui.cyUnit));
+  const tiles = '<div class="tiles">'
+    + '<div class="tile"><span>Its sector, by nature</span><b style="font-size:14px">' + (g0 ? tierTag(g0) : '–') + '</b><small>' + esc(g0 ? g0 + ': ' + tier[1] + (gnames.length > 1 ? ' (also in ' + gnames.filter(g => g !== g0).join(', ') + ')' : '') : 'not on the heatmap') + '</small></div>'
+    + '<div class="tile"><span>Heatmap style</span><b style="font-size:15px">' + esc(STYLES[r[F.style]] || '–') + '</b></div>'
+    + (own ? '<div class="tile"><span>Own revenue growth, ' + esc(own.nowQ || 'latest') + '</span><b>' + (own.now != null ? pctC(own.now * 100) : '–') + '</b><small>its norm ' + (own.norm != null ? pct(own.norm * 100) : '–') + ' (' + esc(own.normFrom) + ')</small></div>'
+      + '<div class="tile"><span>Own stage, same rule</span><b style="font-size:14px">' + (own.stage ? stageTag(own.stage) : '–') + '</b><small>growth vs its norm, and its direction</small></div>'
+      + (own.swing != null ? '<div class="tile"><span>Revenue growth swing</span><b>' + own.swing.toFixed(0) + ' pts</b><small>' + pct(own.peak[1] * 100, 0) + ' (' + perLabel(own.peak[0], 'annual') + ') to ' + pct(own.trough[1] * 100, 0) + ' (' + perLabel(own.trough[0], 'annual') + ')</small></div>'
+        + '<div class="tile"><span>Years revenue fell</span><b>' + own.down + ' of ' + own.ann.length + '</b></div>' : '') : '') + '</div>';
+  const rows = U.map(([u, d, id]) => { const s = cySens(u, sym, own), j = cyJudged(u);
+    return '<tr class="click" data-open="' + d + '|' + id + '"><td><span class="tick">' + esc(u.name) + '</span></td><td class="dim">' + (d === 'group' ? 'Group' : 'Theme') + '</td><td>' + tierTag(u.kind === 'group' ? u.name : u.group) + '</td>' + cyRepCell(u) + '<td>' + stageTag(u.stage_by_rule) + ' <span class="dim">' + (u.quarters_in_stage != null ? u.quarters_in_stage + 'q' : '') + '</span></td><td>' + stageTag(j) + '</td><td class="n">' + pctC(p100(u.median_growth_now)) + '</td><td class="n">' + pct(p100(u.its_10y_norm)) + '</td><td class="n">' + (s ? s.corr.toFixed(2) : '<span class="dim">–</span>') + '</td><td class="n">' + (s ? s.swing.toFixed(2) + '×' : '<span class="dim">–</span>') + '</td><td class="dim">' + (s ? s.n + ' quarters' + (s.src === 'page' ? '*' : '') : '') + '</td></tr>'; }).join('');
+  const table = U.length ? '<div class="prose"><h4>The cycles ' + esc(sym) + ' sits in, and how closely its revenue follows each</h4></div><div class="tw"><table><thead><tr><th>Group or theme</th><th>Kind</th><th>By nature</th><th class="n">Cyclicality score</th><th>Stage by rule</th><th>Analysts\' call</th><th class="n">Its growth now</th><th class="n">Its norm</th><th class="n">' + esc(sym) + ' correlation</th><th class="n">' + esc(sym) + ' swing</th><th>Measured over</th></tr></thead><tbody>' + rows + '</tbody></table></div><div class="note">Click a row to open that group or theme. * worked out on this page from the last 12 quarters only; unstarred figures are the cycle engine\'s, over the company\'s full history.</div>' : '<div class="empty">Not on the Thematic Heatmap, so it is not assigned to a measured group or theme.</div>';
+  const names = new Set(U.map(u => u[0].name)), wr = CYC.wr.filter(x => (x.units || []).some(n => names.has(n)) || (x.sensitive || []).some(s => s.symbol === sym));
+  wr.sort((a, b) => ((b.sensitive || []).some(s => s.symbol === sym) ? 1 : 0) - ((a.sensitive || []).some(s => s.symbol === sym) ? 1 : 0));
+  const named = wr.filter(x => (x.sensitive || []).some(s => s.symbol === sym));
+  const sumTxt = (g0 ? esc(g0) + ' is ' + TIERN[tier[0]][0].toLowerCase() + ' by nature. ' : '') + (main ? esc(main[0].name) + ' is in ' + STN[stKey(main[0].stage_by_rule)].toLowerCase() + ' by the rule' + (main[0].quarters_in_stage ? ' (' + main[0].quarters_in_stage + ' quarter' + (main[0].quarters_in_stage === 1 ? '' : 's') + ')' : '') + '. ' : '')
+    + (best ? esc(sym) + '\'s revenue growth tracks ' + esc(best[0].name) + ' most closely (correlation ' + best[1].corr.toFixed(2) + ', swing ' + best[1].swing.toFixed(1) + '×). ' : sensAll.length ? esc(sym) + '\'s revenue growth has not tracked any of its groups or themes closely (highest correlation ' + sensAll[0][1].corr.toFixed(2) + '). ' : '') + (named.length ? 'The analysts name it as sensitive to ' + named.length + ' cycle' + (named.length > 1 ? 's' : '') + '.' : '');
+  const ctl = U.length && own && own.qs.length ? chipRow('Compare its revenue growth with', 'cyUnit', U.map(u => [u[0].id, u[0].name]), ui.cyUnit) : '';
+  return sec('s-cycle', 'Research · Business cycles', 'Cyclicality', sumTxt || 'How cyclical ' + esc(sym) + ' is and where its cycles stand.', ctl,
+    tiles + (ctl ? chartCard('c-cycle', '', '') + '<div style="height:12px"></div>' : '') + table + cyRepBlock(main ? main[0] : (U[0] && U[0][0]))
+    + (wr.length ? '<div class="prose"><h4>Analysts\' write-ups for its cycles (' + wr.length + '), written ' + dstr((CYC.written || '').slice(0, 10)) + '</h4></div>' + cyWrite(wr, sym) : '')
+    + '<div class="note">' + CYNOTE + ' ' + esc(sym) + '\'s own figures use the revenue in the Financials section; a quarter is matched to the calendar quarter most of it falls in. Open the full <a href="/cycles">Business Cycles</a> page, or the monthly <a href="/cycle-reports">Cycle Reports</a>.</div>');
+}
+function drawCycle(r){
+  if (!CYC || !document.getElementById('c-cycle')) return;
+  const own = cyOwn(), U = cyUnitsOf(r), main = U.find(u => String(u[0].id) === String(ui.cyUnit)); if (!own || !main) return;
+  const u = main[0], qs = (u.last_12_quarters || []).map(q => q.q), a = qs.map(q => own.q[q] != null ? +(own.q[q] * 100).toFixed(1) : null), b = u.last_12_quarters.map(q => q.growth != null ? +(q.growth * 100).toFixed(1) : null);
+  const s = cySens(u, r[0], own), last = a.map((v, i) => v != null && b[i] != null ? i : -1).filter(i => i >= 0).pop();
+  setCardText('c-cycle', last != null ? r[0] + ' revenue grew ' + pct(a[last]) + ' in ' + qs[last] + ' against ' + pct(b[last]) + ' for the median ' + u.name + ' company' : r[0] + ' revenue growth against the median ' + u.name + ' company',
+    'Year-over-year revenue growth by calendar quarter, last 12 quarters.' + (s ? ' Correlation ' + s.corr.toFixed(2) + ', swing ' + s.swing.toFixed(1) + '× over ' + s.n + ' quarters.' : ''));
+  drawInto('c-cycle', host => lineChart(host, {x:qs, series:[{name:r[0], color:C.s1, values:a}, {name:'Median ' + u.name + ' company', color:C.s2, values:b}], fmt:v => pct(v, Math.abs(v) >= 100 ? 0 : 1), xl:q => q.replace(/^20/, '’'), xt:q => q, zero:true, h:280, aria:'Revenue growth against its group'}));
+}
+
+/* ---- a group, theme, index or any other category */
+function cyUnitFor(){
+  if (!CYC || !vc) return null; const c = vc.c, d = vc.dim;
+  if (d === 'group') return CYC.group[c.name] || null; if (d === 'theme') return CYC.theme[c.name] || null;
+  if (d === 'index') { const x = IX.indexes[c.id]; return (x && CYC.byId[x[2]]) || null; }
+  return null;
+}
+function gCycle(R){
+  if (!CYC) return cyLoading('g-cycle', 'Cyclicality');
+  const u = cyUnitFor(), set = new Set(R.map(r => r[0]));
+  const mixRows = () => { const cnt = {}; R.forEach(r => new Set(r[F.themes].map(t => IX.themes[t][1])).forEach(g => cnt[g] = (cnt[g] || 0) + 1));
+    return Object.keys(cnt).map(g => [+g, cnt[g], CYC.group[IX.groups[g]]]).filter(x => x[2]).sort((a, b) => b[1] - a[1]); };
+  if (!u) {
+    const M = mixRows(), st = {}; R.forEach(r => { if (r[F.style]) st[r[F.style]] = (st[r[F.style]] || 0) + 1; }); const stN = sum(Object.values(st));
+    if (!M.length) return sec('g-cycle', 'Research · Business cycles', 'Cyclicality', 'None of these tickers sits in a group with a measured business cycle.', '', '<div class="empty">No cycle data.</div>');
+    const by = {}; M.forEach(x => { const k = stKey(x[2].stage_by_rule); by[k] = (by[k] || 0) + x[1]; }); const top = Object.keys(by).sort((a, b) => by[b] - by[a])[0];
+    return sec('g-cycle', 'Research · Business cycles', 'Cyclicality', 'No single business cycle is measured for this ' + DIMNAME[vc.dim].toLowerCase() + ', so this shows the cycles of the groups its members sit in. Most members are in groups in ' + STN[top].toLowerCase() + '.' + (stN ? ' By heatmap style: ' + ['D', 'C', 'S'].filter(k => st[k]).map(k => Math.round(100 * st[k] / stN) + '% ' + STYLES[k].toLowerCase()).join(', ') + '.' : ''), '',
+      '<div class="tw"><table><thead><tr><th>Group</th><th class="n">Members here</th><th>By nature</th><th>Stage by rule</th><th class="n">Quarters in it</th><th>Analysts\' call</th><th class="n">Median growth now</th><th class="n">Its norm</th><th class="n">Group index 3M</th><th class="n">12M</th></tr></thead><tbody>'
+      + M.map(([g, n, x]) => '<tr class="click" data-open="group|' + g + '"><td><span class="tick">' + esc(x.name) + '</span></td><td class="n">' + n + '</td><td>' + tierTag(x.name) + '</td><td>' + stageTag(x.stage_by_rule) + '</td><td class="n">' + (x.quarters_in_stage ?? '–') + '</td><td>' + stageTag(cyJudged(x)) + '</td><td class="n">' + pctC(p100(x.median_growth_now)) + '</td><td class="n">' + pct(p100(x.its_10y_norm)) + '</td><td class="n">' + pctC(p100((x.price || {}).ret_3m)) + '</td><td class="n">' + pctC(p100((x.price || {}).ret_12m)) + '</td></tr>').join('')
+      + '</tbody></table></div><div class="note">A member can sit in more than one group. Click a row to open that group. ' + CYNOTE + '</div>');
+  }
+  const gname = u.kind === 'group' ? u.name : u.group, tier = CYCL[gname], j = cyJudged(u), L = u.last_12_quarters || [], lastQ = L[L.length - 1] || {}, P = u.price || {};
+  const tiles = '<div class="tiles">'
+    + '<div class="tile"><span>Stage by rule</span><b style="font-size:14px">' + stageTag(u.stage_by_rule) + '</b><small>' + (u.quarters_in_stage != null ? u.quarters_in_stage + ' quarter' + (u.quarters_in_stage === 1 ? '' : 's') + ' in a row' : '') + '</small></div>'
+    + '<div class="tile"><span>Analysts\' call</span><b style="font-size:14px">' + stageTag(j) + '</b><small>' + (u.kind === 'group' ? 'what most of its themes are in' : 'its written cycle') + '</small></div>'
+    + '<div class="tile"><span>By nature</span><b style="font-size:14px">' + tierTag(gname) + '</b><small>' + esc(tier ? tier[1] : '') + '</small></div>'
+    + cyRepTile(u) + '<div class="tile"><span>Median revenue growth, ' + esc(u.latest_quarter || '') + '</span><b>' + pctC(p100(u.median_growth_now)) + '</b><small>its 10-year norm ' + pct(p100(u.its_10y_norm)) + '</small></div>'
+    + '<div class="tile"><span>10-year swing</span><b>' + (u.peak && u.trough ? ((u.peak.growth - u.trough.growth) * 100).toFixed(0) + ' pts' : '–') + '</b><small>' + (u.peak ? 'peak ' + pct(p100(u.peak.growth), 0) + ' ' + esc(u.peak.q) : '') + (u.trough ? ', trough ' + pct(p100(u.trough.growth), 0) + ' ' + esc(u.trough.q) : '') + '</small></div>'
+    + '<div class="tile"><span>Companies growing</span><b>' + (lastQ.growing != null ? Math.round(lastQ.growing * 100) + '%' : '–') + '</b><small>' + (lastQ.accelerating != null ? Math.round(lastQ.accelerating * 100) + '% accelerating · ' : '') + (u.companies_reporting ?? '–') + ' reporting</small></div>'
+    + '<div class="tile"><span>Its index price</span><b>' + pctC(p100(P.ret_3m)) + '</b><small>3 months · ' + pct(p100(P.ret_12m)) + ' over 12' + (P.momentum_state ? ' · momentum ' + esc(BANDN[P.momentum_state] || P.momentum_state) : '') + '</small></div></div>';
+  const g = L.map(x => x.growth), sm = g.map((v, i) => i ? (v + g[i - 1]) / 2 : null);
+  const replay = t => t < 3 ? '' : stageTag(sm[t] >= u.its_10y_norm ? (sm[t] > sm[t - 2] ? 'expansion' : 'late') : (sm[t] > sm[t - 2] ? 'early' : 'contraction'));
+  const qt = '<div><div class="prose"><h4>Last ' + L.length + ' quarters</h4></div><div class="tw" style="max-height:420px"><table><thead><tr><th>Quarter</th><th class="n">Companies</th><th class="n">Median growth</th><th class="n">Growing</th><th class="n">Accelerating</th><th class="n">Margin change</th><th>Stage by rule</th></tr></thead><tbody>'
+    + L.slice().reverse().map((x, k) => { const t = L.length - 1 - k; return '<tr><td>' + esc(x.q) + '</td><td class="n">' + (x.n ?? '–') + '</td><td class="n">' + pctC(p100(x.growth)) + '</td><td class="n">' + (x.growing != null ? Math.round(x.growing * 100) + '%' : '–') + '</td><td class="n">' + (x.accelerating != null ? Math.round(x.accelerating * 100) + '%' : '–') + '</td><td class="n">' + (x.margin_change != null ? pctC(x.margin_change * 100).replace('%', ' pts') : '–') + '</td><td>' + (t === L.length - 1 ? stageTag(u.stage_by_rule) : replay(t)) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  const st = (rows, lab, why) => rows && rows.length ? '<div><div class="prose"><h4>' + lab + '</h4></div><div class="tw" style="max-height:420px"><table><thead><tr><th>Ticker</th><th>Company</th><th class="n">Correlation</th><th class="n">Swing</th><th class="n">Quarters</th><th class="n">Latest growth</th></tr></thead><tbody>'
+    + rows.map(s => { const r = BY.get(s.symbol); return '<tr' + (r ? ' class="click" data-go="' + esc(s.symbol) + '"' : '') + '><td>' + tk(s.symbol) + (set.has(s.symbol) || !r ? '' : ' <span class="dim" title="Not in this index\'s cap or style slice">·</span>') + '</td><td>' + esc(((r && r[F.name]) || '').slice(0, 28)) + '</td><td class="n">' + (s.corr != null ? s.corr.toFixed(2) : '–') + '</td><td class="n">' + (s.swing != null ? s.swing.toFixed(2) + '×' : '–') + '</td><td class="n">' + (s.quarters ?? '–') + '</td><td class="n">' + pctC(p100(s.latest_growth)) + '</td></tr>'; }).join('') + '</tbody></table></div><div class="note">' + why + '</div></div>' : '';
+  const themes = u.kind === 'group' ? (CYC.pack.cycles || []).filter(x => x.kind === 'theme' && x.group === u.name) : [];
+  const tt = themes.length ? '<div class="prose"><h4>Its themes (' + themes.length + ' measured)</h4></div><div class="tw" style="max-height:420px"><table><thead><tr><th>Theme</th><th>Stage by rule</th><th class="n">Quarters in it</th><th>Analysts\' call</th><th class="n">Median growth now</th><th class="n">Its norm</th><th class="n">Companies</th><th class="n">Index 3M</th><th class="n">12M</th></tr></thead><tbody>'
+    + themes.map(x => { const ti = IX.themes.findIndex(t => t[0] === x.name); return '<tr' + (ti >= 0 ? ' class="click" data-open="theme|' + ti + '"' : '') + '><td><span class="tick">' + esc(x.name) + '</span></td><td>' + stageTag(x.stage_by_rule) + '</td><td class="n">' + (x.quarters_in_stage ?? '–') + '</td><td>' + stageTag(cyJudged(x)) + '</td><td class="n">' + pctC(p100(x.median_growth_now)) + '</td><td class="n">' + pct(p100(x.its_10y_norm)) + '</td><td class="n">' + (x.companies_reporting ?? '–') + '</td><td class="n">' + pctC(p100((x.price || {}).ret_3m)) + '</td><td class="n">' + pctC(p100((x.price || {}).ret_12m)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '';
+  const wr = CYC.wr.filter(x => u.kind === 'group' ? x.sector === u.name : (x.units || []).includes(u.name));
+  const scope = vc.dim === 'index' && (IX.indexes[vc.c.id][4] !== 'A' || IX.indexes[vc.c.id][5] !== 'all') ? ' The cycle is measured for all of ' + esc(u.name) + ', not only this index\'s size or style slice.' : '';
+  return sec('g-cycle', 'Research · Business cycles', 'Cyclicality', esc(u.name) + ' is in ' + STN[stKey(u.stage_by_rule)].toLowerCase() + ' by the rule' + (u.quarters_in_stage ? ', for ' + u.quarters_in_stage + ' quarter' + (u.quarters_in_stage === 1 ? '' : 's') : '') + (j && stKey(j) !== stKey(u.stage_by_rule) ? '; the analysts call it ' + STN[stKey(j)].toLowerCase() : '') + '. Median revenue growth is ' + pct(p100(u.median_growth_now)) + ' against a 10-year norm of ' + pct(p100(u.its_10y_norm)) + '.' + scope, '',
+    tiles + chartCard('gc-cyc', '', '') + cyRepBlock(u) + '<div class="grid2" style="margin-top:14px">' + qt + st(u.most_sensitive, 'Most sensitive companies', 'Revenue growth that tracks the group and moves more than it does.') + st(u.moves_against_it, 'Companies that move against it', 'Revenue growth that has tended to run opposite to the group.') + '</div>' + tt
+    + (wr.length ? '<div class="prose"><h4>Analysts\' write-ups (' + wr.length + '), written ' + dstr((CYC.written || '').slice(0, 10)) + '</h4></div>' + cyWrite(wr) : '')
+    + '<div class="note">' + CYNOTE + ' Open the full <a href="/cycles">Business Cycles</a> page, or the monthly <a href="/cycle-reports">Cycle Reports</a>.</div>');
+}
+function gDrawCycle(){
+  const u = cyUnitFor(); if (!u || !document.getElementById('gc-cyc')) return; const L = u.last_12_quarters || []; if (!L.length) return;
+  const v = L.map(x => x.growth != null ? +(x.growth * 100).toFixed(1) : null), norm = p100(u.its_10y_norm), z = L[L.length - 1];
+  setCardText('gc-cyc', 'The median ' + u.name + ' company grew revenue ' + pct(p100(z.growth)) + ' in ' + z.q + ', ' + (z.growth >= u.its_10y_norm ? 'above' : 'below') + ' its 10-year norm of ' + pct(norm), 'Median year-over-year revenue growth of the companies reporting, by calendar quarter, with the 10-year norm for comparison.');
+  drawInto('gc-cyc', host => lineChart(host, {x:L.map(x => x.q), series:[{name:'Median revenue growth', color:C.s1, values:v}, {name:'10-year norm', color:C.s2, values:L.map(() => norm)}], fmt:x => pct(x, Math.abs(x) >= 100 ? 0 : 1), xl:q => q.replace(/^20/, '’'), xt:q => q, zero:true, h:270, aria:'Median revenue growth by quarter'}));
 }
 
 /* ------------------------------------------------------------------ events */
@@ -1004,7 +1209,7 @@ document.addEventListener('change', e => { const s = e.target.closest('[data-sel
 $('#recentBtn').addEventListener('click', () => { recentOpen = !recentOpen; saveRecent(); paintRecent(); });
 document.addEventListener('click', e => { if (e.target.closest('#recentClear')) { RECENT = []; saveRecent(); paintRecent(); } });
 $('#rand').addEventListener('click', random); $('#prev').addEventListener('click', () => step(-1)); $('#next').addEventListener('click', () => step(1));
-$('#collapse').addEventListener('click', () => { document.querySelectorAll('.sec[id]').forEach(s => { closed.add(s.id); s.classList.add('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Show'; }); ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-fin','s-calls','s-insiders','s-13f','g-perf','g-mom','g-break','g-lead','g-trades','g-members'].forEach(i => closed.add(i)); });
+$('#collapse').addEventListener('click', () => { document.querySelectorAll('.sec[id]').forEach(s => { closed.add(s.id); s.classList.add('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Show'; }); ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-fin','s-calls','s-insiders','s-13f','s-cycle','g-cycle','g-perf','g-mom','g-break','g-lead','g-trades','g-members'].forEach(i => closed.add(i)); });
 $('#expand').addEventListener('click', () => { closed.clear(); document.querySelectorAll('.sec[id]').forEach(s => { s.classList.remove('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Hide'; }); });
 $('#q').addEventListener('input', suggest); $('#q').addEventListener('focus', suggest);
 $('#q').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!sg.length) return; sgi = (sgi + (e.key === 'ArrowDown' ? 1 : -1) + sg.length) % sg.length; [...$('#sugg').children].forEach((d, i) => d.classList.toggle('on', i === sgi)); }
