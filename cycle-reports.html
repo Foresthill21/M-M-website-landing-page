@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" data-mm-theme="dark"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cycle Reports — Machines &amp; Money</title>
+<meta name="description" content="Monthly cyclicality reports for every sector and theme index: how cyclical each one is, measured from reported revenue, margins and index prices, and where it sits in its cycle. Past editions are kept.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<script>(function(){var k='mm-theme',t;try{t=localStorage.getItem(k)}catch(e){}if(t!=='light'&&t!=='dark')t='dark';var d=document.documentElement;d.setAttribute('data-mm-theme',t);window.mmSetTheme=function(v){d.setAttribute('data-mm-theme',v);try{localStorage.setItem(k,v)}catch(e){}var bs=document.querySelectorAll('[data-mm-set]');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-mm-set')===v?'true':'false');try{document.dispatchEvent(new CustomEvent('mm-theme',{detail:v}))}catch(e){}};document.addEventListener('DOMContentLoaded',function(){window.mmSetTheme(d.getAttribute('data-mm-theme'));document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-mm-set]'):null;if(b)window.mmSetTheme(b.getAttribute('data-mm-set'))})})})();</script>
+<style>
+:root{--mm-bg:#0B1220;--mm-panel:#121B2D;--mm-panel2:#1A2540;--mm-line:#34425F;--mm-text:#E8ECF3;--mm-dim:#A0ACC0;--mm-acc:#E9B949;--mm-onacc:#0B1220;--mm-up:#4FD18B;--mm-down:#FF8E86;--mm-rule:#E8ECF3;--mm-disp:"Fraunces",Georgia,serif;--mm-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--mm-mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
+html[data-mm-theme="light"]{--mm-bg:#F7F8FA;--mm-panel:#ECEFF4;--mm-panel2:#E1E6EE;--mm-line:#B9C2D0;--mm-text:#0E1A2B;--mm-dim:#4C586B;--mm-acc:#7A5000;--mm-onacc:#FFFFFF;--mm-up:#0B6E3F;--mm-down:#B4261F;--mm-rule:#0E1A2B;color-scheme:light}
+
+.mm-mast{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--mm-rule);padding-bottom:8px;font-family:var(--mm-body)}
+.mm-name{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0;color:var(--mm-text);text-decoration:none}
+.mm-name:hover{color:var(--mm-text)}
+.mm-name span{font-family:var(--mm-disp);font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em}
+.mm-mast.big .mm-name span{font-size:54px}
+.mm-mark{color:var(--mm-acc);flex:none;height:26px;width:auto}
+.mm-mast.big .mm-mark{height:42px}
+.mm-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:3px double var(--mm-rule);padding-top:8px;min-height:36px}
+.mm-bar-l{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--mm-mono);font-size:12px;color:var(--mm-dim)}
+.mm-bar-l a{color:var(--mm-acc);text-decoration:none}.mm-bar-l a:hover{text-decoration:underline}
+.mm-theme{display:flex;gap:6px;align-items:center}
+.mm-lab{font-family:var(--mm-mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mm-dim)}
+.mm-pill{font-family:var(--mm-body);font-size:13px;font-weight:500;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--mm-line);background:transparent;color:var(--mm-text);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.mm-pill:hover{border-color:var(--mm-acc)}
+.mm-pill[aria-pressed="true"],.mm-pill.on{background:var(--mm-acc);border-color:var(--mm-acc);color:var(--mm-onacc);font-weight:600}
+.mm-pill:focus-visible,.mm-name:focus-visible{outline:2px solid var(--mm-acc);outline-offset:2px}
+.mm-tab{display:block;width:36px;height:4px;background:var(--mm-acc)}
+.mm-flank{display:flex;align-items:center;gap:18px}
+.mm-flank::before,.mm-flank::after{content:"";flex:1;height:1px;background:var(--mm-rule)}
+.mm-flank>*{margin:0;font-family:var(--mm-disp);font-weight:500;font-style:italic;font-size:28px;color:var(--mm-text)}
+.mm-foot{border-top:3px double var(--mm-rule);padding-top:14px;font-family:var(--mm-body);font-size:12.5px;line-height:1.6;color:var(--mm-dim)}
+
+
+:root{--bg:var(--mm-bg);--panel:var(--mm-panel);--panel2:var(--mm-panel2);--border:var(--mm-line);--text:var(--mm-text);--dim:var(--mm-dim);--acc:var(--mm-acc);--bar:var(--mm-acc);--grid:var(--mm-line)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--mm-body);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}a:hover{color:var(--text)}
+.mono{font-family:var(--mm-mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 22px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--border);font:500 12.5px var(--mm-mono)}
+.top a{text-decoration:none}.brand{letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:26px 0 8px;text-wrap:balance}
+.lede{color:var(--dim);max-width:70ch;font-size:15.5px}
+.stamp{font:400 12px var(--mm-mono);color:var(--dim);margin-top:8px}
+.ctl{margin:22px 0 4px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:6px 6px;flex-wrap:wrap;align-items:center}
+.lab{font:600 10.5px var(--mm-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.chip,.btn{font:500 12px var(--mm-mono);color:var(--dim);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn{border-radius:7px}
+.chip:hover,.btn:hover{color:var(--text);border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gsep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:20px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font:600 24px var(--mm-mono);letter-spacing:-.02em}
+.tile span{font-size:12px;color:var(--dim)}
+section.sec{margin-top:22px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.sh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 18px 0}
+.kick{font:600 10.5px var(--mm-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.sh h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:2px;text-wrap:balance}
+.sh p{color:var(--dim);font-size:13.5px;margin-top:2px;max-width:86ch}
+.sh .acts{display:flex;gap:6px;flex:none}
+.sb{padding:12px 18px 18px}
+.sec.shut .sb{display:none}.sec.shut .sh{padding-bottom:16px}
+.tools{display:flex;gap:8px 8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+input[type=search]{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font:400 13px var(--mm-mono);padding:7px 11px;min-width:220px;flex:1;max-width:340px}
+.count{font:400 12px var(--mm-mono);color:var(--dim)}
+.chart{width:100%;overflow:hidden}.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:2px 0 8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:9px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font:600 10.5px var(--mm-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:var(--panel2);white-space:nowrap;position:sticky;top:0}
+th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--mm-mono);white-space:nowrap}
+td .tk{font:500 12px var(--mm-mono);color:var(--dim)}
+tr.exp{cursor:pointer}tr.exp:hover td{background:var(--panel2)}
+tr.det td{background:var(--bg);color:var(--dim)}tr.det b{color:var(--text);font-weight:600}
+.tag{display:inline-block;font:500 10.5px var(--mm-mono);border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--dim);white-space:nowrap}
+.ev{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--border)}
+.ev:last-child{border-bottom:0}
+.ev .d{font:500 12.5px var(--mm-mono)}.ev .t{font-size:12px;color:var(--dim)}
+.ev .w{color:var(--dim);font-size:13px;margin-top:3px}
+.more{margin-top:12px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gl div{border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--dim)}
+.gl b{color:var(--text);display:block;font-size:14px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#0c0704;border:1px solid var(--acc);border-radius:7px;padding:6px 9px;font:500 12px var(--mm-mono);color:var(--text);max-width:280px}
+.msg{padding:40px 0;color:var(--dim);text-align:center}
+footer{margin-top:34px;color:var(--dim);font-size:12.5px;max-width:86ch}
+@media (max-width:640px){.wrap{padding:18px 12px 50px}.ev{grid-template-columns:1fr}.sh{flex-direction:column}.sb,.sh{padding-left:13px;padding-right:13px}input[type=search]{max-width:none}}
+
+/* --- Machines & Money: Nameplate layout, Ledger colours --- */
+.wrap{max-width:1240px;padding:20px 32px 60px}
+h1{font-family:var(--mm-disp);font-weight:400;font-size:clamp(36px,5.2vw,56px);letter-spacing:-.03em;line-height:1;text-align:center;margin:34px auto 12px}
+.lede{margin:0 auto;text-align:center;max-width:88ch;font-size:15.5px}
+.stamp{text-align:center;font-family:var(--mm-mono)}
+.mono{font-family:var(--mm-mono)}
+.ctl{align-items:center;background:var(--mm-panel);padding:14px 18px;margin:22px 0 4px}
+.row{justify-content:center}
+.lab{font-family:var(--mm-mono);font-weight:500;font-size:11px}
+.chip,.btn,select{font-family:var(--mm-body);font-size:13px;font-weight:500;border-radius:999px;min-height:30px;padding:4px 13px;color:var(--mm-text)}
+.btn,select{border-radius:999px}
+.chip[aria-pressed="true"]{color:var(--mm-onacc)}
+.tiles{gap:16px 0;margin-top:24px}
+.tile{background:none;border:0;border-left:1px solid var(--mm-line);border-radius:0;text-align:center;padding:4px 12px}
+.tile b{font-family:var(--mm-disp);font-weight:500;font-size:34px;line-height:1.05}
+.tile.wide b{font-family:var(--mm-disp);font-weight:500;font-size:20px}
+section.sec{background:none;border:0;border-top:1px solid var(--mm-rule);border-radius:0;margin-top:26px}
+.sh{padding:14px 0 0}.sb{padding:12px 0 18px}
+.sec.shut .sh{padding-bottom:4px}
+.kick{font-family:var(--mm-mono);font-weight:500}
+.sh h2{font-family:var(--mm-disp);font-size:24px;font-weight:500;letter-spacing:-.01em}
+.tw{border:0;border-top:1px solid var(--mm-line);border-radius:0}
+th{background:transparent;font-family:var(--mm-mono);font-weight:500}
+td.n,th.n,td .tk,.count,.tag,.ev .d{font-family:var(--mm-mono)}
+input[type=search]{font-family:var(--mm-body);border-radius:999px;padding:7px 14px}
+.gl div{border:0;border-top:1px solid var(--mm-line);border-radius:0;padding:10px 4px}
+#tip{background:var(--mm-panel2);font-family:var(--mm-mono);border-radius:0}
+footer{margin-top:34px;max-width:none;border-top:3px double var(--mm-rule);padding-top:14px}
+@media (max-width:640px){.wrap{padding:16px 14px 50px}.sb,.sh{padding-left:0;padding-right:0}}
+
+#imapFrame{display:block;width:100%;height:min(86vh,920px);min-height:520px;border:1px solid var(--mm-rule,#34425F);border-radius:8px;background:#0d1013}a.btn{text-decoration:none;display:inline-flex;align-items:center}
+</style>
+<style>
+.stage{display:inline-block;font:600 10.5px var(--mm-mono);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--border);white-space:nowrap}
+.st-expansion{color:var(--mm-up);border-color:var(--mm-up)}.st-early{color:var(--mm-up)}.st-late{color:var(--mm-acc);border-color:var(--mm-acc)}
+.st-contraction{color:var(--mm-down);border-color:var(--mm-down)}.st-bottoming{color:var(--mm-down)}.st-mixed{color:var(--dim)}
+.cyc{border:1px solid var(--border);border-radius:10px;margin-top:8px;background:var(--bg)}
+.cyc h3{font-size:16.5px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cyc .meta{font:400 12px var(--mm-mono);color:var(--dim);margin-top:3px}
+.cyc p{margin-top:9px;max-width:100ch}.cyc p.evd{color:var(--dim);font-size:13.5px}.cyc p b{font-weight:600}
+.cyc .tw{margin-top:10px;overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.tw{overflow-x:auto}.up{color:var(--mm-up)}.dn{color:var(--mm-down)}
+.sum{max-width:100ch;white-space:pre-wrap}.xc{margin:10px 0 0 18px;color:var(--dim);max-width:100ch}.xc li{margin-top:5px}
+.grid th.c,.grid td.c{text-align:center}.grid td{vertical-align:middle}.grid td:first-child{white-space:nowrap}.grid td.mini{white-space:normal}
+.here{display:inline-block;min-width:74px;font:600 11.5px var(--mm-mono);border-radius:7px;padding:5px 8px;color:var(--mm-bg);white-space:nowrap}
+.h-bottoming{background:color-mix(in srgb,var(--mm-down) 50%,var(--mm-bg));color:var(--mm-text)}.h-mixed{background:var(--mm-dim)}.ruleis{display:block;font:500 10px var(--mm-mono);color:var(--dim);margin-top:3px;line-height:1.25}
+.h-early{background:color-mix(in srgb,var(--mm-up) 55%,var(--mm-bg))}.h-expansion{background:var(--mm-up)}.h-late{background:var(--mm-acc)}.h-contraction{background:var(--mm-down)}
+.h-border{background:repeating-linear-gradient(45deg,var(--mm-line),var(--mm-line) 3px,transparent 3px,transparent 6px);border:1px solid var(--mm-line)}
+.nothere{color:var(--mm-line)}
+.tier{display:inline-block;font:600 10.5px var(--mm-mono);letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px;white-space:nowrap;border:1px solid var(--border);color:var(--text)}
+.t-deep{background:color-mix(in srgb,var(--mm-acc) 38%,transparent);border-color:var(--mm-acc)}.t-cyc{background:color-mix(in srgb,var(--mm-acc) 16%,transparent)}.t-mild{color:var(--dim)}.t-def{color:var(--dim);border-style:dashed}
+tr.grp td{background:var(--panel2);padding:10px 11px}tr.grp b{font-size:13.5px}tr.grp span{color:var(--dim);font-size:12.5px;margin-left:8px}
+.why2{font-size:12.5px;color:var(--dim);white-space:normal;margin-top:2px}
+.cat{font-size:15px;font-weight:700;margin:20px 0 2px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.cat:first-of-type{margin-top:6px}
+.cyc.shutc{padding:0}.cyc.openc{padding:0 16px 14px}
+.cyh{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%;cursor:pointer;padding:11px 16px;font:600 14.5px var(--mm-body);color:var(--text)}
+.cyc.openc .cyh{padding:12px 0 2px}
+.cyh:hover .nm{color:var(--acc)}.cyh:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.cyh .chev{font:500 12px var(--mm-mono);color:var(--dim);width:12px;flex:none}.cyh .tks{font:400 12px var(--mm-mono);color:var(--dim);margin-left:auto;text-align:right}
+@media (max-width:640px){.cyh .tks{display:none}}
+.strip{display:flex;gap:3px;align-items:center}.strip i{display:block;width:17px;height:17px;border-radius:4px}
+.strip i.now{outline:2px solid var(--mm-text);outline-offset:1px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:2px 0 10px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mini{font:500 11.5px var(--mm-mono);color:var(--dim);white-space:nowrap}
+.tw{overflow:visible}
+table.fit{table-layout:fixed;width:100%}table.fit th,table.fit td{white-space:normal;overflow-wrap:anywhere;padding:8px 7px}table.fit th{position:static;line-height:1.3}
+table.fit td.n,table.fit th.n{white-space:normal}table.fit .stage{white-space:normal;text-align:center;line-height:1.25}
+th[data-s]{cursor:pointer;user-select:none}th[data-s]:hover{color:var(--text)}th[data-s] .ar{color:var(--acc)}
+.msort{display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font:500 12.5px var(--mm-mono);padding:6px 9px;max-width:100%}
+.grid td:first-child{white-space:normal}.strip{flex-wrap:wrap}.strip i{width:13px;height:13px;border-radius:3px}.strip{gap:2px}
+.here{min-width:0;white-space:normal;text-align:center;padding:4px 6px;font-size:11px;line-height:1.2}
+@media (max-width:980px){
+  .msort{display:inline-block}
+  table.fit thead,table.fit colgroup{display:none}
+  table.fit,table.fit tbody,table.fit tr,table.fit td{display:block;width:auto}
+  table.fit tr{border:1px solid var(--border);border-radius:10px;margin:8px 0;padding:8px 11px;background:var(--bg)}
+  table.fit tr.grp{background:var(--panel2);border:0;padding:9px 11px}table.fit tr.grp td{background:transparent;padding:0}table.fit tr.grp span{display:block;margin:2px 0 0}
+  table.fit td{border:0;padding:4px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;text-align:right}
+  table.fit td::before{content:attr(data-l);color:var(--dim);font:600 10.5px var(--mm-mono);text-transform:uppercase;letter-spacing:.08em;text-align:left;flex:none;max-width:45%}
+  table.fit td.hid{display:none}table.fit td .ruleis{display:inline;margin:0 0 0 8px}table.fit td.ttl{justify-content:flex-start;text-align:left;font-size:14.5px}table.fit td.ttl::before{content:none}
+  table.fit td.blk{display:block;text-align:left}table.fit td.blk::before{display:block;margin-bottom:3px;max-width:none}
+  table.fit tr.grp td{display:block;text-align:left}table.fit tr.grp td::before{content:none}
+  .why2{min-width:0;max-width:none}
+}
+.cyc .tw{overflow:visible;border:1px solid var(--border);border-radius:8px}table.co{table-layout:fixed;width:100%}table.co td,table.co th{overflow-wrap:anywhere;white-space:normal}table.co th{position:static}
+a.jump{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim);cursor:pointer}a.jump:hover{color:var(--acc);border-bottom-color:var(--acc)}a.jump:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cat,.cyc{scroll-margin-top:14px}@keyframes flash{from{box-shadow:0 0 0 3px var(--mm-acc)}to{box-shadow:0 0 0 3px transparent}}.flash{animation:flash 2.2s ease-out 1;border-radius:8px}
+.spark{display:block;width:100%;max-width:96px;height:auto}.msg{color:var(--dim);padding:10px 0}
+</style>
+<style>
+.bar{display:block;height:8px;border-radius:4px;background:var(--mm-line);position:relative;min-width:40px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--mm-acc)}
+.scr{font:600 15px var(--mm-mono)}.rtxt p{max-width:100ch;margin:0 0 10px}.rtxt p:last-child{margin-bottom:0}
+.hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:26px 0 0}
+.hd h2{font-family:var(--mm-disp);font-weight:500;font-size:32px;letter-spacing:-.02em;width:100%;text-align:center}
+.pick{background:var(--bg);border:1px solid var(--border);color:var(--text);max-width:100%}
+.chart{display:block;width:100%;height:auto}
+.call{border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-top:8px}.call h3{font-size:15.5px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.call p{margin-top:8px;max-width:100ch}.call p.evd{color:var(--dim);font-size:13.5px}
+.delta{font:500 11.5px var(--mm-mono);color:var(--dim)}
+a.ul{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim);cursor:pointer}a.ul:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.ctl .row + .row{margin-top:8px}
+table.fit th{overflow-wrap:normal;hyphens:manual}table.fit .tier{white-space:normal;text-align:center;line-height:1.25}table.fit td .bar{margin-top:5px}
+</style>
+</head><body>
+<div class="wrap">
+  <header class="mm-mast"><a class="mm-name" href="/" aria-label="Machines &amp; Money home"><svg class="mm-mark" xmlns="http://www.w3.org/2000/svg" width="34.0" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M 0.155 5.418 C -0.488 2.776 0.911 0.622 3.532 0.554 C 10.805 0.369 18.079 0.187 25.352 0.002 C 27.966 -0.067 30.847 2.063 31.516 4.821 C 33.954 14.785 33.954 25.215 31.516 35.179 C 30.847 37.934 27.966 40.067 25.352 39.998 C 18.079 39.817 10.805 39.631 3.532 39.45 C 0.911 39.381 -0.488 37.227 0.155 34.586 C 2.496 25.013 2.496 14.991 0.155 5.418 Z M 4.768 20.66 C 4.764 21.038 4.874 21.353 5.104 21.61 C 5.334 21.85 5.63 21.971 6 21.971 C 6.126 21.971 6.253 21.971 6.376 21.971 C 6.746 21.971 7.052 21.854 7.292 21.614 C 7.535 21.357 7.658 21.041 7.662 20.66 C 7.708 16.27 7.289 11.88 6.403 7.561 C 6.326 7.191 6.379 6.886 6.559 6.645 C 6.739 6.388 7.009 6.258 7.378 6.251 C 9.38 6.217 11.381 6.179 13.38 6.145 C 13.749 6.138 14.079 6.261 14.369 6.512 C 14.655 6.745 14.838 7.05 14.918 7.427 C 15.814 11.79 16.24 16.232 16.19 20.671 C 16.187 21.051 16.297 21.374 16.523 21.634 C 16.753 21.878 17.049 22.001 17.419 22.001 C 17.546 22.001 17.672 22.001 17.795 22.001 C 18.165 22.001 18.471 21.881 18.711 21.638 C 18.954 21.377 19.078 21.055 19.081 20.671 C 19.128 16.218 18.701 11.76 17.802 7.379 C 17.726 7.002 17.775 6.693 17.955 6.45 C 18.132 6.189 18.405 6.055 18.775 6.049 C 20.766 6.014 22.761 5.977 24.752 5.942 C 25.122 5.935 25.452 6.059 25.745 6.316 C 26.031 6.553 26.218 6.862 26.294 7.246 C 27.203 11.674 27.633 16.181 27.586 20.681 C 27.583 21.068 27.693 21.394 27.919 21.658 C 28.149 21.905 28.446 22.029 28.815 22.029 C 28.942 22.029 29.068 22.029 29.192 22.029 C 29.561 22.029 29.868 21.905 30.107 21.662 C 30.35 21.398 30.474 21.072 30.477 20.681 C 30.524 16.164 30.094 11.639 29.182 7.198 C 29.102 6.817 28.918 6.505 28.629 6.265 C 28.336 6.007 28.006 5.884 27.636 5.891 C 27.51 5.891 27.387 5.894 27.26 5.898 C 26.89 5.905 26.564 5.788 26.271 5.551 C 25.975 5.297 25.781 4.982 25.688 4.601 C 25.661 4.488 25.632 4.378 25.605 4.265 C 25.508 3.888 25.308 3.582 25.009 3.346 C 24.706 3.095 24.366 2.972 24 2.982 C 22.008 3.023 20.02 3.068 18.029 3.109 C 17.659 3.116 17.396 3.25 17.229 3.51 C 17.059 3.754 17.023 4.059 17.119 4.433 C 17.146 4.543 17.176 4.653 17.203 4.766 C 17.296 5.14 17.256 5.459 17.079 5.716 C 16.9 5.959 16.627 6.083 16.257 6.09 C 16.13 6.09 16.007 6.093 15.881 6.097 C 15.511 6.104 15.185 5.99 14.895 5.757 C 14.602 5.507 14.409 5.195 14.315 4.821 C 14.289 4.711 14.259 4.601 14.232 4.491 C 14.136 4.121 13.939 3.819 13.639 3.586 C 13.336 3.339 13 3.219 12.63 3.226 C 10.632 3.27 8.634 3.312 6.632 3.356 C 6.263 3.363 6 3.497 5.833 3.751 C 5.663 3.991 5.627 4.292 5.72 4.659 C 5.747 4.769 5.777 4.876 5.803 4.985 C 5.896 5.356 5.853 5.668 5.677 5.922 C 5.497 6.162 5.224 6.285 4.854 6.292 C 4.728 6.292 4.604 6.296 4.478 6.299 C 4.108 6.306 3.838 6.436 3.659 6.693 C 3.475 6.934 3.425 7.235 3.499 7.606 C 4.381 11.907 4.801 16.284 4.754 20.657 L 4.768 20.66 Z M 2.953 36.212 C 2.786 35.958 2.753 35.646 2.846 35.282 C 3.529 32.617 4.028 29.914 4.348 27.198 C 4.391 26.824 4.541 26.519 4.801 26.282 C 5.061 26.028 5.377 25.901 5.743 25.905 C 5.87 25.905 5.996 25.905 6.12 25.905 C 6.489 25.905 6.802 25.791 7.059 25.551 C 7.315 25.298 7.462 24.982 7.488 24.605 C 7.495 24.495 7.505 24.382 7.512 24.272 C 7.538 23.895 7.671 23.586 7.921 23.349 C 8.171 23.092 8.477 22.965 8.847 22.965 C 10.852 22.972 12.857 22.979 14.861 22.989 C 15.231 22.989 15.528 23.123 15.747 23.384 C 15.97 23.627 16.067 23.939 16.04 24.32 C 16.034 24.433 16.024 24.546 16.017 24.656 C 15.987 25.037 16.08 25.359 16.29 25.62 C 16.503 25.864 16.793 25.987 17.163 25.99 C 17.289 25.99 17.416 25.99 17.539 25.99 C 17.909 25.99 18.222 25.874 18.478 25.634 C 18.738 25.376 18.881 25.054 18.911 24.673 C 18.921 24.56 18.928 24.447 18.934 24.334 C 18.961 23.95 19.098 23.637 19.344 23.397 C 19.594 23.137 19.9 23.006 20.27 23.01 C 22.265 23.017 24.263 23.024 26.258 23.034 C 26.627 23.034 26.924 23.168 27.143 23.432 C 27.367 23.679 27.463 23.998 27.437 24.382 C 27.43 24.495 27.42 24.612 27.413 24.725 C 27.383 25.112 27.473 25.438 27.686 25.702 C 27.899 25.949 28.189 26.076 28.559 26.076 C 28.685 26.076 28.812 26.076 28.935 26.076 C 29.305 26.076 29.595 26.213 29.801 26.477 C 30.011 26.724 30.094 27.043 30.047 27.431 C 29.718 30.24 29.198 33.032 28.496 35.786 C 28.399 36.164 28.196 36.483 27.893 36.733 C 27.593 36.97 27.257 37.083 26.89 37.073 C 26.764 37.073 26.641 37.066 26.514 37.066 C 26.144 37.059 25.878 36.932 25.711 36.688 C 25.548 36.428 25.515 36.109 25.612 35.732 C 26.314 32.988 26.83 30.206 27.16 27.407 C 27.207 27.023 27.12 26.704 26.91 26.457 C 26.704 26.193 26.414 26.059 26.044 26.056 C 24.05 26.042 22.055 26.025 20.057 26.011 C 19.687 26.011 19.374 26.134 19.111 26.395 C 18.851 26.635 18.701 26.947 18.655 27.328 C 18.328 30.096 17.819 32.847 17.123 35.563 C 17.026 35.937 16.826 36.249 16.523 36.496 C 16.224 36.73 15.891 36.839 15.521 36.833 C 15.394 36.833 15.271 36.826 15.145 36.826 C 14.775 36.819 14.508 36.692 14.339 36.452 C 14.172 36.195 14.139 35.879 14.235 35.509 C 14.928 32.806 15.438 30.062 15.761 27.304 C 15.804 26.923 15.721 26.611 15.511 26.368 C 15.301 26.107 15.011 25.973 14.645 25.973 C 12.64 25.96 10.639 25.942 8.634 25.929 C 8.264 25.929 7.951 26.052 7.691 26.306 C 7.432 26.543 7.282 26.851 7.239 27.225 C 6.919 29.955 6.416 32.665 5.73 35.341 C 5.637 35.708 5.437 36.016 5.134 36.26 C 4.837 36.49 4.501 36.599 4.135 36.589 C 4.008 36.589 3.885 36.582 3.758 36.582 C 3.389 36.575 3.122 36.452 2.953 36.215 L 2.953 36.212 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Machines &amp; Money</span></a><div class="mm-bar"><div class="mm-bar-l"><a href="/dashboards">&larr; Dashboards</a></div><div class="mm-theme"><span class="mm-lab">Theme</span><button type="button" class="mm-pill" data-mm-set="dark" aria-pressed="true">Dark</button><button type="button" class="mm-pill" data-mm-set="light" aria-pressed="false">Light</button></div></div></header>
+  <h1>Cycle Reports</h1>
+  <p class="lede">A monthly report on every sector and theme index: how cyclical it is, measured from ten years of reported revenue, margins and index prices, and where it sits in its cycle now. Every past edition is kept.</p>
+  <div class="stamp" id="stamp">Loading…</div>
+  <div class="ctl">
+    <div class="row" id="edRow"><span class="lab">Edition</span></div>
+    <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button><span class="gsep"></span><a class="btn" href="/cycles">Business Cycles</a><a class="btn" href="/dashboards">All dashboards</a></div>
+  </div>
+  <div id="head"></div>
+  <div class="tiles" id="tiles"></div>
+  <div id="app"><p class="msg">Loading the reports…</p></div>
+  <footer>Cyclicality is measured from reported revenue and operating margins and from index prices built with today's members. Only companies listed today are covered, statement data starts around 2009, and the score is relative to the other sectors and themes on file. Research, not investment advice.</footer>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const BASE = (Q.get('data') || 'https://raw.githubusercontent.com/Foresthill21/M-M-website-landing-page/patterns-data/') + 'reports/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg = (x, d) => x == null ? '' : `<span class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x > 0 ? '+' : ''}${x.toFixed(d == null ? 1 : d)}%</span>`;
+const TIERS = [['deep', 'Deep cyclical'], ['cyc', 'Cyclical'], ['mild', 'Mildly cyclical'], ['def', 'Defensive']];
+const tierName = k => (TIERS.find(t => t[0] === k) || [0, 'Not scored'])[1];
+const tierTag = k => k ? `<span class="tier t-${k}">${tierName(k)}</span>` : '<span class="mini">not scored</span>';
+const SNAME = {early: 'early recovery', expansion: 'expansion', late: 'late cycle', contraction: 'contraction', bottoming: 'bottoming', mixed: 'mixed'};
+const SORD = ['early', 'expansion', 'late', 'contraction', 'bottoming', 'mixed'];
+const stageTag = k => k ? `<span class="stage st-${k}">${SNAME[k] || k}</span>` : '';
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const edName = e => e ? MON[+e.slice(5) - 1] + ' ' + e.slice(0, 4) : '';
+let IDX = null, ED = null; const CACHE = new Map();
+const S = {ed: Q.get('ed'), u: Q.get('u'), shut: new Set(), show: 'Sectors', tier: 'All', sorts: {r: {k: 'score', d: -1}, co: {k: 'corr', d: -1}, m: {k: 'ord', d: 1}, h: {k: 'ed', d: -1}}};
+const IDS = ['rank', 'chart', 'changes', 'editions', 'method', 'summary', 'measures', 'growth', 'price', 'slow', 'calls', 'companies', 'record'];
+const arrow = (t, k) => { const o = S.sorts[t]; return o && o.k === k ? ` <span class="ar">${o.d < 0 ? '\u2193' : '\u2191'}</span>` : ''; };
+const TH = (t, k, label, cls) => `<th data-t="${t}" data-s="${k}" class="${cls || ''}" tabindex="0" role="button" title="Sort by this column">${label}${arrow(t, k)}</th>`;
+const cmp = (x, y, d) => (x == null) - (y == null) || (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
+const mSort = (t, opts) => `<select class="msort" data-t="${t}" aria-label="Sort by">${opts.map(([k, l]) => `<option value="${k}"${S.sorts[t].k === k ? ' selected' : ''}>Sort: ${esc(l)}</option>`).join('')}</select>`;
+const ASC = new Set(['name', 'sector', 'sym', 'ord', 'label', 'cname']);
+function setSort(t, k) { const o = S.sorts[t]; if (o && o.k === k) o.d = -o.d; else S.sorts[t] = {k, d: ASC.has(k) ? 1 : -1}; }
+function sec(id, kick, title, sub, chips, body, png) {
+  return `<section class="sec${S.shut.has(id) ? ' shut' : ''}" id="s-${id}"><div class="sh"><div><div class="kick">${kick}</div><h2>${esc(title)}</h2><p>${sub}</p></div>`
+    + `<div class="acts">${png ? `<button class="btn" data-png="${png}">&darr; PNG</button>` : ''}<button class="btn" data-tog="${id}">${S.shut.has(id) ? 'Show' : 'Hide'}</button></div></div>`
+    + `<div class="sb">${chips || ''}${body}</div></section>`;
+}
+function chipRow(label, key, opts) {
+  return `<div class="row" style="margin-bottom:8px"><span class="lab">${label}</span>${opts.map(o => `<button class="chip" data-k="${key}" data-v="${esc(o)}" aria-pressed="${S[key] === o}">${esc(o)}</button>`).join('')}</div>`;
+}
+const bar = p => p == null ? '' : `<span class="bar" title="Higher than ${p.toFixed(0)}% of the other sectors and themes"><i style="width:${Math.max(2, p)}%"></i></span>`;
+const unitOf = key => ED && (ED.units.find(u => u.key === key) || ED.units.find(u => u.key.startsWith(key + '-')));
+const href = (key, ed) => '?' + [key ? 'u=' + encodeURIComponent(key) : '', ed && IDX && ed !== IDX.editions[IDX.editions.length - 1].edition ? 'ed=' + ed : '', Q.get('data') ? 'data=' + encodeURIComponent(Q.get('data')) : ''].filter(Boolean).join('&');
+const ulink = (u, txt) => `<a class="ul" href="${href(u.key, S.ed)}" data-u="${esc(u.key)}">${txt || `<b>${esc(u.name)}</b>`}</a>`;
+const fmt = (v, unit) => v == null ? '' : unit === '%' ? v.toFixed(1) + '%' : unit === 'x' ? v.toFixed(2) + 'x' : v.toFixed(1) + ' pts';
+
+// ---------------------------------------------------------------- the index (all reports of one edition)
+function rankSection() {
+  const sectors = S.show === 'Sectors';
+  let rows = ED.units.filter(u => S.show === 'All' || sectors === (u.kind === 'group')).filter(u => S.tier === 'All' || tierName(u.tier) === S.tier);
+  const so = S.sorts.r, m = (u, k) => u.measures[k];
+  const val = {name: u => u.name, sector: u => u.sector, score: u => u.score, tier: u => u.score, judged: u => -TIERS.findIndex(t => t[0] === u.tier_judged), stage: u => -SORD.indexOf(u.stage_rule) * 100 + u.quarters_in_stage,
+    call: u => u.stage_call ? -SORD.indexOf(u.stage_call) : null, growth: u => u.growth_now, vol: u => m(u, 'vol'), neg: u => m(u, 'neg_share'), beta: u => m(u, 'rev_beta'), dd: u => m(u, 'max_dd'),
+    chg: u => u.changes && u.changes.prev.score != null && u.score != null ? u.score - u.changes.prev.score : null}[so.k];
+  rows.sort((a, b) => cmp(val(a), val(b), so.d) || cmp(b.score, a.score, 1) || a.name.localeCompare(b.name));
+  const hasPrev = !!ED.previous;
+  const body = rows.map(u => { const mm = u.measures, d = u.changes && u.changes.prev.score != null && u.score != null ? u.score - u.changes.prev.score : null;
+    return `<tr><td class="ttl">${ulink(u)}${u.kind === 'theme' ? `<br><span class="tk">${esc(u.sector)}</span>` : ''}</td>`
+      + `<td data-l="Cyclicality score"><span class="scr">${u.score == null ? '' : u.score.toFixed(0)}</span>${u.rank ? ` <span class="delta">#${u.rank}</span>` : ''}${bar(u.score)}</td>`
+      + `<td data-l="Measured">${tierTag(u.tier)}</td><td data-l="By judgement">${tierTag(u.tier_judged)}</td>`
+      + `<td data-l="Stage by the rule">${stageTag(u.stage_rule)} <span class="delta">${u.quarters_in_stage}q</span></td><td data-l="Analysts’ call"${u.stage_call ? '' : ' class="hid"'}>${stageTag(u.stage_call)}</td>`
+      + `<td class="n" data-l="Revenue growth now">${sg(u.growth_now)}</td><td class="n" data-l="Growth volatility">${fmt(mm.vol, 'pts')}</td><td class="n" data-l="Quarters with falling revenue">${fmt(mm.neg_share, '%')}</td>`
+      + `<td class="n" data-l="Sensitivity to market growth">${fmt(mm.rev_beta, 'x')}</td><td class="n${mm.max_dd == null ? ' hid' : ''}" data-l="Largest index fall">${mm.max_dd == null ? '' : '-' + mm.max_dd.toFixed(0) + '%'}</td>`
+      + (hasPrev ? `<td class="n${d ? '' : ' hid'}" data-l="Score change">${d ? (d > 0 ? '+' : '') + d.toFixed(0) : ''}</td>` : '') + '</tr>'; }).join('');
+  const cols = [['name', sectors ? 'Sector' : 'Sector / theme'], ['score', 'Cyclicality score'], ['tier', 'Measured'], ['judged', 'By judgement'], ['stage', 'Stage by the rule'], ['call', 'Analysts’ call'], ['growth', 'Revenue growth now'], ['vol', 'Growth volatil­ity'], ['neg', 'Quarters with falling revenue'], ['beta', 'Sensi­tivity to market growth'], ['dd', 'Max index fall']].concat(hasPrev ? [['chg', 'Score move']] : []);
+  const w = hasPrev ? [12.5, 9.5, 9.5, 9.5, 11, 9, 7, 7.5, 7.5, 7, 5, 5] : [14, 10.5, 10, 10, 11.5, 9, 7.5, 8, 7.5, 7, 5];
+  const NUM = new Set(['growth', 'vol', 'neg', 'beta', 'dd', 'chg']);
+  return sec('rank', 'All reports', `How cyclical each ${sectors ? 'sector' : S.show === 'Themes' ? 'theme' : 'sector and theme'} measures, ${edName(ED.edition)}`,
+    `The score runs from 0 (steadiest) to 100 (most cyclical). It ranks each sector and theme against all ${ED.scored} on file across seven measures of how far revenue, margins and the index price swing. “Measured” splits that ranking into four equal bands; “By judgement” is the rating used on the Business Cycles page, from what drives the sector’s sales. Click a name to open its report, or a column heading to sort.`,
+    chipRow('Show', 'show', ['Sectors', 'Themes', 'All']) + chipRow('Measured as', 'tier', ['All'].concat(TIERS.map(t => t[1]))) + `<div class="row" style="margin-bottom:8px">${mSort('r', cols)}</div>`,
+    `<div class="tw"><table class="grid fit"><colgroup>${w.map(x => `<col style="width:${x}%">`).join('')}</colgroup><thead><tr>${cols.map(([k, l]) => TH('r', k, l, NUM.has(k) ? 'n' : '')).join('')}</tr></thead><tbody>${body}</tbody></table></div>`
+    + (rows.length ? '' : '<p class="msg">Nothing matches these filters.</p>'));
+}
+function scoreChart() {
+  const g = ED.units.filter(u => u.kind === 'group' && u.score != null).sort((a, b) => b.score - a.score); if (!g.length) return '';
+  const rowH = 24, L = 250, R = 60, Wd = 960, H = g.length * rowH + 40, X = v => L + v / 100 * (Wd - L - R);
+  const col = {deep: 'var(--mm-down)', cyc: 'var(--mm-acc)', mild: 'var(--mm-dim)', def: 'var(--mm-up)'};
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="scorechart" class="chart" font-family="Figtree, system-ui, sans-serif">`;
+  [25, 50, 75].forEach(v => o += `<line x1="${X(v)}" x2="${X(v)}" y1="4" y2="${H - 34}" stroke="var(--mm-line)" stroke-dasharray="3 4"/>`);
+  g.forEach((u, i) => { const y = 6 + i * rowH;
+    o += `<text x="${L - 10}" y="${y + 13}" text-anchor="end" font-size="12.5" fill="var(--mm-text)">${esc(u.name)}</text><rect x="${L}" y="${y + 2}" width="${Math.max(X(u.score) - L, 1)}" height="${rowH - 8}" rx="3" fill="${col[u.tier]}"/>`
+      + `<text x="${X(u.score) + 7}" y="${y + 13}" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${u.score.toFixed(0)}</text>`; });
+  const ly = H - 10; let lx = L;
+  o += '<g font-size="12" fill="var(--mm-dim)">';
+  TIERS.forEach(([k, n]) => { o += `<rect x="${lx}" y="${ly - 10}" width="12" height="12" rx="2" fill="${col[k]}"/><text x="${lx + 18}" y="${ly}">${n}</text>`; lx += 34 + n.length * 7; });
+  return o + '</g></svg>';
+}
+function indexView() {
+  const out = [rankSection()];
+  out.push(sec('chart', 'Sectors compared', 'Cyclicality score by sector', `Each bar is a sector’s score in the ${edName(ED.edition)} edition; the colour is the band it measures in. The score is relative: it says which sectors swing more than others, not how large the swings are.`, '', scoreChart(), 'scorechart'));
+  if (ED.previous) {
+    const ch = ED.units.filter(u => u.changes && u.changes.items.length);
+    out.push(sec('changes', 'Since the last edition', `What changed since ${edName(ED.previous)}`, `${ch.length} of ${ED.units.length} reports changed in a way worth noting: a stage or band move, a score change of 3 or more, or growth moving by a point or more.`, '',
+      ch.length ? `<div class="tw"><table class="fit"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th>Sector / theme</th><th>Change</th></tr></thead><tbody>${ch.map(u => `<tr><td class="ttl">${ulink(u)}</td><td class="blk" data-l="Change">${u.changes.items.map(esc).join(' ')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="msg">No notable changes.</p>'));
+  }
+  out.push(editionsSection(null));
+  out.push(sec('method', 'Read this first', 'How cyclicality is measured and where the measure is weak', 'The same method and limits apply to every report.', '',
+    `<div class="tw"><table class="fit"><colgroup><col style="width:26%"><col style="width:12%"><col style="width:62%"></colgroup><thead><tr><th>Measure</th><th>Counts toward</th><th>What it is</th></tr></thead><tbody>${ED.measures.map(m => `<tr><td class="ttl"><b>${esc(m.label)}</b></td><td data-l="Counts toward">${m.group === 'rev' ? 'Revenue side' : 'Price side'}</td><td class="blk" data-l="What it is">${esc(m.what)}</td></tr>`).join('')}</tbody></table></div>`
+    + `<ul class="xc"><li>Each measure is ranked against every sector and theme on file (0 = lowest, 100 = highest). The revenue-side ranks are averaged and count for ${Math.round(ED.weights.revenue * 100)}% of the score; the price-side ranks count for ${Math.round(ED.weights.price * 100)}%. A unit with no index price is scored on revenue alone.</li><li>The stage “by the rule” compares growth with the unit’s own 10-year norm and asks whether it rose over the last two quarters. The analysts’ call is a written judgement and is only refreshed when the analysts are run.</li><li>An edition is made once a month from the numbers on file that evening and is not changed afterwards.</li>${(ED.limits || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`));
+  return out.join('');
+}
+function editionsSection(u) {
+  const so = S.sorts.h;
+  let rows = IDX.editions.map(e => { const s = u && e.summary ? e.summary[u.key] : null; return {e, s, ed: e.edition, score: s ? s[0] : null, growth: s ? s[4] : null}; });
+  rows.sort((a, b) => cmp(a[so.k], b[so.k], so.d));
+  if (!u) return sec('editions', 'Historical record', 'Every edition on file', `${IDX.editions.length} monthly edition${IDX.editions.length === 1 ? '' : 's'} so far. Open any of them to read the reports exactly as they stood that month.`, '',
+    `<div class="tw"><table class="fit"><colgroup><col style="width:28%"><col style="width:28%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr>${TH('h', 'ed', 'Edition')}<th>Made</th><th>Latest quarter in the data</th><th class="n">Reports</th></tr></thead><tbody>${rows.map(r => `<tr><td class="ttl"><a class="ul" href="${href(null, r.ed)}" data-ed="${r.ed}"><b>${edName(r.ed)}</b></a>${r.ed === S.ed ? ' <span class="delta">showing</span>' : ''}</td><td data-l="Made">${esc((r.e.made || '').replace('T', ' ').slice(0, 16))}</td><td data-l="Latest quarter">${esc(r.e.latest_quarter || '')}</td><td class="n" data-l="Reports">${r.e.units}</td></tr>`).join('')}</tbody></table></div>`);
+  return sec('record', 'Historical record', `${u.name} in every edition`, 'How this report has read month by month. Open an edition to see the full report as it stood then.', '',
+    `<div class="tw"><table class="fit"><colgroup><col style="width:20%"><col style="width:13%"><col style="width:10%"><col style="width:17%"><col style="width:14%"><col style="width:14%"><col style="width:12%"></colgroup><thead><tr>${TH('h', 'ed', 'Edition')}${TH('h', 'score', 'Score', 'n')}<th class="n">Rank</th><th>Measured</th><th>Stage by the rule</th><th>Analysts’ call</th>${TH('h', 'growth', 'Revenue growth', 'n')}</tr></thead><tbody>${rows.map(r => { const s = r.s;
+      return `<tr><td class="ttl"><a class="ul" href="${href(u.key, r.ed)}" data-ed="${r.ed}"><b>${edName(r.ed)}</b></a>${r.ed === S.ed ? ' <span class="delta">showing</span>' : ''}</td>` + (s ? `<td class="n" data-l="Score">${s[0] == null ? '' : s[0].toFixed(0)}</td><td class="n" data-l="Rank">${s[5] || ''}</td><td data-l="Measured">${tierTag(s[1])}</td><td data-l="Stage by the rule">${stageTag(s[2])}</td><td data-l="Analysts’ call"${s[3] ? '' : ' class="hid"'}>${stageTag(s[3])}</td><td class="n" data-l="Revenue growth">${sg(s[4])}</td>` : '<td colspan="6" class="mini" data-l="">not in this edition</td>') + '</tr>'; }).join('')}</tbody></table></div>`);
+}
+
+// ---------------------------------------------------------------- one report
+const SCOL = {early: 'var(--mm-up)', expansion: 'var(--mm-up)', late: 'var(--mm-acc)', contraction: 'var(--mm-down)'};
+function growthChart(u) {
+  const s = u.series, n = s.length; if (n < 4) return '';
+  const mk = {}; ED.market.series.forEach(x => mk[x.q] = x.growth);
+  const Wd = 960, H = 380, L = 52, R = 70, T = 12, B = 64, vals = s.map(x => x.growth).concat(s.map(x => mk[x.q]).filter(v => v != null));
+  let lo = Math.min(0, ...vals), hi = Math.max(...vals); const padv = (hi - lo) * 0.06; lo -= padv; hi += padv;
+  const X = i => L + (i + 0.5) * (Wd - L - R) / n, Y = v => T + (hi - v) / (hi - lo) * (H - T - B), bw = (Wd - L - R) / n;
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="growthchart" class="chart" font-family="Figtree, system-ui, sans-serif">`;
+  s.forEach((x, i) => { const k = (u.stages || [])[i]; if (k) o += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${T}" width="${(bw + 0.4).toFixed(1)}" height="${H - T - B}" fill="${SCOL[k]}" opacity="${k === 'early' ? 0.07 : 0.16}"/>`; });
+  const step = (hi - lo) > 0.6 ? 0.2 : (hi - lo) > 0.25 ? 0.1 : 0.05;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) o += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mm-line)" stroke-width="${Math.abs(v) < 1e-9 ? 1.4 : 0.6}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11.5" fill="var(--mm-dim)" font-family="DM Mono, monospace">${Math.round(v * 100)}%</text>`;
+  s.forEach((x, i) => { if (x.q.endsWith('Q1') && (n < 44 || +x.q.slice(0, 4) % 2 === 0)) o += `<text x="${X(i)}" y="${H - B + 16}" text-anchor="middle" font-size="11.5" fill="var(--mm-dim)" font-family="DM Mono, monospace">${x.q.slice(0, 4)}</text>`; });
+  const norm = u.measures.norm == null ? null : u.measures.norm / 100;
+  if (norm != null) o += `<line x1="${L}" x2="${Wd - R}" y1="${Y(norm)}" y2="${Y(norm)}" stroke="var(--mm-text)" stroke-width="1.2" stroke-dasharray="5 5"/>`;
+  const line = (f, col, wd) => { let d = '', pen = false; s.forEach((x, i) => { const v = f(x); if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); pen = true; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linejoin="round"/>`; };
+  o += line(x => mk[x.q], 'var(--mm-dim)', 1.6) + line(x => x.growth, 'var(--mm-acc)', 2.4);
+  const lu = s[n - 1].growth, lm = mk[s[n - 1].q]; let yu = Y(lu) + 4, ym = lm == null ? null : Y(lm) + 4;
+  if (ym != null && Math.abs(yu - ym) < 14) { if (yu <= ym) ym = yu + 14; else yu = ym + 14; }
+  o += `<circle cx="${X(n - 1)}" cy="${Y(lu)}" r="3.2" fill="var(--mm-acc)"/><text x="${X(n - 1) + 8}" y="${yu}" font-size="12" font-weight="600" fill="var(--mm-acc)" font-family="DM Mono, monospace">${(lu * 100).toFixed(1)}%</text>`;
+  if (lm != null) o += `<text x="${X(n - 1) + 8}" y="${ym}" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${(lm * 100).toFixed(1)}%</text>`;
+  const ly = H - 26, it = [['line', 'var(--mm-acc)', u.name], ['line', 'var(--mm-dim)', 'Whole market'], ['dash', 'var(--mm-text)', 'Its 10-year norm']], it2 = [['var(--mm-up)', 0.3, 'Expansion / early recovery'], ['var(--mm-acc)', 0.3, 'Late cycle'], ['var(--mm-down)', 0.3, 'Contraction']];
+  let lx = L; o += '<g font-size="12" fill="var(--mm-dim)">';
+  it.forEach(([t, c, n2]) => { o += `<line x1="${lx}" x2="${lx + 22}" y1="${ly - 4}" y2="${ly - 4}" stroke="${c}" stroke-width="2.2"${t === 'dash' ? ' stroke-dasharray="5 4"' : ''}/><text x="${lx + 28}" y="${ly}">${esc(n2)}</text>`; lx += 44 + n2.length * 6.6; });
+  lx = L; it2.forEach(([c, op, n2]) => { o += `<rect x="${lx}" y="${ly + 8}" width="14" height="12" fill="${c}" opacity="${op}"/><text x="${lx + 20}" y="${ly + 18}">${n2}</text>`; lx += 36 + n2.length * 6.6; });
+  return o + `<text x="${lx}" y="${ly + 18}">(shading = stage by the rule at the time)</text></g></svg>`;
+}
+function priceChart(u) {
+  if (!u.level || u.level.length < 13) return '';
+  const months = ED.months, i0 = months.indexOf(u.level_from); if (i0 < 0) return '';
+  const a = u.level, b = ED.market.level.slice(i0, i0 + a.length), n = a.length, mn = months.slice(i0, i0 + n);
+  const ra = a.map(v => v == null ? null : 100 * v / a[0]), rb = b.map(v => v == null || b[0] == null ? null : 100 * v / b[0]);
+  const all = ra.concat(rb).filter(v => v != null), lo = Math.log(Math.min(...all) * 0.92), hi = Math.log(Math.max(...all) * 1.08);
+  const Wd = 960, H = 360, L = 52, R = 76, T = 12, B = 46, X = i => L + i * (Wd - L - R) / (n - 1), Y = v => T + (hi - Math.log(v)) / (hi - lo) * (H - T - B);
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="pricechart" class="chart" font-family="Figtree, system-ui, sans-serif">`;
+  const m = u.measures, d0 = mn.indexOf(m.dd_from), d1 = mn.indexOf(m.dd_to);
+  if (d0 >= 0 && d1 > d0) o += `<rect x="${X(d0)}" y="${T}" width="${X(d1) - X(d0)}" height="${H - T - B}" fill="var(--mm-down)" opacity="0.12"/><text x="${(X(d0) + X(d1)) / 2}" y="${T + 14}" text-anchor="middle" font-size="11.5" fill="var(--mm-down)" font-family="DM Mono, monospace">-${m.max_dd.toFixed(0)}%</text>`;
+  [25, 50, 100, 200, 400, 800, 1600, 3200, 6400].filter(v => Math.log(v) > lo && Math.log(v) < hi).forEach(v => o += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mm-line)" stroke-width="${v === 100 ? 1.4 : 0.6}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11.5" fill="var(--mm-dim)" font-family="DM Mono, monospace">${v}</text>`);
+  mn.forEach((x, i) => { if (x.endsWith('-01') && (n < 150 || +x.slice(0, 4) % 2 === 0)) o += `<text x="${X(i)}" y="${H - B + 16}" text-anchor="middle" font-size="11.5" fill="var(--mm-dim)" font-family="DM Mono, monospace">${x.slice(0, 4)}</text>`; });
+  const line = (r, col, wd) => { let d = '', pen = false; r.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); pen = true; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linejoin="round"/>`; };
+  o += line(rb, 'var(--mm-dim)', 1.6) + line(ra, 'var(--mm-acc)', 2.2);
+  const la = ra[n - 1], lb = rb[n - 1]; let ya = Y(la) + 4, yb = lb == null ? null : Y(lb) + 4;
+  if (yb != null && Math.abs(ya - yb) < 14) { if (ya <= yb) yb = ya + 14; else ya = yb + 14; }
+  o += `<text x="${Wd - R + 8}" y="${ya}" font-size="12" font-weight="600" fill="var(--mm-acc)" font-family="DM Mono, monospace">${la.toFixed(0)}</text>` + (lb == null ? '' : `<text x="${Wd - R + 8}" y="${yb}" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${lb.toFixed(0)}</text>`);
+  const ly = H - 8; let lx = L; o += '<g font-size="12" fill="var(--mm-dim)">';
+  [['var(--mm-acc)', u.name + ' index'], ['var(--mm-dim)', 'Equal-weight market']].forEach(([c, n2]) => { o += `<line x1="${lx}" x2="${lx + 22}" y1="${ly - 4}" y2="${ly - 4}" stroke="${c}" stroke-width="2.2"/><text x="${lx + 28}" y="${ly}">${esc(n2)}</text>`; lx += 44 + n2.length * 6.6; });
+  return o + `<rect x="${lx}" y="${ly - 10}" width="14" height="12" fill="var(--mm-down)" opacity="0.3"/><text x="${lx + 20}" y="${ly}">Largest fall of the last 10 years</text></g></svg>`;
+}
+function reportView(u) {
+  const m = u.measures, t = u.text || {}, out = [];
+  const kind = u.kind === 'group' ? 'sector' : 'theme';
+  out.push(sec('summary', `${edName(ED.edition)} report`, u.score == null ? `${u.name}: not enough history to score` : `${u.name} measures as ${tierName(u.tier).toLowerCase()} and is in ${SNAME[u.stage_call || u.stage_rule]}`,
+    `Built from ${u.companies} companies reporting, through ${esc(u.latest_quarter)}.${u.judged_why ? ' What drives it: ' + esc(u.judged_why.charAt(0).toLowerCase() + u.judged_why.slice(1)) + '.' : ''}`, '',
+    `<div class="rtxt">${['summary', 'drivers'].filter(k => t[k]).map(k => `<p>${esc(t[k])}</p>`).join('')}${u.changes && u.changes.items.length ? `<p><b>Since ${edName(u.changes.since)}:</b> ${u.changes.items.map(esc).join(' ')}</p>` : u.changes ? `<p class="mini" style="white-space:normal">No notable change since ${edName(u.changes.since)}.</p>` : ''}</div>`));
+  if (u.score != null) {
+    const so = S.sorts.m, extra = [['Growth range, pandemic left out', m.swing == null ? '' : m.swing.toFixed(1) + ' pts', 'Highest minus lowest growth over the 10 years. With the pandemic quarters: ' + (m.swing_all == null ? 'n/a' : m.swing_all.toFixed(1) + ' pts') + '.'],
+      ['Worst and best quarter', `${m.worst.toFixed(1)}% / ${m.best.toFixed(1)}%`, `${m.worst_q} and ${m.best_q}. Its 10-year norm is ${m.norm.toFixed(1)}%.`],
+      ['Fewest companies still growing', m.breadth_low == null ? '' : m.breadth_low.toFixed(0) + '%', m.breadth_low_q ? 'In ' + m.breadth_low_q + '.' : ''],
+      ['Slowdowns below its own norm', m.slowdowns == null ? '' : String(m.slowdowns), m.slowdown_len == null ? '' : `Lasting ${m.slowdown_len.toFixed(1)} quarters on average.`],
+      ['Tracks the whole market’s growth', m.rev_corr == null ? '' : m.rev_corr.toFixed(2), 'Correlation of its revenue growth with the whole market’s (1 = moves together, 0 = unrelated).'],
+      ['Index volatility, yearly', m.price_vol == null ? '' : m.price_vol.toFixed(0) + '%', m.price_months ? `From ${m.price_months} monthly moves.` : ''],
+      ['Fall in the 2022 sell-off', m.fall_2022 == null ? '' : m.fall_2022 < 3 ? 'held its level' : '-' + m.fall_2022.toFixed(0) + '%', 'High of late 2021 to the low of 2022, month-end levels.']].filter(r => r[1] !== '');
+    let parts = u.parts.map((p, i) => ({...p, ord: i})); parts.sort((a, b) => cmp(so.k === 'label' ? a.label : a[so.k], so.k === 'label' ? b.label : b[so.k], so.d));
+    out.push(sec('measures', 'How cyclical', `Cyclicality score ${u.score.toFixed(0)} of 100, ${u.rank}${['th', 'st', 'nd', 'rd'][u.rank % 100 > 10 && u.rank % 100 < 14 ? 0 : Math.min(u.rank % 10, 4) % 4]} of ${ED.scored}`,
+      `The seven measures behind the score, each ranked against every other sector and theme (the bar: further right = more cyclical than the rest). Revenue side ${u.score_rev == null ? 'n/a' : u.score_rev.toFixed(0)}, price side ${u.score_price == null ? 'n/a' : u.score_price.toFixed(0)}.`,
+      `<div class="row" style="margin-bottom:8px">${mSort('m', [['ord', 'standard order'], ['label', 'measure'], ['value', 'value'], ['pct', 'rank']])}</div>`,
+      `<div class="rtxt">${['revenue', 'price'].filter(k => t[k]).map(k => `<p>${esc(t[k])}</p>`).join('')}</div>`
+      + `<div class="tw"><table class="fit"><colgroup><col style="width:27%"><col style="width:11%"><col style="width:20%"><col style="width:42%"></colgroup><thead><tr>${TH('m', 'label', 'Measure')}${TH('m', 'value', 'Value', 'n')}${TH('m', 'pct', 'Rank against the rest')}<th>What it means</th></tr></thead><tbody>`
+      + parts.map(p => `<tr><td class="ttl"><b>${esc(p.label)}</b></td><td class="n" data-l="Value">${p.value == null ? 'n/a' : (p.key === 'max_dd' ? '-' : '') + fmt(p.value, p.unit)}</td><td data-l="Rank against the rest">${p.pct == null ? '<span class="mini">no data</span>' : `<span class="delta">${p.pct.toFixed(0)} of 100</span>${bar(p.pct)}`}</td><td class="blk" data-l="What it means">${esc(p.what)}</td></tr>`).join('')
+      + `</tbody></table></div><div class="tw" style="margin-top:14px"><table class="fit"><colgroup><col style="width:27%"><col style="width:16%"><col style="width:57%"></colgroup><thead><tr><th>Also worth knowing (not in the score)</th><th class="n">Value</th><th>Detail</th></tr></thead><tbody>${extra.map(r => `<tr><td class="ttl"><b>${esc(r[0])}</b></td><td class="n" data-l="Value">${esc(r[1])}</td><td class="blk${r[2] ? '' : ' hid'}" data-l="Detail">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`));
+  }
+  out.push(sec('growth', 'Revenue cycle', `${u.name}: revenue growth, ${u.series[0].q} to ${u.series[u.series.length - 1].q}`,
+    `Median year-over-year revenue growth of the ${kind}’s companies each quarter, against the whole market. Latest ${(u.series[u.series.length - 1].growth * 100).toFixed(1)}%${m.norm == null ? '' : ` against a 10-year norm of ${m.norm.toFixed(1)}%`}; ${SNAME[u.stage_rule]} by the rule for ${u.quarters_in_stage} quarter${u.quarters_in_stage === 1 ? '' : 's'}.`, '', growthChart(u), 'growthchart'));
+  const pc = priceChart(u);
+  if (pc) out.push(sec('price', 'Share prices', `${u.name}: index against the market since ${u.level_from.slice(0, 4)}`,
+    `Both lines start at 100 in ${u.level_from} (log scale, month-end). The index is equal-weight and uses today’s members throughout.${m.price_beta == null ? '' : ` It has moved ${m.price_beta.toFixed(2)}% per 1% market move over the last 10 years.`}`, '', pc, 'pricechart'));
+  if ((u.slowdowns || []).length || m.time_in) {
+    const ti = m.time_in || {};
+    out.push(sec('slow', 'Past slowdowns', `${(u.slowdowns || []).length} slowdown${(u.slowdowns || []).length === 1 ? '' : 's'} in the last 10 years`,
+      `A slowdown is two or more quarters in a row with growth below the ${kind}’s own norm. Time spent in each stage by the rule: ${['expansion', 'late', 'contraction', 'early'].filter(k => ti[k] != null).map(k => `${SNAME[k]} ${ti[k].toFixed(0)}%`).join(', ')}.`, '',
+      (u.slowdowns || []).length ? `<div class="tw"><table class="fit"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:20%"><col style="width:30%"></colgroup><thead><tr><th>From</th><th>To</th><th class="n">Quarters</th><th class="n">Lowest growth</th></tr></thead><tbody>${u.slowdowns.map(x => `<tr><td class="ttl"><b>${esc(x.from)}</b></td><td data-l="To">${x.open ? 'still running' : esc(x.to)}</td><td class="n" data-l="Quarters">${x.n}</td><td class="n" data-l="Lowest growth">${sg(x.low * 100)} <span class="delta">${esc(x.low_q)}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="msg">None.</p>'));
+  }
+  if ((u.calls || []).length)
+    out.push(sec('calls', 'Analysts’ view', `Where the analysts place ${u.kind === 'group' ? 'the cycles inside ' : ''}${u.name}`, `Written ${esc((ED.calls_written || '').slice(0, 10))} from the same filings data. This part is only refreshed when the analysts are run.`, '',
+      u.calls.map(c => `<div class="call"><h3>${esc(c.cycle)} ${stageTag(String(c.stage || '').toLowerCase().startsWith('early') ? 'early' : String(c.stage || '').toLowerCase().startsWith('late') ? 'late' : SORD.find(k => String(c.stage || '').toLowerCase().startsWith(k)) || 'mixed')}${c.confidence ? `<span class="mini">${esc(c.confidence)} confidence</span>` : ''}</h3><p>${esc(c.why || '')}</p>${c.evidence ? `<p class="evd">${esc(c.evidence)}</p>` : ''}${c.watch ? `<p><b>What would change the view:</b> ${esc(c.watch)}</p>` : ''}</div>`).join('')));
+  const cos = (u.most_sensitive || []).map(x => ({...x, side: 'with'})).concat((u.moves_against_it || []).map(x => ({...x, side: 'against'})));
+  if (cos.length) { const so = S.sorts.co, key = {sym: x => x.symbol, cname: x => x.name || '', corr: x => x.corr, swing: x => x.swing, lg: x => x.latest_growth, q: x => x.quarters}[so.k];
+    cos.sort((a, b) => cmp(key(a), key(b), so.d));
+    out.push(sec('companies', 'Companies', `Which companies swing most with ${u.name}`, `How closely each company’s revenue growth has tracked the ${kind}’s, and how many points it moves per point of ${kind} growth. The last rows are the companies that have moved against it.`,
+      `<div class="row" style="margin-bottom:8px">${mSort('co', [['corr', 'tracks it most'], ['swing', 'swing'], ['lg', 'latest growth'], ['sym', 'ticker'], ['cname', 'name']])}</div>`,
+      `<div class="tw"><table class="fit"><colgroup><col style="width:12%"><col style="width:36%"><col style="width:13%"><col style="width:13%"><col style="width:14%"><col style="width:12%"></colgroup><thead><tr>${TH('co', 'sym', 'Ticker')}${TH('co', 'cname', 'Company')}${TH('co', 'corr', 'Tracks it', 'n')}${TH('co', 'swing', 'Swing', 'n')}${TH('co', 'lg', 'Latest growth', 'n')}${TH('co', 'q', 'Quarters', 'n')}</tr></thead><tbody>${cos.map(x => `<tr><td class="ttl"><b>${esc(x.symbol)}</b></td><td data-l="Company"${x.name ? '' : ' class="hid"'}>${esc(x.name || '')}</td><td class="n" data-l="Tracks it">${x.corr.toFixed(2)}</td><td class="n" data-l="Swing">${x.swing.toFixed(1)}x</td><td class="n" data-l="Latest growth">${sg(x.latest_growth == null ? null : x.latest_growth * 100)}</td><td class="n" data-l="Quarters">${x.quarters}</td></tr>`).join('')}</tbody></table></div>`)); }
+  out.push(editionsSection(u));
+  return out.join('');
+}
+function render() {
+  if (!IDX) { $('#app').innerHTML = '<p class="msg">No reports have been published yet.</p>'; $('#stamp').textContent = 'Not published yet'; return; }
+  $('#edRow').innerHTML = '<span class="lab">Edition</span>' + IDX.editions.slice().reverse().map(e => `<button class="chip" data-ed="${e.edition}" aria-pressed="${e.edition === S.ed}">${edName(e.edition)}</button>`).join('');
+  if (!ED) { $('#app').innerHTML = '<p class="msg">Loading the edition…</p>'; return; }
+  const u = S.u ? unitOf(S.u) : null;
+  $('#stamp').textContent = `${edName(ED.edition)} edition · made ${(ED.made || '').replace('T', ' ').slice(0, 16)} ET · filings data through ${ED.latest_quarter} · ${IDX.editions.length} edition${IDX.editions.length === 1 ? '' : 's'} on file`;
+  if (u) {
+    const grp = k => ED.units.filter(x => x.kind === k).sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.key)}"${x.key === u.key ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+    $('#head').innerHTML = `<div class="hd"><h2>${esc(u.name)}</h2>${u.kind === 'theme' ? `<span class="mini">theme in ${esc(u.sector)}</span>` : '<span class="mini">sector</span>'}${tierTag(u.tier)}${stageTag(u.stage_call || u.stage_rule)}</div>`
+      + `<div class="row" style="margin-top:12px"><a class="btn" href="${href(null, S.ed)}" data-u="">&larr; All reports</a><select class="pick" id="pick" aria-label="Open another report"><optgroup label="Sectors">${grp('group')}</optgroup><optgroup label="Themes">${grp('theme')}</optgroup></select></div>`;
+    $('#tiles').innerHTML = [[u.score == null ? 'n/a' : u.score.toFixed(0), 'cyclicality score'], [u.rank ? '#' + u.rank : 'n/a', `of ${ED.scored} by cyclicality`], [(u.growth_now > 0 ? '+' : '') + u.growth_now.toFixed(1) + '%', 'revenue growth now'], [u.measures.norm == null ? 'n/a' : u.measures.norm.toFixed(1) + '%', 'its 10-year norm'], [u.quarters_in_stage, `quarters in ${SNAME[u.stage_rule]} (rule)`], [u.companies, 'companies reporting']].map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
+    $('#app').innerHTML = reportView(u);
+    document.title = `${u.name} — Cycle Reports — Machines & Money`;
+  } else {
+    const cnt = {}; ED.units.forEach(x => { if (x.tier) cnt[x.tier] = (cnt[x.tier] || 0) + 1; });
+    $('#head').innerHTML = S.u ? `<p class="msg" style="text-align:center">That report is not in the ${edName(ED.edition)} edition.</p>` : '';
+    $('#tiles').innerHTML = `<div class="tile"><b>${ED.units.length}</b><span>reports this edition</span></div><div class="tile"><b>${ED.units.filter(x => x.kind === 'group').length}</b><span>sectors</span></div><div class="tile"><b>${ED.units.filter(x => x.kind === 'theme').length}</b><span>themes</span></div>` + TIERS.map(([k, n]) => `<div class="tile"><b>${cnt[k] || 0}</b><span>${n.toLowerCase()}</span></div>`).join('') + `<div class="tile"><b>${IDX.editions.length}</b><span>edition${IDX.editions.length === 1 ? '' : 's'} on file</span></div>`;
+    $('#app').innerHTML = indexView();
+    document.title = 'Cycle Reports — Machines & Money';
+  }
+}
+function png(id) {
+  const svg = document.getElementById(id); if (!svg) return;
+  const s = svg.closest('section'), title = s.querySelector('h2').textContent, sub = s.querySelector('.sh p').textContent;
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  const vb = svg.viewBox.baseVal, W0 = 1200, pad = 36, k = (W0 - 2 * pad) / vb.width;
+  const xml = new XMLSerializer().serializeToString(svg).replace(/var\((--mm-[a-z0-9]+)\)/g, (m, n) => v(n));
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = '15px Figtree, sans-serif';
+    const wrap = (txt, font) => { x.font = font; const lines = []; let cur = ''; txt.split(' ').forEach(w => { if (cur && x.measureText(cur + ' ' + w).width > W0 - 2 * pad) { lines.push(cur); cur = w; } else cur = (cur ? cur + ' ' : '') + w; }); lines.push(cur); return lines; };
+    const tl = wrap(title, '700 26px Figtree, sans-serif'), lines = wrap(sub, '15px Figtree, sans-serif');
+    const top = pad + tl.length * 32 + 6 + lines.length * 22 + 14; c.width = W0 * 2; c.height = (top + vb.height * k + pad) * 2; x.scale(2, 2);
+    x.fillStyle = v('--mm-bg'); x.fillRect(0, 0, W0, c.height); x.fillStyle = v('--mm-text'); x.font = '700 26px Figtree, sans-serif'; tl.forEach((l, i) => x.fillText(l, pad, pad + 22 + i * 32));
+    x.fillStyle = v('--mm-dim'); x.font = '15px Figtree, sans-serif'; lines.forEach((l, i) => x.fillText(l, pad, pad + tl.length * 32 + 20 + i * 22));
+    x.drawImage(img, pad, top, vb.width * k, vb.height * k);
+    const a = document.createElement('a'); a.download = (title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'chart') + '-' + ED.edition + '.png'; a.href = c.toDataURL('image/png'); a.click(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+const get = f => fetch(BASE + f + '?t=' + Math.floor(Date.now() / 60000)).then(r => r.ok ? r.json() : null).catch(() => null);
+function openEd(ed) {
+  S.ed = ed; ED = CACHE.get(ed) || null; render();
+  if (!ED) get(ed + '.json').then(d => { if (d) CACHE.set(ed, d); if (S.ed === ed) { ED = d; if (!d) { $('#app').innerHTML = '<p class="msg">That edition could not be loaded.</p>'; } else render(); } });
+}
+function go(key, ed, push) {
+  const top = key !== S.u; S.u = key || null;
+  if (push !== false) history.pushState({u: S.u, ed: ed || S.ed}, '', href(S.u, ed || S.ed) || location.pathname);
+  if (ed && ed !== S.ed) openEd(ed); else render();
+  if (top) window.scrollTo({top: 0});
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-u], a[data-ed]');
+  if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); return go(a.dataset.u !== undefined ? a.dataset.u : S.u, a.dataset.ed, true); }
+  const b = e.target.closest('button, th[data-s]'); if (!b) return;
+  if (b.dataset.png) return png(b.dataset.png);
+  if (b.dataset.ed) return go(S.u, b.dataset.ed, true);
+  if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
+  else if (b.dataset.k) S[b.dataset.k] = b.dataset.v;
+  else if (b.dataset.s) setSort(b.dataset.t, b.dataset.s);
+  else if (b.id === 'colAll') IDS.forEach(x => S.shut.add(x));
+  else if (b.id === 'expAll') S.shut.clear();
+  else return;
+  render();
+});
+document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('th[data-s]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSort(t.dataset.t, t.dataset.s); render(); } });
+document.addEventListener('change', e => { const m = e.target.closest && e.target.closest('select.msort'); if (m) { S.sorts[m.dataset.t] = {k: m.value, d: ASC.has(m.value) ? 1 : -1}; render(); }
+  else if (e.target.id === 'pick') go(e.target.value, null, true); });
+window.addEventListener('popstate', () => { const q = new URLSearchParams(location.search), ed = q.get('ed') || IDX.editions[IDX.editions.length - 1].edition; S.u = q.get('u'); if (ed !== S.ed) openEd(ed); else render(); });
+get('index.json').then(ix => { IDX = ix && ix.editions && ix.editions.length ? ix : null; if (!IDX) return render();
+  const eds = IDX.editions.map(e => e.edition); openEd(eds.includes(S.ed) ? S.ed : eds[eds.length - 1]); });
+</script>
+</body></html>

@@ -181,6 +181,7 @@ th[data-s]{cursor:pointer;user-select:none}th[data-s]:hover{color:var(--text)}th
   .why2{min-width:0;max-width:none}
 }
 .cyc .tw{overflow:visible;border:1px solid var(--border);border-radius:8px}table.co{table-layout:fixed;width:100%}table.co td,table.co th{overflow-wrap:anywhere;white-space:normal}table.co th{position:static}
+a.rl{font:500 10.5px var(--mm-mono);color:var(--dim);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}a.rl:hover{color:var(--acc);border-color:var(--acc)}
 a.jump{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim);cursor:pointer}a.jump:hover{color:var(--acc);border-bottom-color:var(--acc)}a.jump:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .cat,.cyc{scroll-margin-top:14px}@keyframes flash{from{box-shadow:0 0 0 3px var(--mm-acc)}to{box-shadow:0 0 0 3px transparent}}.flash{animation:flash 2.2s ease-out 1;border-radius:8px}
 .spark{display:block;width:100%;max-width:96px;height:auto}.msg{color:var(--dim);padding:10px 0}
@@ -192,7 +193,7 @@ a.jump{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim);cu
   <p class="lede">Where each industry is in its cycle, why, and which companies swing most with it. Built from the revenue and margins companies reported in their SEC filings, with the thematic momentum indexes as a cross-check.</p>
   <div class="stamp" id="stamp">Loading…</div>
   <div class="ctl">
-    <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button><span class="gsep"></span><a class="btn" href="/dashboards" style="text-decoration:none">All dashboards</a><a class="btn" href="/research-dashboard" style="text-decoration:none">Research Database</a></div>
+    <div class="row"><span class="lab">Sections</span><button class="btn" id="colAll">Collapse all</button><button class="btn" id="expAll">Expand all</button><span class="gsep"></span><a class="btn" href="/dashboards" style="text-decoration:none">All dashboards</a><a class="btn" href="/cycle-reports" style="text-decoration:none">Cycle Reports</a><a class="btn" href="/research-dashboard" style="text-decoration:none">Research Database</a></div>
   </div>
   <div class="tiles" id="tiles"></div>
   <div id="app"><p class="msg">Loading the cycle data…</p></div>
@@ -319,7 +320,8 @@ function gridSection() {
     const nm = haveCalls ? `<a href="#s-cycles" class="jump" data-jk="${c.kind}" data-jn="${esc(c.name)}" data-jg="${esc(c.group)}" title="Go to the write-up"><b>${esc(c.name)}</b></a>` : `<b>${esc(c.name)}</b>`;
     const pill = agree(c) ? `<span class="here h-${st}" title="${SIXNAME[st]} for ${c.quarters_in_stage} quarter(s) in a row">${qtxt(c.quarters_in_stage)}</span>`
       : `<span class="here h-${st}" title="The analysts call this ${SIXNAME[st].toLowerCase()}. The simple revenue rule reads ${RNAME[rs].toLowerCase()}, ${c.quarters_in_stage} quarter(s) in a row.">call</span><span class="ruleis">rule: ${RSHORT[rs]} ${c.quarters_in_stage}q</span>`;
-    return grp + `<tr><td class="ttl">${nm}${c.kind === 'theme' ? `<br><span class="tk">${esc(c.group)}</span>` : ''}</td>`
+    const rl = ` <a class="rl" href="/cycle-reports?u=${(c.kind === 'group' ? 's-' : 't-') + slug(c.name).replace(/^-+|-+$/g, '')}" title="Open the monthly cyclicality report">report</a>`;
+    return grp + `<tr><td class="ttl">${nm}${rl}${c.kind === 'theme' ? `<br><span class="tk">${esc(c.group)}</span>` : ''}</td>`
       + `<td class="blk" data-l="How cyclical by nature">${so.k === 'tier' && why ? '' : tierTag(tk)}${why ? `<div class="why2">${esc(why)}</div>` : ''}</td>`
       + COLS.map(r => r === st ? `<td class="c" data-l="${SIXNAME[r]}">${pill}</td>` : '<td class="c hid"><span class="nothere">&middot;</span></td>').join('')
       + `<td data-l="Last ${h.length} quarters (rule)"><div class="strip">${h.map((x, i) => `<i class="h-${x.st}${i === h.length - 1 ? ' now' : ''}" title="${esc(x.q)}: ${RNAME[x.st] || 'borderline between two stages'}"></i>`).join('')}</div></td>`
