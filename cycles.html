@@ -185,6 +185,19 @@ a.rl{font:500 10.5px var(--mm-mono);color:var(--dim);text-decoration:none;border
 a.jump{color:inherit;text-decoration:none;border-bottom:1px dotted var(--dim);cursor:pointer}a.jump:hover{color:var(--acc);border-bottom-color:var(--acc)}a.jump:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .cat,.cyc{scroll-margin-top:14px}@keyframes flash{from{box-shadow:0 0 0 3px var(--mm-acc)}to{box-shadow:0 0 0 3px transparent}}.flash{animation:flash 2.2s ease-out 1;border-radius:8px}
 .spark{display:block;width:100%;max-width:96px;height:auto}.msg{color:var(--dim);padding:10px 0}
+.chip .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.chip[aria-pressed="false"] .sw{opacity:.35}
+.cmap g.u:focus{outline:none}.cmap g.u:hover .tr{stroke-opacity:1;stroke-width:2.4px}.cmap g.u:hover{opacity:1}.cmap g.u:focus-visible circle:last-of-type{stroke:var(--mm-text);stroke-width:2}
+#gsec.msort{display:inline-block}
+.ud{margin-top:14px;border:1px solid var(--mm-line);border-radius:10px;background:var(--mm-panel);padding:14px 16px;scroll-margin:14px}
+.udh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.udh h3{margin:4px 0 0;font:700 19px var(--mm-body);color:var(--mm-text);display:flex;flex-wrap:wrap;align-items:center;gap:8px}.udh h3 .mini{white-space:normal}
+.udg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 28px}
+.ud h4{margin:14px 0 5px;font:600 10.5px var(--mm-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mm-dim)}
+.ud p{margin:0;font-size:14px;line-height:1.55;color:var(--mm-text)}.ud a{color:var(--mm-acc)}
+.udc{display:inline-flex;align-items:center;gap:6px;margin:0 12px 6px 0}
+.stks{display:flex;flex-wrap:wrap;gap:6px}.stk{display:inline-flex;gap:7px;align-items:baseline;border:1px solid var(--mm-line);border-radius:8px;padding:5px 9px;text-decoration:none;font:500 12.5px var(--mm-mono)}.stk b{color:var(--mm-text)}.stk span{color:var(--mm-dim)}.stk:hover{border-color:var(--mm-acc)}
+.udl{display:flex;flex-direction:column;gap:6px;font-size:14px}.udl a{text-decoration:none}.udl a:hover{text-decoration:underline}
+@media(max-width:760px){.udg{grid-template-columns:1fr}}
 </style>
 </head><body>
 <div class="wrap">
@@ -210,8 +223,8 @@ const stKey = s => { s = String(s || '').toLowerCase(); return s.startsWith('ear
 const stName = s => ({early: 'early recovery', late: 'late cycle'}[stKey(s)] || stKey(s));
 const stageTag = s => `<span class="stage st-${stKey(s)}">${esc(stName(s))}</span>`;
 const SN = {HU: 'High upward', BU: 'Building upward', LU: 'Low upward', HD: 'High downward', BD: 'Building downward', LD: 'Low downward', NA: 'Unclassified'};
-let W = null, P = null;
-const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gstage: 'Analysts’ calls', open: new Set(), sorts: {g: {k: 'tier', d: 1}, n: {k: 'growth', d: -1}}};
+let W = null, P = null, R = null;
+const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gstage: 'Analysts’ calls', gview: 'Grid', gtier: new Set(), gtrail: 'On', gsec: 'All', gsel: null, open: new Set(), sorts: {g: {k: 'tier', d: 1}, n: {k: 'growth', d: -1}}};
 const IDS = ['overview', 'grid', 'cycles', 'chart', 'numbers', 'method'];
 
 const slug = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -291,7 +304,115 @@ function judged(c) {               // the analysts' stage for a theme (its cycle
   const top = Object.keys(w).sort((a, b) => w[b] - w[a])[0];
   return w[top] > tot / 2 ? top : 'mixed';
 }
+// ---- Stage map (the "Grid" view): six stage panels; each sector or theme is a dot placed by where its revenue
+// growth sits against its own norm (up/down) and whether that growth is speeding up or slowing (right/left),
+// with a line showing where it has been over the prior eight quarters.
+const TCOL = {deep: '#E5484D', cyc: '#F2A33A', mild: '#3E9BDB', def: '#8A94A6'};
+const SHORT = {'Asset Management & Capital Markets': 'Asset Mgmt', 'Transportation & Logistics': 'Transport', 'Real Estate & Construction': 'Real Estate', 'Chemicals & Packaging': 'Chemicals', 'Healthcare & Biotech': 'Healthcare', 'Media & Entertainment': 'Media', 'Fintech & Payments': 'Fintech', 'Consumer & Leisure': 'Consumer', 'Food & Restaurants': 'Food', 'Security & Defense': 'Defense', 'Networks & Optics': 'Networks', 'Metals & Minerals': 'Metals', 'Retail & Apparel': 'Retail', 'Banks & Lending': 'Banks', 'Business Services': 'Biz Services', 'Power & Nuclear': 'Power', 'Drones & Space': 'Space', 'AI & Compute': 'AI', 'Autos & EVs': 'Autos'};
+const COVER = {"Oil & Gas": {"map": "oil-gas", "mapTitle": "Oil & Gas Landscape", "blurb": "From the wellhead through pipelines, LNG and refineries to power plants, data centers and governments.", "guide": "Oil & gas industry complete guide"}, "Metals & Minerals": {"map": "metals-mining", "mapTitle": "Metals & Mining Landscape", "blurb": "From drills and giant trucks through miners, smelters, steel mills and traders to car makers, central banks and governments.", "guide": "Metals & mining industry complete guide"}, "Autos & EVs": {"map": "autos-evs", "mapTitle": "Autos & EVs Landscape", "blurb": "From lithium, batteries and chips through parts suppliers and automakers to robotaxis, dealers, chargers and the governments that set the rules.", "guide": null}, "AI & Compute": {"map": "ai", "mapTitle": "AI Landscape", "blurb": "How AI gets made, from power plants and chips to data centers, clouds, model labs, apps and the money behind them.", "guide": null}, "Chemicals & Packaging": {"map": "chemicals-packaging", "mapTitle": "Chemicals & Packaging Landscape", "blurb": "From oil, gas, minerals and wood through bulk and specialty chemicals to boxes, cans and bottles, and the buyers reshuffling who owns them.", "guide": null}, "Consumer & Leisure": {"map": "consumer-leisure", "mapTitle": "Consumer & Leisure Landscape", "blurb": "From toys, boats and beauty through schools, hotels, cruises and theme parks to casinos, betting apps and the landlords and buyers behind them.", "guide": null}, "Retail & Apparel": {"map": "retail-apparel", "mapTitle": "Retail & Apparel Landscape", "blurb": "From Asian factories and famous brands through big-box stores, marketplaces, clothing chains and specialist retailers to private equity and tariffs.", "guide": null}, "Transportation & Logistics": {"map": "transportation-logistics", "mapTitle": "Transportation & Logistics Landscape", "blurb": "From truck, plane and railcar makers through truckers, railroads, ship lines and airlines to brokers, software, robotaxis and the investors behind them.", "guide": null}, "Agriculture": {"map": "agriculture", "mapTitle": "Agriculture Landscape", "blurb": "From seeds, fertilizer and tractors through co-ops and farms to grain traders, meatpackers, biofuel plants and the governments that steer it all.", "guide": null}, "Fintech & Payments": {"map": "fintech-payments", "mapTitle": "Fintech & Payments Landscape", "blurb": "From card networks, processors and payment apps to digital banks, brokers, exchanges, stablecoins and bitcoin miners turning into AI landlords.", "guide": null}, "Media & Entertainment": {"map": "media-entertainment", "mapTitle": "Media & Entertainment Landscape", "blurb": "From studios, labels and sports leagues through streamers, TV stations and movie theaters to games, social apps, betting and the families and Gulf funds that own them.", "guide": null}, "Drones & Space": {"map": "space-defense", "mapTitle": "Space & Defense Landscape", "blurb": "From titanium mills and rocket motors to primes, drone startups, launch, satellites and Golden Dome.", "guide": null}, "Data Centers": {"map": "data-centers", "mapTitle": "Data Centers Landscape", "blurb": "From power plants, electrical gear and cooling through builders and servers to landlords, AI clouds, tenants and the money behind them.", "guide": null}, "Asset Management & Capital Markets": {"map": "asset-management", "mapTitle": "Asset Management & Capital Markets Landscape", "blurb": "From investment banks and exchanges through raters, brokers and fund managers to private-market giants and the sovereign funds behind them.", "guide": null}, "Hardware": {"map": "hardware", "mapTitle": "Tech Hardware Landscape", "blurb": "From glass, connectors and chips through contract builders to phones, servers, quantum computers, smart glasses and the tools, bolts and pipes of commercial hardware.", "guide": null}, "Banks & Lending": {"map": "banks-lending", "mapTitle": "Banks & Lending Landscape", "blurb": "From regulators and bank software through giant, regional and niche banks to card, fintech and mortgage lenders, Wall Street and the owners behind them.", "guide": null}, "Healthcare & Biotech": {"map": "healthcare-biotech", "mapTitle": "Healthcare & Biotech Landscape", "blurb": "How medicines, devices and care get from the lab to the patient, and who pays for it all.", "guide": null}, "Networks & Optics": {"map": "networks-optics", "mapTitle": "Networks & Optics Landscape", "blurb": "Lasers, optical chips, fiber, switches, towers, carriers and satellites, and the deals that tie them together.", "guide": null}, "Real Estate & Construction": {"map": "real-estate-construction", "mapTitle": "Real Estate & Construction Landscape", "blurb": "From land and developers through materials, machines, homebuilders and contractors to REIT landlords, brokers, home furnishings, government programs and the investors behind them.", "guide": null}, "Power & Nuclear": {"map": "power-utilities", "mapTitle": "Power & Utilities Landscape", "blurb": "From fuel and turbines to nuclear fleets, the grid, electric, gas and water utilities, and the data centers now driving demand.", "guide": null}, "Software": {"map": "software", "mapTitle": "Software Landscape", "blurb": "From chip blueprints and patents through clouds, business apps, industry and intelligence software to phone apps and the buyout money behind them.", "guide": null}, "Business Services": {"map": "business-services", "mapTitle": "Business Services Landscape", "blurb": "From ad agencies and publishers through staffing, consulting, outsourcing and workplace suppliers to trash haulers and the governments and buyout firms that pay for them.", "guide": null}, "Food & Restaurants": {"map": "food-restaurants", "mapTitle": "Food & Restaurants Landscape", "blurb": "From farms and food makers through distributors, grocery stores and restaurants to delivery apps, owners and regulators.", "guide": null}, "Security & Defense": {"map": "security-defense", "mapTitle": "Security & Defense Landscape", "blurb": "From special metals and jet parts through primes, drones, defense AI and cybersecurity to the governments and funds that pay for it.", "guide": null}, "Insurance": {"map": "insurance", "mapTitle": "Insurance Landscape", "blurb": "From reinsurers and catastrophe capital through car, home, business, life and health insurers to brokers, claims and data firms, government programs and the owners behind them.", "guide": null}};
+const repOf = c => (R && R.units && R.units[c.id]) || null;
+const mTier = c => tierOf(c);          // the same rating the list view shows
+const unitById = id => P.cycles.find(c => c.id === id);
+function trail(c) {                // one point per quarter: gap to its norm, and change over two quarters (both smoothed, in points)
+  const q = c.last_12_quarters, g = q.map(x => x.growth), sm = g.map((v, i) => i && v != null && g[i - 1] != null ? (v + g[i - 1]) / 2 : null), out = [];
+  for (let t = 3; t < g.length; t++) if (sm[t] != null && sm[t - 2] != null) out.push({q: q[t].q, gap: (sm[t] - c.its_10y_norm) * 100, mom: (sm[t] - sm[t - 2]) * 100});
+  return out;
+}
+function mapCols() { const w = (document.getElementById('app') || document.body).clientWidth || 1100; return w >= 880 ? 3 : w >= 540 ? 2 : 1; }
+function mapSvg(units, stOf, byRule) {
+  const cols = mapCols(), rowsN = Math.ceil(6 / cols), PW = 400, PH = 336, LEG = cols === 1 ? 112 : cols === 2 ? 76 : 54, Wd = cols * PW, H = rowsN * PH + LEG;
+  const tr = new Map(units.map(c => [c.id, trail(c)]));
+  const all = [].concat(...units.map(c => tr.get(c.id)));
+  const q97 = k => { const v = all.map(p => Math.abs(p[k])).sort((a, b) => a - b); return Math.max(v.length ? v[Math.floor(v.length * 0.97)] : 0, 6); };
+  const capX = q97('mom'), capY = q97('gap');
+  const f = (v, cap) => Math.sign(v) * Math.sqrt(Math.min(Math.abs(v) / cap, 1));
+  const SC = {early: 'var(--mm-up)', expansion: 'var(--mm-up)', late: 'var(--mm-acc)', contraction: 'var(--mm-down)', bottoming: 'var(--mm-down)', mixed: 'var(--mm-dim)'};
+  const QUAD = {expansion: [1, 0], late: [0, 0], contraction: [0, 1], early: [1, 1]};          // [right half?, bottom half?]
+  const labelAll = units.length <= 30, dense = units.length > 40;
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="cycmap" font-family="Figtree, system-ui, sans-serif" role="img" aria-label="Stage map">`;
+  SIX.forEach((st, i) => {
+    const px = (i % cols) * PW, py = Math.floor(i / cols) * PH, x0 = px + 12, y0 = py + 40, pw = PW - 24, ph = PH - 66, cx = x0 + pw / 2, cy = y0 + ph / 2;
+    const X = m => cx + f(m, capX) * pw / 2 * 0.93, Y = g => cy - f(g, capY) * ph / 2 * 0.93;
+    const inP = units.filter(c => stOf(c) === st);
+    o += `<text x="${x0}" y="${py + 26}" font-size="15" font-weight="700" fill="var(--mm-text)">${SIXNAME[st]}</text><text x="${x0 + pw}" y="${py + 26}" text-anchor="end" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${inP.length}</text>`;
+    o += `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" rx="6" fill="${SC[st]}" fill-opacity="0.035" stroke="var(--mm-line)"/>`;
+    if (QUAD[st]) o += `<rect x="${QUAD[st][0] ? cx : x0}" y="${QUAD[st][1] ? cy : y0}" width="${pw / 2}" height="${ph / 2}" fill="${SC[st]}" fill-opacity="${st === 'early' ? 0.07 : 0.11}"/>`;
+    o += `<line x1="${x0}" x2="${x0 + pw}" y1="${cy}" y2="${cy}" stroke="var(--mm-dim)" stroke-opacity="0.45" stroke-dasharray="3 4"/><line x1="${cx}" x2="${cx}" y1="${y0}" y2="${y0 + ph}" stroke="var(--mm-dim)" stroke-opacity="0.45" stroke-dasharray="3 4"/>`;
+    o += `<g font-size="10" fill="var(--mm-dim)"><text x="${x0 + 6}" y="${y0 + 13}">above its norm</text><text x="${x0 + 6}" y="${y0 + ph - 6}">below its norm</text><text x="${x0}" y="${y0 + ph + 14}">\u2190 growth slowing</text><text x="${x0 + pw}" y="${y0 + ph + 14}" text-anchor="end">speeding up \u2192</text></g>`;
+    if (!inP.length) o += `<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12.5" fill="var(--mm-dim)">${byRule && !QUAD[st] ? 'Not a stage of the simple rule' : 'None right now'}</text>`;
+    const placed = [];
+    const draw = c => {
+      const t = tr.get(c.id); if (!t.length) return '';
+      const col = TCOL[mTier(c)], sel = S.gsel === c.id, dim = S.gsel && !sel, big = c.kind === 'group', r = big ? 5.5 : 4;
+      const pts = t.map(p => [X(p.mom), Y(p.gap)]), last = pts[pts.length - 1], rs = stKey(c.stage_by_rule), agree = stOf(c) === rs;
+      let s = `<g class="u${sel ? ' sel' : ''}" data-u="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}" opacity="${dim ? 0.28 : 1}" style="cursor:pointer"><title>${esc(c.name)}${c.kind === 'theme' ? ' (' + esc(c.group) + ')' : ''}: ${SIXNAME[stOf(c)]}${agree ? '' : ', simple rule ' + RNAME[rs].toLowerCase()}. Growth ${(c.median_growth_now * 100).toFixed(1)}% vs norm ${(c.its_10y_norm * 100).toFixed(1)}%. Click for details.</title>`;
+      if (S.gtrail === 'On' || sel) { for (let k = 1; k < pts.length; k++) s += `<line class="tr" x1="${pts[k - 1][0].toFixed(1)}" y1="${pts[k - 1][1].toFixed(1)}" x2="${pts[k][0].toFixed(1)}" y2="${pts[k][1].toFixed(1)}" stroke="${col}" stroke-width="${sel ? 2.6 : dense ? 1 : 1.5}" stroke-linecap="round" stroke-opacity="${((sel ? 0.3 : dense ? 0.08 : 0.16) + (sel ? 0.7 : dense ? 0.4 : 0.6) * k / (pts.length - 1)).toFixed(2)}"/>`;
+        s += `<circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="1.8" fill="${col}" fill-opacity="0.5"/>`; }
+      s += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="11" fill="${col}" fill-opacity="0"/>`;
+      s += agree ? `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r}" fill="${col}" stroke="var(--mm-bg)" stroke-width="1.2"/>` : `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r - 0.6}" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`;
+      if (sel) s += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r + 4}" fill="none" stroke="var(--mm-text)" stroke-width="1.4"/>`;
+      if (labelAll || sel) { const name = SHORT[c.name] || (c.name.length > 20 ? c.name.slice(0, 19) + '\u2026' : c.name), w = name.length * 6.1 + 4, h = 13;
+        const tries = [[r + 4, 4, 'start'], [-(r + 4), 4, 'end'], [0, -(r + 5), 'middle'], [0, r + 13, 'middle'], [r + 4, -8, 'start'], [-(r + 4), -8, 'end'], [r + 4, 15, 'start'], [-(r + 4), 15, 'end']];
+        for (const [dx, dy, anc] of tries) { const lx = last[0] + dx, ly = last[1] + dy, bx = anc === 'start' ? lx : anc === 'end' ? lx - w : lx - w / 2, box = [bx, ly - 10, bx + w, ly - 10 + h];
+          if (box[0] < x0 + 2 || box[2] > x0 + pw - 2 || box[1] < y0 + 2 || box[3] > y0 + ph - 2) continue;
+          if (!sel && placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+          placed.push(box); s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="${sel ? 700 : 500}" fill="var(--mm-text)" paint-order="stroke" stroke="var(--mm-bg)" stroke-width="3" stroke-linejoin="round">${esc(name)}</text>`; break; } }
+      return s + '</g>';
+    };
+    inP.forEach(c => { const t = tr.get(c.id); if (t.length) { const p = t[t.length - 1]; placed.push([X(p.mom) - 6, Y(p.gap) - 6, X(p.mom) + 6, Y(p.gap) + 6]); } });
+    o += inP.filter(c => c.id !== S.gsel).sort((a, b) => (a.kind === 'group') - (b.kind === 'group')).map(draw).join('');
+    const selC = inP.find(c => c.id === S.gsel); if (selC) o += draw(selC);
+  });
+  // legend (kept inside the picture so the PNG carries it)
+  const ly = rowsN * PH + 20, items = TIERS.map(t => [`<circle cx="6" cy="-4" r="5.5" fill="${TCOL[t[0]]}"/>`, t[1], 22 + t[1].length * 6.6]);
+  items.push([`<circle cx="6" cy="-4" r="5" fill="var(--mm-bg)" stroke="var(--mm-dim)" stroke-width="2.2"/>`, 'hollow = analysts\u2019 call differs from the simple rule', 320]);
+  items.push([`<line x1="0" x2="18" y1="-4" y2="-4" stroke="var(--mm-dim)" stroke-width="1.6"/><circle cx="18" cy="-4" r="3.5" fill="var(--mm-dim)"/>`, 'line = path over the prior 8 quarters', 240]);
+  let lx = 12, lyy = ly; o += `<g font-size="12" fill="var(--mm-dim)">`;
+  items.forEach(([mark, text, w]) => { if (lx + w > Wd - 8) { lx = 12; lyy += 22; } o += `<g transform="translate(${lx},${lyy})">${mark}<text x="${text.startsWith('line') ? 28 : 18}" y="0">${text}</text></g>`; lx += w + 16; });
+  return o + '</g></svg>';
+}
+function unitDetail(c, stOf) {
+  const rep = repOf(c), tk = mTier(c), rs = stKey(c.stage_by_rule), st = stOf(c), cyc = (W && W.cycles) || [], sector = c.kind === 'group' ? c.name : c.group, cov = COVER[sector] || {};
+  const mine = c.kind === 'theme' ? cyc.filter(x => (x.units || []).includes(c.name)) : cyc.filter(x => x.sector === c.name);
+  const t = trail(c), now = t[t.length - 1] || {gap: 0, mom: 0}, h = stageHist(c);
+  const kids = c.kind === 'group' ? P.cycles.filter(x => x.kind === 'theme' && x.group === c.name) : [];
+  const what = c.kind === 'group'
+    ? `${esc(cov.blurb || '')} ${esc((CYCL[c.name] || [0, ''])[1])}${(CYCL[c.name] || [0, ''])[1] ? '.' : ''} A sector of ${c.companies_reporting} reporting companies${kids.length ? ` across ${kids.length} themes: ${kids.map(k => `<a href="#" data-pick="${k.id}">${esc(k.name)}</a>`).join(', ')}` : ''}.`
+    : `A theme inside the <a href="#" data-pick="${(P.cycles.find(x => x.kind === 'group' && x.name === c.group) || {}).id || ''}">${esc(c.group)}</a> sector, measured from ${c.companies_reporting} reporting companies.${mine[0] ? ` It belongs to the cycle \u201C${esc(mine[0].name)}\u201D.` : ''}`;
+  const pos = `<b>${SIXNAME[st]}</b>${st !== rs ? ` by the analysts\u2019 call; the simple rule reads <b>${RNAME[rs].toLowerCase()}</b>` : ''}, ${c.quarters_in_stage} ${c.quarters_in_stage === 1 ? 'quarter' : 'quarters'} in a row by the rule. Revenue growth is ${pct(c.median_growth_now)} against a 10-year norm of ${pct(c.its_10y_norm)} (${now.gap >= 0 ? '+' : ''}${now.gap.toFixed(1)} pts on the smoothed figures), and it has ${now.mom >= 0 ? 'risen' : 'fallen'} ${Math.abs(now.mom).toFixed(1)} pts over two quarters.`;
+  const read = mine.length ? (c.kind === 'theme' ? esc(mine[0].why || '') : mine.slice(0, 6).map(x => `<span class="udc"><a href="#s-cycles" class="jump" data-jk="theme" data-jn="${esc((x.units || [''])[0])}" data-jg="${esc(x.sector)}">${esc(x.name)}</a> ${stageTag(x.stage)}</span>`).join('')) : '';
+  const stocks = (c.most_sensitive || []).slice(0, 8);
+  const links = [mine.length ? `<a href="#s-cycles" class="jump" data-jk="${c.kind}" data-jn="${esc(c.name)}" data-jg="${esc(c.group)}">Write-up below \u2193</a>` : '',
+    `<a href="#s-numbers" data-num="${esc(c.name)}">Its numbers below \u2193</a>`,
+    rep ? `<a href="/cycle-reports?u=${encodeURIComponent(rep.key)}">Cyclicality report \u2192</a>` : '',
+    cov.map ? `<a href="/landscapes/${cov.map}">${esc(cov.mapTitle || 'Landscape map')} \u2192</a>` : '',
+    cov.guide ? `<a href="/guides">${esc(cov.guide)} \u2192</a>` : '',
+    `<a href="/research-dashboard">Research Database \u2192</a>`].filter(Boolean).join('');
+  return `<div class="ud" id="gdetail"><div class="udh"><div><div class="kick">${c.kind === 'group' ? 'Sector' : 'Theme \u00B7 ' + esc(c.group)}</div><h3>${esc(c.name)} <span class="tier" style="border-color:${TCOL[tk]};color:var(--mm-text);background:${TCOL[tk]}33">${tierName(tk)}</span>${rep && rep.score != null ? `<span class="mini">measured cyclicality ${Math.round(rep.score)} of 100${rep.tier && rep.tier !== tk ? ', which on its own would rate it ' + tierName(rep.tier).toLowerCase() : ''}</span>` : ''}</h3></div><button class="btn" id="gclose" aria-label="Close details">Close</button></div>`
+    + `<div class="udg"><div><h4>What it is</h4><p>${what}</p><h4>Where it stands</h4><p>${pos}</p><div class="strip" style="margin-top:6px">${h.map((x, i) => `<i class="h-${x.st}${i === h.length - 1 ? ' now' : ''}" title="${esc(x.q)}: ${RNAME[x.st] || 'borderline between two stages'}"></i>`).join('')}</div><div class="mini" style="margin-top:4px;white-space:normal">Stage by the simple rule, ${h.length ? esc(h[0].q) + ' to ' + esc(h[h.length - 1].q) : ''}</div>`
+    + (read ? `<h4>${c.kind === 'theme' ? 'The analysts\u2019 read' : 'Its cycles and the analysts\u2019 calls'}</h4><p>${read}</p>` : '') + `</div>`
+    + `<div><h4>Stocks that move most with it</h4>${stocks.length ? `<div class="stks">${stocks.map(s => `<a class="stk" href="/master#${encodeURIComponent(s.symbol)}" title="Revenue growth has tracked the group with a correlation of ${s.corr}; it moves about ${s.swing} points per point of group growth. Open in the Master Dashboard."><b>${esc(s.symbol)}</b><span>${s.latest_growth == null ? '' : (s.latest_growth >= 0 ? '+' : '') + (s.latest_growth * 100).toFixed(0) + '%'}</span></a>`).join('')}</div><div class="mini" style="margin-top:6px;white-space:normal">Ranked by how closely and how strongly each company\u2019s revenue growth has followed the group\u2019s; the figure is its latest year-over-year revenue growth.</div>` : '<p class="mini">Not enough history to rank its companies.</p>'}`
+    + `<h4>Go deeper</h4><div class="udl">${links}</div></div></div></div>`;
+}
+function mapSection() {
+  const haveCalls = !!(W && W.cycles && W.cycles.length), byRule = S.gstage === 'Simple rule' || !haveCalls, sectors = S.gshow === 'Sectors';
+  const stOf = c => byRule ? stKey(c.stage_by_rule) : (judged(c) || stKey(c.stage_by_rule));
+  const groups = [...new Set(P.cycles.filter(c => c.kind === 'group').map(c => c.name))].sort();
+  if (S.gsec !== 'All' && !groups.includes(S.gsec)) S.gsec = 'All';
+  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec));
+  let sel = S.gsel && unitById(S.gsel);
+  if (sel && sectors !== (sel.kind === 'group')) sel = S.gsel = null;
+  if (sel && !units.includes(sel)) units = units.concat([sel]);
+  const tierRow = `<div class="row" style="margin-bottom:8px"><span class="lab">Cyclicality</span>${TIERS.map(t => `<button class="chip" data-gt="${t[0]}" aria-pressed="${!S.gtier.has(t[0])}" title="${esc(t[2])}"><i class="sw" style="background:${TCOL[t[0]]}"></i>${t[1]}</button>`).join('')}</div>`;
+  const secRow = sectors ? '' : `<div class="row" style="margin-bottom:8px"><span class="lab">Sector</span><select class="msort" id="gsec" aria-label="Sector">${['All'].concat(groups).map(g => `<option${S.gsec === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></div>`;
+  const chips = chipRow('View', 'gview', ['Grid', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + tierRow + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
+  const q = units[0] ? trail(units[0]) : [];
+  return sec('grid', 'Stage grid', 'Where each sector and theme sits in its cycle, and the path it took to get there',
+    `Each dot is a ${sectors ? 'sector' : 'theme'}, placed in the panel for its stage by ${byRule ? 'the simple revenue rule' : 'the analysts\u2019 call'}. Inside a panel, higher means revenue growth further above its own 10-year norm and further right means growth speeding up; the line traces the prior eight quarters${q.length ? ` (${esc(q[0].q)} to ${esc(q[q.length - 1].q)})` : ''}. Colour is how cyclical it is by nature (themes take their sector\u2019s rating). Click a dot for its overview, top stocks and links.`,
+    chips, `<div class="chart cmap">${mapSvg(units, stOf, byRule)}</div>` + (sel ? unitDetail(sel, stOf) : `<p class="mini" style="margin-top:10px;white-space:normal">Click any dot to see what it is, where it stands, the stocks that move most with it, and links to its write-up, report and landscape map. Positions use two-quarter smoothed growth and the scale is compressed toward the edges, so the few extreme readings stay on the panel. ${byRule ? 'The simple rule has four stages; Bottoming and Mixed are judgement calls only the analysts make.' : `The analysts\u2019 calls were made once, on ${esc((W && W.written || '').slice(0, 10))}; the path always comes from reported revenue.`}</p>`), 'cycmap');
+}
 function gridSection() {
+  if (S.gview === 'Grid') return mapSection();
   const haveCalls = !!(W && W.cycles && W.cycles.length), byRule = S.gstage === 'Simple rule' || !haveCalls;
   const COLS = byRule ? RULE : SIX;
   let rows = P.cycles.filter(c => (S.gshow === 'Sectors') === (c.kind === 'group'));
@@ -333,7 +454,7 @@ function gridSection() {
   return sec('grid', 'Stage grid', 'Which stage each sector is in, how long it has been there, and how cyclical it is by nature',
     byRule ? `Each ${sectors ? 'sector' : 'theme'} sits in one stage column; the label says how many quarters in a row it has been there. The squares replay the last ${n} quarters${head.length ? ` (${esc(head[0])} to ${esc(head[head.length - 1])})` : ''}, oldest on the left. Stage here is the simple rule on reported revenue, which only knows four stages. A late-cycle or contraction reading matters far more in a deep cyclical than in a defensive sector. Click any column heading to sort${haveCalls ? ', or a name to jump to its write-up' : ''}.`
       : `Each ${sectors ? 'sector' : 'theme'} sits in the column for the analysts’ call${sectors ? ' (the stage most of its themes are in; Mixed when no stage has a majority)' : ' on the cycle it belongs to'}. Where the simple revenue rule agrees, the label says how many quarters in a row it has been there; where it does not, the label says “call” and the rule’s reading and its duration are shown underneath. The squares replay the rule over the last ${n} quarters${head.length ? ` (${esc(head[0])} to ${esc(head[head.length - 1])})` : ''}. Click any column heading to sort, or a name to jump to its write-up.`,
-    chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts’ calls', 'Simple rule']) : '') + `<div class="row" style="margin-bottom:8px">${mSort('g', keys)}</div>`,
+    chipRow('View', 'gview', ['Grid', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts’ calls', 'Simple rule']) : '') + `<div class="row" style="margin-bottom:8px">${mSort('g', keys)}</div>`,
     key + `<div class="tw"><table class="grid fit"><colgroup>${widths.map(w => `<col style="width:${w.toFixed(2)}%">`).join('')}</colgroup><thead><tr>`
     + TH('g', 'name', sectors ? 'Sector' : 'Theme') + TH('g', 'tier', 'How cyclical by nature') + COLS.map(r => TH('g', 'st-' + r, r === 'contraction' ? 'Contrac&shy;tion' : SIXNAME[r], 'c')).join('') + TH('g', 'hist', `Last ${n} quarters`) + TH('g', 'growth', 'Revenue growth now', 'n') + TH('g', 'swing', '10-year swing', 'n') + TH('g', 'calls', sectors ? 'Analysts’ calls inside it' : 'Cycle it belongs to')
     + `</tr></thead><tbody>${body}</tbody></table></div>`
@@ -404,7 +525,7 @@ function render() {
       chipRow('Show', 'kind', ['Groups', 'Themes', 'All']) + chipRow('Stage by rule', 'rule', ['All', 'early recovery', 'expansion', 'late cycle', 'contraction']) + `<div class="row" style="margin-bottom:8px">${mSort('n', cols.map(c => [c[0], c[1].toLowerCase()]))}</div>`,
       `<div class="tw"><table class="fit"><colgroup>${cols.map(c => `<col style="width:${c[3]}%">`).join('')}</colgroup><thead><tr>${cols.map(c => TH('n', c[0], c[1], c[2])).join('')}</tr></thead><tbody>`
       + rows.map(c => { const l = last(c), p = c.price || {};
-        return `<tr><td class="ttl"><b>${esc(c.name)}</b>${c.kind === 'theme' ? `<br><span class="tk">${esc(c.group)}</span>` : ''}</td><td data-l="Stage by rule">${stageTag(c.stage_by_rule)}</td><td class="n" data-l="Quarters in it">${c.quarters_in_stage}</td><td class="n" data-l="Revenue growth now">${pct(c.median_growth_now)}</td><td class="n" data-l="10-year norm">${pct(c.its_10y_norm)}</td><td class="n" data-l="Gap">${pct(c.median_growth_now - c.its_10y_norm)}</td><td data-l="Last 12 quarters">${spark(c.last_12_quarters)}</td><td class="n" data-l="Companies growing">${l.growing == null ? '' : Math.round(l.growing * 100) + '%'}</td><td class="n" data-l="Margin change">${l.margin_change == null ? '' : pct(l.margin_change)}</td><td class="${p.momentum_state ? '' : 'hid'}" data-l="Index momentum">${esc(SN[p.momentum_state] || '')}</td><td class="n${p.ret_3m == null ? ' hid' : ''}" data-l="Index 3 months">${pct(p.ret_3m)}</td><td class="n${p.ret_12m == null ? ' hid' : ''}" data-l="Index 12 months">${pct(p.ret_12m)}</td><td class="n" data-l="Companies">${c.companies_reporting}</td></tr>`; }).join('') + '</tbody></table></div>'));
+        return `<tr id="num-${c.id}"><td class="ttl"><b>${esc(c.name)}</b>${c.kind === 'theme' ? `<br><span class="tk">${esc(c.group)}</span>` : ''}</td><td data-l="Stage by rule">${stageTag(c.stage_by_rule)}</td><td class="n" data-l="Quarters in it">${c.quarters_in_stage}</td><td class="n" data-l="Revenue growth now">${pct(c.median_growth_now)}</td><td class="n" data-l="10-year norm">${pct(c.its_10y_norm)}</td><td class="n" data-l="Gap">${pct(c.median_growth_now - c.its_10y_norm)}</td><td data-l="Last 12 quarters">${spark(c.last_12_quarters)}</td><td class="n" data-l="Companies growing">${l.growing == null ? '' : Math.round(l.growing * 100) + '%'}</td><td class="n" data-l="Margin change">${l.margin_change == null ? '' : pct(l.margin_change)}</td><td class="${p.momentum_state ? '' : 'hid'}" data-l="Index momentum">${esc(SN[p.momentum_state] || '')}</td><td class="n${p.ret_3m == null ? ' hid' : ''}" data-l="Index 3 months">${pct(p.ret_3m)}</td><td class="n${p.ret_12m == null ? ' hid' : ''}" data-l="Index 12 months">${pct(p.ret_12m)}</td><td class="n" data-l="Companies">${c.companies_reporting}</td></tr>`; }).join('') + '</tbody></table></div>'));
     out.push(sec('method', 'Read this first', 'How the numbers are built and where they are weak', 'The same limits apply to every stage call above.', '',
       `<ul class="xc" style="margin-top:0">${Object.entries(P.how_to_read || {}).map(([k, v]) => `<li><b style="color:var(--text)">${esc(k)}:</b> ${esc(v)}</li>`).join('')}${(P.limits || []).map(x => `<li>${esc(x)}</li>`).join('')}<li>Calendar fourth quarters carry fewer companies, because most only report full-year figures then, so fourth-quarter points are noisier.</li></ul>`));
   }
@@ -426,7 +547,7 @@ function png(id) {
     x.fillStyle = v('--mm-bg'); x.fillRect(0, 0, W0, c.height); x.fillStyle = v('--mm-text'); x.font = '700 26px Figtree, sans-serif'; x.fillText(title, pad, pad + 22);
     x.fillStyle = v('--mm-dim'); x.font = '15px Figtree, sans-serif'; lines.forEach((l, i) => x.fillText(l, pad, pad + 50 + i * 22));
     x.drawImage(img, pad, top, vb.width * k, vb.height * k);
-    const a = document.createElement('a'); a.download = 'business-cycles-by-group.png'; a.href = c.toDataURL('image/png'); a.click(); };
+    const a = document.createElement('a'); a.download = (id === 'cycmap' ? 'business-cycle-stage-map' : 'business-cycles-by-group') + '.png'; a.href = c.toDataURL('image/png'); a.click(); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
 }
 document.addEventListener('click', e => {
@@ -436,6 +557,8 @@ document.addEventListener('click', e => {
   else if (b.id === 'wOpen') (W && W.cycles || []).forEach(c => S.open.add(c.name));
   else if (b.id === 'wShut') S.open.clear();
   else if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
+  else if (b.dataset.gt) { const t = b.dataset.gt; S.gtier.has(t) ? S.gtier.delete(t) : S.gtier.add(t); if (S.gtier.size === TIERS.length) S.gtier.clear(); }
+  else if (b.id === 'gclose') S.gsel = null;
   else if (b.dataset.k) S[b.dataset.k] = b.dataset.v;
   else if (b.dataset.s) setSort(b.dataset.t, b.dataset.s);
   else if (b.id === 'colAll') IDS.forEach(x => S.shut.add(x));
@@ -455,9 +578,24 @@ document.addEventListener('click', e => {
   const el = document.getElementById(hit ? 'cyc-' + slug(hit.name) : 'cat-' + slug(sector)) || document.getElementById('s-cycles');
   el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('flash');
 });
+function pick(id, scroll) { S.gsel = S.gsel === id && !scroll ? null : id; const c = S.gsel && unitById(S.gsel);
+  if (c) { S.gview = 'Grid'; S.shut.delete('grid'); S.gshow = c.kind === 'group' ? 'Sectors' : 'Themes'; if (c.kind === 'theme' && S.gsec !== 'All' && S.gsec !== c.group) S.gsec = 'All'; }
+  render(); const d = document.getElementById('gdetail'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+document.addEventListener('click', e => {
+  const u = e.target.closest('g.u[data-u]'); if (u) return pick(u.dataset.u);
+  const a = e.target.closest('a[data-pick], a[data-num]'); if (!a) return;
+  e.preventDefault();
+  if (a.dataset.pick !== undefined) { if (a.dataset.pick) pick(a.dataset.pick, true); return; }
+  const c = P.cycles.find(x => x.name === a.dataset.num && x.id === S.gsel) || P.cycles.find(x => x.name === a.dataset.num); if (!c) return;
+  S.kind = c.kind === 'group' ? 'Groups' : 'Themes'; S.rule = 'All'; S.shut.delete('numbers'); render();
+  const el = document.getElementById('num-' + c.id) || document.getElementById('s-numbers'); el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('flash');
+});
+document.addEventListener('keydown', e => { const u = e.target.closest && e.target.closest('g.u[data-u]'); if (u && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(u.dataset.u); } });
+document.addEventListener('change', e => { if (e.target.id === 'gsec') { S.gsec = e.target.value; render(); } });
+let mapN = 0; window.addEventListener('resize', () => { const n = mapCols(); if (P && n !== mapN) { mapN = n; render(); } });
 document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('th[data-s]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSort(t.dataset.t, t.dataset.s); render(); } });
 document.addEventListener('change', e => { const m = e.target.closest && e.target.closest('select.msort'); if (m) { S.sorts[m.dataset.t] = {k: m.value, d: ASC.has(m.value) ? 1 : -1}; render(); } });
 const get = f => fetch(BASE + f + '?t=' + Math.floor(Date.now() / 60000)).then(r => r.ok ? r.json() : null).catch(() => null);
-Promise.all([get('cycles.json'), get('cycles_pack.json')]).then(([w, p]) => { W = w; P = p; render(); });
+Promise.all([get('cycles.json'), get('cycles_pack.json'), get('reports/latest.json')]).then(([w, p, r]) => { W = w; P = p; R = r; mapN = mapCols(); render(); });
 </script>
 </body></html>
