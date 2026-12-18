@@ -224,7 +224,7 @@ const stName = s => ({early: 'early recovery', late: 'late cycle'}[stKey(s)] || 
 const stageTag = s => `<span class="stage st-${stKey(s)}">${esc(stName(s))}</span>`;
 const SN = {HU: 'High upward', BU: 'Building upward', LU: 'Low upward', HD: 'High downward', BD: 'Building downward', LD: 'Low downward', NA: 'Unclassified'};
 let W = null, P = null, R = null;
-const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gstage: 'Analysts’ calls', gview: 'Grid', gtier: new Set(), gtrail: 'On', gsec: 'All', gsel: null, open: new Set(), sorts: {g: {k: 'tier', d: 1}, n: {k: 'growth', d: -1}}};
+const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gstage: 'Analysts’ calls', gview: 'Grid', gmove: 'All', gtier: new Set(), gtrail: 'On', gsec: 'All', gsel: null, open: new Set(), sorts: {g: {k: 'tier', d: 1}, n: {k: 'growth', d: -1}}};
 const IDS = ['overview', 'grid', 'cycles', 'chart', 'numbers', 'method'];
 
 const slug = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -318,9 +318,16 @@ function trail(c) {                // one point per quarter: gap to its norm, an
   for (let t = 3; t < g.length; t++) if (sm[t] != null && sm[t - 2] != null) out.push({q: q[t].q, gap: (sm[t] - c.its_10y_norm) * 100, mom: (sm[t] - sm[t - 2]) * 100});
   return out;
 }
+function moved(c) {              // when the simple rule last changed its stage, and from what
+  const h = stageHist(c), now = stKey(c.stage_by_rule), k = c.quarters_in_stage; if (k >= h.length) return null;
+  let i = h.length - k - 1, prev = h[i].st; if (prev === 'border') prev = i > 0 ? h[i - 1].st : null; if (prev === 'border' || prev === now) prev = null;
+  return {k, from: prev, q: h[h.length - k].q};
+}
+function stagePath(c) { const out = []; stageHist(c).forEach(x => { if (x.st === 'border') return; const l = out[out.length - 1]; if (l && l.st === x.st) l.n++; else out.push({st: x.st, n: 1, q: x.q}); }); return out; }
+const MOVEN = {'Last 2 qtrs': 2, 'Last 4 qtrs': 4, 'Last 8 qtrs': 8};
 function mapCols() { const w = (document.getElementById('app') || document.body).clientWidth || 1100; return w >= 880 ? 3 : w >= 540 ? 2 : 1; }
-function mapSvg(units, stOf, byRule) {
-  const cols = mapCols(), rowsN = Math.ceil(6 / cols), PW = 400, PH = 336, LEG = cols === 1 ? 112 : cols === 2 ? 76 : 54, Wd = cols * PW, H = rowsN * PH + LEG;
+function mapSvg(units, stOf, byRule, single) {
+  const cols = mapCols(), rowsN = single ? 1 : Math.ceil(6 / cols), PW = single ? cols * 400 : 400, PH = single ? (cols === 3 ? 700 : cols === 2 ? 620 : 480) : 336, LEG = (cols === 1 ? 112 : cols === 2 ? 76 : 54) + (single && !byRule ? (cols === 1 ? 44 : 22) : 0), Wd = single ? PW : cols * PW, H = rowsN * PH + LEG;
   const tr = new Map(units.map(c => [c.id, trail(c)]));
   const all = [].concat(...units.map(c => tr.get(c.id)));
   const q97 = k => { const v = all.map(p => Math.abs(p[k])).sort((a, b) => a - b); return Math.max(v.length ? v[Math.floor(v.length * 0.97)] : 0, 6); };
@@ -328,37 +335,47 @@ function mapSvg(units, stOf, byRule) {
   const f = (v, cap) => Math.sign(v) * Math.sqrt(Math.min(Math.abs(v) / cap, 1));
   const SC = {early: 'var(--mm-up)', expansion: 'var(--mm-up)', late: 'var(--mm-acc)', contraction: 'var(--mm-down)', bottoming: 'var(--mm-down)', mixed: 'var(--mm-dim)'};
   const QUAD = {expansion: [1, 0], late: [0, 0], contraction: [0, 1], early: [1, 1]};          // [right half?, bottom half?]
-  const labelAll = units.length <= 30, dense = units.length > 40;
+  const labelAll = units.length <= 30, dense = units.length > (single ? 20 : 40), tagAll = units.length <= 40;
+  const RS2 = {early: 'early recovery', expansion: 'expansion', late: 'late cycle', contraction: 'contraction'};
   let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="cycmap" font-family="Figtree, system-ui, sans-serif" role="img" aria-label="Stage map">`;
-  SIX.forEach((st, i) => {
-    const px = (i % cols) * PW, py = Math.floor(i / cols) * PH, x0 = px + 12, y0 = py + 40, pw = PW - 24, ph = PH - 66, cx = x0 + pw / 2, cy = y0 + ph / 2;
+  (single ? [null] : SIX).forEach((st, i) => {
+    const px = single ? 0 : (i % cols) * PW, py = single ? 0 : Math.floor(i / cols) * PH, x0 = px + 12, y0 = py + (single ? 10 : 40), pw = PW - 24, ph = PH - (single ? 36 : 66), cx = x0 + pw / 2, cy = y0 + ph / 2;
     const X = m => cx + f(m, capX) * pw / 2 * 0.93, Y = g => cy - f(g, capY) * ph / 2 * 0.93;
-    const inP = units.filter(c => stOf(c) === st);
-    o += `<text x="${x0}" y="${py + 26}" font-size="15" font-weight="700" fill="var(--mm-text)">${SIXNAME[st]}</text><text x="${x0 + pw}" y="${py + 26}" text-anchor="end" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${inP.length}</text>`;
-    o += `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" rx="6" fill="${SC[st]}" fill-opacity="0.035" stroke="var(--mm-line)"/>`;
+    const inP = single ? units : units.filter(c => stOf(c) === st);
+    if (!single) o += `<text x="${x0}" y="${py + 26}" font-size="15" font-weight="700" fill="var(--mm-text)">${SIXNAME[st]}</text><text x="${x0 + pw}" y="${py + 26}" text-anchor="end" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${inP.length}</text>`;
+    o += `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" rx="6" fill="${single ? 'none' : SC[st]}" fill-opacity="0.035" stroke="var(--mm-line)"/>`;
+    if (single) { const cnt = {}; inP.forEach(c => { const t = tr.get(c.id), p = t[t.length - 1]; if (p) { const k = p.gap >= 0 ? (p.mom > 0 ? 'expansion' : 'late') : (p.mom > 0 ? 'early' : 'contraction'); cnt[k] = (cnt[k] || 0) + 1; } });
+      Object.keys(QUAD).forEach(k => { const r = QUAD[k][0], b = QUAD[k][1];
+        o += `<rect x="${r ? cx : x0}" y="${b ? cy : y0}" width="${pw / 2}" height="${ph / 2}" fill="${SC[k]}" fill-opacity="${k === 'early' ? 0.05 : 0.08}"/>`
+          + `<text x="${r ? x0 + pw - 10 : x0 + 10}" y="${b ? y0 + ph - 12 : y0 + 22}" text-anchor="${r ? 'end' : 'start'}" font-size="15" font-weight="700" fill="${SC[k]}">${SIXNAME[k]}<tspan font-size="12" font-weight="500" fill="var(--mm-dim)" font-family="DM Mono, monospace">  ${cnt[k] || 0}</tspan></text>`; }); }
     if (QUAD[st]) o += `<rect x="${QUAD[st][0] ? cx : x0}" y="${QUAD[st][1] ? cy : y0}" width="${pw / 2}" height="${ph / 2}" fill="${SC[st]}" fill-opacity="${st === 'early' ? 0.07 : 0.11}"/>`;
     o += `<line x1="${x0}" x2="${x0 + pw}" y1="${cy}" y2="${cy}" stroke="var(--mm-dim)" stroke-opacity="0.45" stroke-dasharray="3 4"/><line x1="${cx}" x2="${cx}" y1="${y0}" y2="${y0 + ph}" stroke="var(--mm-dim)" stroke-opacity="0.45" stroke-dasharray="3 4"/>`;
-    o += `<g font-size="10" fill="var(--mm-dim)"><text x="${x0 + 6}" y="${y0 + 13}">above its norm</text><text x="${x0 + 6}" y="${y0 + ph - 6}">below its norm</text><text x="${x0}" y="${y0 + ph + 14}">\u2190 growth slowing</text><text x="${x0 + pw}" y="${y0 + ph + 14}" text-anchor="end">speeding up \u2192</text></g>`;
-    if (!inP.length) o += `<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12.5" fill="var(--mm-dim)">${byRule && !QUAD[st] ? 'Not a stage of the simple rule' : 'None right now'}</text>`;
+    o += `<g font-size="10" fill="var(--mm-dim)"><text x="${x0 + 6}" y="${single ? cy - 6 : y0 + 13}">${single ? '\u2191 ' : ''}above its norm</text><text x="${x0 + 6}" y="${single ? cy + 14 : y0 + ph - 6}">${single ? '\u2193 ' : ''}below its norm</text><text x="${x0}" y="${y0 + ph + 14}">\u2190 growth slowing</text><text x="${x0 + pw}" y="${y0 + ph + 14}" text-anchor="end">speeding up \u2192</text></g>`;
+    if (!inP.length && !single) o += `<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12.5" fill="var(--mm-dim)">${byRule && !QUAD[st] ? 'Not a stage of the simple rule' : 'None right now'}</text>`;
     const placed = [];
     const draw = c => {
       const t = tr.get(c.id); if (!t.length) return '';
       const col = TCOL[mTier(c)], sel = S.gsel === c.id, dim = S.gsel && !sel, big = c.kind === 'group', r = big ? 5.5 : 4;
-      const pts = t.map(p => [X(p.mom), Y(p.gap)]), last = pts[pts.length - 1], rs = stKey(c.stage_by_rule), agree = stOf(c) === rs;
-      let s = `<g class="u${sel ? ' sel' : ''}" data-u="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}" opacity="${dim ? 0.28 : 1}" style="cursor:pointer"><title>${esc(c.name)}${c.kind === 'theme' ? ' (' + esc(c.group) + ')' : ''}: ${SIXNAME[stOf(c)]}${agree ? '' : ', simple rule ' + RNAME[rs].toLowerCase()}. Growth ${(c.median_growth_now * 100).toFixed(1)}% vs norm ${(c.its_10y_norm * 100).toFixed(1)}%. Click for details.</title>`;
+      const pts = t.map(p => [X(p.mom), Y(p.gap)]), last = pts[pts.length - 1], rs = stKey(c.stage_by_rule), agree = stOf(c) === rs, mv = moved(c);
+      const mtxt = mv ? (mv.from ? 'from ' + RS2[mv.from] + ' \u00B7 ' : '') + (mv.k === 1 ? 'new this qtr' : mv.k + ' qtrs in') : '';
+      let s = `<g class="u${sel ? ' sel' : ''}" data-u="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}" opacity="${dim ? 0.28 : 1}" style="cursor:pointer"><title>${esc(c.name)}${c.kind === 'theme' ? ' (' + esc(c.group) + ')' : ''}: ${SIXNAME[stOf(c)]}${agree ? '' : ', simple rule ' + RNAME[rs].toLowerCase()}. Growth ${(c.median_growth_now * 100).toFixed(1)}% vs norm ${(c.its_10y_norm * 100).toFixed(1)}%.${mv ? ' By the rule: ' + RNAME[rs].toLowerCase() + (mv.from ? ', ' + mtxt.replace(' \u00B7 ', ', ') : ', ' + mtxt) + '.' : ''} Click for details.</title>`;
       if (S.gtrail === 'On' || sel) { for (let k = 1; k < pts.length; k++) s += `<line class="tr" x1="${pts[k - 1][0].toFixed(1)}" y1="${pts[k - 1][1].toFixed(1)}" x2="${pts[k][0].toFixed(1)}" y2="${pts[k][1].toFixed(1)}" stroke="${col}" stroke-width="${sel ? 2.6 : dense ? 1 : 1.5}" stroke-linecap="round" stroke-opacity="${((sel ? 0.3 : dense ? 0.08 : 0.16) + (sel ? 0.7 : dense ? 0.4 : 0.6) * k / (pts.length - 1)).toFixed(2)}"/>`;
         s += `<circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="1.8" fill="${col}" fill-opacity="0.5"/>`; }
       s += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="11" fill="${col}" fill-opacity="0"/>`;
-      s += agree ? `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r}" fill="${col}" stroke="var(--mm-bg)" stroke-width="1.2"/>` : `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r - 0.6}" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`;
+      const shp = single && !byRule ? stOf(c) : '', L0 = last[0].toFixed(1), L1 = last[1].toFixed(1);
+      s += shp === 'bottoming' ? `<rect x="${(last[0] - r).toFixed(1)}" y="${(last[1] - r).toFixed(1)}" width="${2 * r}" height="${2 * r}" transform="rotate(45 ${L0} ${L1})" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`
+        : shp === 'mixed' ? `<rect x="${(last[0] - r + 0.5).toFixed(1)}" y="${(last[1] - r + 0.5).toFixed(1)}" width="${2 * r - 1}" height="${2 * r - 1}" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`
+        : agree ? `<circle cx="${L0}" cy="${L1}" r="${r}" fill="${col}" stroke="var(--mm-bg)" stroke-width="1.2"/>` : `<circle cx="${L0}" cy="${L1}" r="${r - 0.6}" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`;
       if (sel) s += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r + 4}" fill="none" stroke="var(--mm-text)" stroke-width="1.4"/>`;
-      if (labelAll || sel) { const name = SHORT[c.name] || (c.name.length > 20 ? c.name.slice(0, 19) + '\u2026' : c.name), w = name.length * 6.1 + 4, h = 13;
+      if (labelAll || sel) { const name = SHORT[c.name] || (c.name.length > 20 ? c.name.slice(0, 19) + '\u2026' : c.name), tag = mv && (sel || (tagAll && mv.k <= 4)) ? mtxt : '', w = Math.max(name.length * 6.1, tag.length * 4.9) + 4, h = tag ? 24 : 13;
         const tries = [[r + 4, 4, 'start'], [-(r + 4), 4, 'end'], [0, -(r + 5), 'middle'], [0, r + 13, 'middle'], [r + 4, -8, 'start'], [-(r + 4), -8, 'end'], [r + 4, 15, 'start'], [-(r + 4), 15, 'end']];
         for (const [dx, dy, anc] of tries) { const lx = last[0] + dx, ly = last[1] + dy, bx = anc === 'start' ? lx : anc === 'end' ? lx - w : lx - w / 2, box = [bx, ly - 10, bx + w, ly - 10 + h];
           if (box[0] < x0 + 2 || box[2] > x0 + pw - 2 || box[1] < y0 + 2 || box[3] > y0 + ph - 2) continue;
           if (!sel && placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
-          placed.push(box); s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="${sel ? 700 : 500}" fill="var(--mm-text)" paint-order="stroke" stroke="var(--mm-bg)" stroke-width="3" stroke-linejoin="round">${esc(name)}</text>`; break; } }
+          placed.push(box); s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="${sel ? 700 : 500}" fill="var(--mm-text)" paint-order="stroke" stroke="var(--mm-bg)" stroke-width="3" stroke-linejoin="round">${esc(name)}</text>` + (tag ? `<text x="${lx.toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="${anc}" font-size="9.5" fill="var(--mm-dim)" paint-order="stroke" stroke="var(--mm-bg)" stroke-width="3" stroke-linejoin="round">${esc(tag)}</text>` : ''); break; } }
       return s + '</g>';
     };
+    if (single) placed.push([x0, y0, x0 + 150, y0 + 30], [x0 + pw - 150, y0, x0 + pw, y0 + 30], [x0, y0 + ph - 30, x0 + 150, y0 + ph], [x0 + pw - 170, y0 + ph - 30, x0 + pw, y0 + ph], [x0, cy - 18, x0 + 100, cy + 18]);
     inP.forEach(c => { const t = tr.get(c.id); if (t.length) { const p = t[t.length - 1]; placed.push([X(p.mom) - 6, Y(p.gap) - 6, X(p.mom) + 6, Y(p.gap) + 6]); } });
     o += inP.filter(c => c.id !== S.gsel).sort((a, b) => (a.kind === 'group') - (b.kind === 'group')).map(draw).join('');
     const selC = inP.find(c => c.id === S.gsel); if (selC) o += draw(selC);
@@ -366,6 +383,7 @@ function mapSvg(units, stOf, byRule) {
   // legend (kept inside the picture so the PNG carries it)
   const ly = rowsN * PH + 20, items = TIERS.map(t => [`<circle cx="6" cy="-4" r="5.5" fill="${TCOL[t[0]]}"/>`, t[1], 22 + t[1].length * 6.6]);
   items.push([`<circle cx="6" cy="-4" r="5" fill="var(--mm-bg)" stroke="var(--mm-dim)" stroke-width="2.2"/>`, 'hollow = analysts\u2019 call differs from the simple rule', 320]);
+  if (single && !byRule) { items.push([`<rect x="1.5" y="-8.5" width="9" height="9" transform="rotate(45 6 -4)" fill="var(--mm-bg)" stroke="var(--mm-dim)" stroke-width="2"/>`, 'diamond = analysts call it bottoming', 250]); items.push([`<rect x="1.5" y="-8.5" width="9" height="9" fill="var(--mm-bg)" stroke="var(--mm-dim)" stroke-width="2"/>`, 'square = analysts call it mixed', 215]); }
   items.push([`<line x1="0" x2="18" y1="-4" y2="-4" stroke="var(--mm-dim)" stroke-width="1.6"/><circle cx="18" cy="-4" r="3.5" fill="var(--mm-dim)"/>`, 'line = path over the prior 8 quarters', 240]);
   let lx = 12, lyy = ly; o += `<g font-size="12" fill="var(--mm-dim)">`;
   items.forEach(([mark, text, w]) => { if (lx + w > Wd - 8) { lx = 12; lyy += 22; } o += `<g transform="translate(${lx},${lyy})">${mark}<text x="${text.startsWith('line') ? 28 : 18}" y="0">${text}</text></g>`; lx += w + 16; });
@@ -374,12 +392,13 @@ function mapSvg(units, stOf, byRule) {
 function unitDetail(c, stOf) {
   const rep = repOf(c), tk = mTier(c), rs = stKey(c.stage_by_rule), st = stOf(c), cyc = (W && W.cycles) || [], sector = c.kind === 'group' ? c.name : c.group, cov = COVER[sector] || {};
   const mine = c.kind === 'theme' ? cyc.filter(x => (x.units || []).includes(c.name)) : cyc.filter(x => x.sector === c.name);
-  const t = trail(c), now = t[t.length - 1] || {gap: 0, mom: 0}, h = stageHist(c);
+  const t = trail(c), now = t[t.length - 1] || {gap: 0, mom: 0}, h = stageHist(c), sp = stagePath(c);
   const kids = c.kind === 'group' ? P.cycles.filter(x => x.kind === 'theme' && x.group === c.name) : [];
   const what = c.kind === 'group'
     ? `${esc(cov.blurb || '')} ${esc((CYCL[c.name] || [0, ''])[1])}${(CYCL[c.name] || [0, ''])[1] ? '.' : ''} A sector of ${c.companies_reporting} reporting companies${kids.length ? ` across ${kids.length} themes: ${kids.map(k => `<a href="#" data-pick="${k.id}">${esc(k.name)}</a>`).join(', ')}` : ''}.`
     : `A theme inside the <a href="#" data-pick="${(P.cycles.find(x => x.kind === 'group' && x.name === c.group) || {}).id || ''}">${esc(c.group)}</a> sector, measured from ${c.companies_reporting} reporting companies.${mine[0] ? ` It belongs to the cycle \u201C${esc(mine[0].name)}\u201D.` : ''}`;
-  const pos = `<b>${SIXNAME[st]}</b>${st !== rs ? ` by the analysts\u2019 call; the simple rule reads <b>${RNAME[rs].toLowerCase()}</b>` : ''}, ${c.quarters_in_stage} ${c.quarters_in_stage === 1 ? 'quarter' : 'quarters'} in a row by the rule. Revenue growth is ${pct(c.median_growth_now)} against a 10-year norm of ${pct(c.its_10y_norm)} (${now.gap >= 0 ? '+' : ''}${now.gap.toFixed(1)} pts on the smoothed figures), and it has ${now.mom >= 0 ? 'risen' : 'fallen'} ${Math.abs(now.mom).toFixed(1)} pts over two quarters.`;
+  const pos = `<b>${SIXNAME[st]}</b>${st !== rs ? ` by the analysts\u2019 call; the simple rule reads <b>${RNAME[rs].toLowerCase()}</b>` : ''}, ${c.quarters_in_stage} ${c.quarters_in_stage === 1 ? 'quarter' : 'quarters'} in a row by the rule. Revenue growth is ${pct(c.median_growth_now)} against a 10-year norm of ${pct(c.its_10y_norm)} (${now.gap >= 0 ? '+' : ''}${now.gap.toFixed(1)} pts on the smoothed figures), and it has ${now.mom >= 0 ? 'risen' : 'fallen'} ${Math.abs(now.mom).toFixed(1)} pts over two quarters.`
+    + (sp.length > 1 ? ` Its path by the rule: ${sp.map(x => `${RNAME[x.st].toLowerCase()} (${x.n}q)`).join(' \u2192 ')}.` : '');
   const read = mine.length ? (c.kind === 'theme' ? esc(mine[0].why || '') : mine.slice(0, 6).map(x => `<span class="udc"><a href="#s-cycles" class="jump" data-jk="theme" data-jn="${esc((x.units || [''])[0])}" data-jg="${esc(x.sector)}">${esc(x.name)}</a> ${stageTag(x.stage)}</span>`).join('')) : '';
   const stocks = (c.most_sensitive || []).slice(0, 8);
   const links = [mine.length ? `<a href="#s-cycles" class="jump" data-jk="${c.kind}" data-jn="${esc(c.name)}" data-jg="${esc(c.group)}">Write-up below \u2193</a>` : '',
@@ -395,24 +414,25 @@ function unitDetail(c, stOf) {
     + `<h4>Go deeper</h4><div class="udl">${links}</div></div></div></div>`;
 }
 function mapSection() {
-  const haveCalls = !!(W && W.cycles && W.cycles.length), byRule = S.gstage === 'Simple rule' || !haveCalls, sectors = S.gshow === 'Sectors';
+  const haveCalls = !!(W && W.cycles && W.cycles.length), byRule = S.gstage === 'Simple rule' || !haveCalls, sectors = S.gshow === 'Sectors', single = S.gview === 'One map', mN = MOVEN[S.gmove];
   const stOf = c => byRule ? stKey(c.stage_by_rule) : (judged(c) || stKey(c.stage_by_rule));
   const groups = [...new Set(P.cycles.filter(c => c.kind === 'group').map(c => c.name))].sort();
   if (S.gsec !== 'All' && !groups.includes(S.gsec)) S.gsec = 'All';
-  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec));
+  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec) && (!mN || ((moved(c) || {k: 99}).k <= mN)));
   let sel = S.gsel && unitById(S.gsel);
   if (sel && sectors !== (sel.kind === 'group')) sel = S.gsel = null;
   if (sel && !units.includes(sel)) units = units.concat([sel]);
   const tierRow = `<div class="row" style="margin-bottom:8px"><span class="lab">Cyclicality</span>${TIERS.map(t => `<button class="chip" data-gt="${t[0]}" aria-pressed="${!S.gtier.has(t[0])}" title="${esc(t[2])}"><i class="sw" style="background:${TCOL[t[0]]}"></i>${t[1]}</button>`).join('')}</div>`;
   const secRow = sectors ? '' : `<div class="row" style="margin-bottom:8px"><span class="lab">Sector</span><select class="msort" id="gsec" aria-label="Sector">${['All'].concat(groups).map(g => `<option${S.gsec === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></div>`;
-  const chips = chipRow('View', 'gview', ['Grid', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + tierRow + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
+  const chips = chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + tierRow + chipRow('Changed stage', 'gmove', ['All', 'Last 2 qtrs', 'Last 4 qtrs', 'Last 8 qtrs']) + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
   const q = units[0] ? trail(units[0]) : [];
-  return sec('grid', 'Stage grid', 'Where each sector and theme sits in its cycle, and the path it took to get there',
-    `Each dot is a ${sectors ? 'sector' : 'theme'}, placed in the panel for its stage by ${byRule ? 'the simple revenue rule' : 'the analysts\u2019 call'}. Inside a panel, higher means revenue growth further above its own 10-year norm and further right means growth speeding up; the line traces the prior eight quarters${q.length ? ` (${esc(q[0].q)} to ${esc(q[q.length - 1].q)})` : ''}. Colour is how cyclical it is by nature (themes take their sector\u2019s rating). Click a dot for its overview, top stocks and links.`,
-    chips, `<div class="chart cmap">${mapSvg(units, stOf, byRule)}</div>` + (sel ? unitDetail(sel, stOf) : `<p class="mini" style="margin-top:10px;white-space:normal">Click any dot to see what it is, where it stands, the stocks that move most with it, and links to its write-up, report and landscape map. Positions use two-quarter smoothed growth and the scale is compressed toward the edges, so the few extreme readings stay on the panel. ${byRule ? 'The simple rule has four stages; Bottoming and Mixed are judgement calls only the analysts make.' : `The analysts\u2019 calls were made once, on ${esc((W && W.written || '').slice(0, 10))}; the path always comes from reported revenue.`}</p>`), 'cycmap');
+  const mnote = mN ? ` Showing only the ${units.length} whose stage by the rule changed in the ${S.gmove.toLowerCase()}.` : '';
+  return sec('grid', 'Stage grid', single ? 'One map of the cycle: watch each sector and theme travel from stage to stage' : 'Where each sector and theme sits in its cycle, and the path it took to get there',
+    (single ? `Each dot is a ${sectors ? 'sector' : 'theme'}. The four corners are the four stages of the simple revenue rule, so a line that crosses a dashed divider is a move from one stage to the next; the usual direction of travel is clockwise from the bottom right. Higher` : `Each dot is a ${sectors ? 'sector' : 'theme'}, placed in the panel for its stage by ${byRule ? 'the simple revenue rule' : 'the analysts\u2019 call'}. Inside a panel, higher`) + ` means revenue growth further above its own 10-year norm and further right means growth speeding up; the line traces the prior eight quarters${q.length ? ` (${esc(q[0].q)} to ${esc(q[q.length - 1].q)})` : ''}. Colour is how cyclical it is by nature (themes take their sector\u2019s rating). The small note under a name says which stage it came from and how long it has been in the current one. Click a dot for its overview, top stocks and links.${mnote}`,
+    chips, `<div class="chart cmap">${mapSvg(units, stOf, byRule, single)}</div>` + (sel ? unitDetail(sel, stOf) : `<p class="mini" style="margin-top:10px;white-space:normal">Click any dot to see what it is, where it stands, the stocks that move most with it, and links to its write-up, report and landscape map. Positions use two-quarter smoothed growth and the scale is compressed toward the edges, so the few extreme readings stay on the panel. ${byRule ? 'The simple rule has four stages; Bottoming and Mixed are judgement calls only the analysts make.' : `The analysts\u2019 calls were made once, on ${esc((W && W.written || '').slice(0, 10))}; the path always comes from reported revenue.`}</p>`), 'cycmap');
 }
 function gridSection() {
-  if (S.gview === 'Grid') return mapSection();
+  if (S.gview !== 'List') return mapSection();
   const haveCalls = !!(W && W.cycles && W.cycles.length), byRule = S.gstage === 'Simple rule' || !haveCalls;
   const COLS = byRule ? RULE : SIX;
   let rows = P.cycles.filter(c => (S.gshow === 'Sectors') === (c.kind === 'group'));
@@ -454,7 +474,7 @@ function gridSection() {
   return sec('grid', 'Stage grid', 'Which stage each sector is in, how long it has been there, and how cyclical it is by nature',
     byRule ? `Each ${sectors ? 'sector' : 'theme'} sits in one stage column; the label says how many quarters in a row it has been there. The squares replay the last ${n} quarters${head.length ? ` (${esc(head[0])} to ${esc(head[head.length - 1])})` : ''}, oldest on the left. Stage here is the simple rule on reported revenue, which only knows four stages. A late-cycle or contraction reading matters far more in a deep cyclical than in a defensive sector. Click any column heading to sort${haveCalls ? ', or a name to jump to its write-up' : ''}.`
       : `Each ${sectors ? 'sector' : 'theme'} sits in the column for the analysts’ call${sectors ? ' (the stage most of its themes are in; Mixed when no stage has a majority)' : ' on the cycle it belongs to'}. Where the simple revenue rule agrees, the label says how many quarters in a row it has been there; where it does not, the label says “call” and the rule’s reading and its duration are shown underneath. The squares replay the rule over the last ${n} quarters${head.length ? ` (${esc(head[0])} to ${esc(head[head.length - 1])})` : ''}. Click any column heading to sort, or a name to jump to its write-up.`,
-    chipRow('View', 'gview', ['Grid', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts’ calls', 'Simple rule']) : '') + `<div class="row" style="margin-bottom:8px">${mSort('g', keys)}</div>`,
+    chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts’ calls', 'Simple rule']) : '') + `<div class="row" style="margin-bottom:8px">${mSort('g', keys)}</div>`,
     key + `<div class="tw"><table class="grid fit"><colgroup>${widths.map(w => `<col style="width:${w.toFixed(2)}%">`).join('')}</colgroup><thead><tr>`
     + TH('g', 'name', sectors ? 'Sector' : 'Theme') + TH('g', 'tier', 'How cyclical by nature') + COLS.map(r => TH('g', 'st-' + r, r === 'contraction' ? 'Contrac&shy;tion' : SIXNAME[r], 'c')).join('') + TH('g', 'hist', `Last ${n} quarters`) + TH('g', 'growth', 'Revenue growth now', 'n') + TH('g', 'swing', '10-year swing', 'n') + TH('g', 'calls', sectors ? 'Analysts’ calls inside it' : 'Cycle it belongs to')
     + `</tr></thead><tbody>${body}</tbody></table></div>`
@@ -579,7 +599,7 @@ document.addEventListener('click', e => {
   el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('flash');
 });
 function pick(id, scroll) { S.gsel = S.gsel === id && !scroll ? null : id; const c = S.gsel && unitById(S.gsel);
-  if (c) { S.gview = 'Grid'; S.shut.delete('grid'); S.gshow = c.kind === 'group' ? 'Sectors' : 'Themes'; if (c.kind === 'theme' && S.gsec !== 'All' && S.gsec !== c.group) S.gsec = 'All'; }
+  if (c) { if (S.gview === 'List') S.gview = 'Grid'; if (S.gmove !== 'All' && (moved(c) || {k: 99}).k > MOVEN[S.gmove]) S.gmove = 'All'; S.shut.delete('grid'); S.gshow = c.kind === 'group' ? 'Sectors' : 'Themes'; if (c.kind === 'theme' && S.gsec !== 'All' && S.gsec !== c.group) S.gsec = 'All'; }
   render(); const d = document.getElementById('gdetail'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
 document.addEventListener('click', e => {
   const u = e.target.closest('g.u[data-u]'); if (u) return pick(u.dataset.u);
