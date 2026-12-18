@@ -1,0 +1,446 @@
+{
+ "updated": "2026-12-18T19:20:21Z",
+ "edition": "Dec 18 PM",
+ "editions": [
+  {
+   "label": "Dec 18 PM",
+   "file": "2026-12-18-pm.html"
+  },
+  {
+   "label": "Dec 18 AM",
+   "file": "2026-12-18-am.html"
+  },
+  {
+   "label": "Dec 17 PM",
+   "file": "2026-12-17-pm.html"
+  },
+  {
+   "label": "Dec 17 AM",
+   "file": "2026-12-17-am.html"
+  },
+  {
+   "label": "Dec 16 PM",
+   "file": "2026-12-16-pm.html"
+  },
+  {
+   "label": "Dec 16 AM",
+   "file": "2026-12-16-am.html"
+  },
+  {
+   "label": "Dec 15 PM",
+   "file": "2026-12-15-pm.html"
+  },
+  {
+   "label": "Dec 15 AM",
+   "file": "2026-12-15-am.html"
+  },
+  {
+   "label": "Dec 14 PM",
+   "file": "2026-12-14-pm.html"
+  },
+  {
+   "label": "Dec 14 AM",
+   "file": "2026-12-14-am.html"
+  },
+  {
+   "label": "Dec 11 PM",
+   "file": "2026-12-11-pm.html"
+  },
+  {
+   "label": "Dec 11 AM",
+   "file": "2026-12-11-am.html"
+  },
+  {
+   "label": "Dec 10 PM",
+   "file": "2026-12-10-pm.html"
+  },
+  {
+   "label": "Dec 10 AM",
+   "file": "2026-12-10-am.html"
+  },
+  {
+   "label": "Dec 9 PM",
+   "file": "2026-12-09-pm.html"
+  },
+  {
+   "label": "Dec 9 AM",
+   "file": "2026-12-09-am.html"
+  },
+  {
+   "label": "Dec 8 PM",
+   "file": "2026-12-08-pm.html"
+  },
+  {
+   "label": "Dec 8 AM",
+   "file": "2026-12-08-am.html"
+  },
+  {
+   "label": "Dec 7 PM",
+   "file": "2026-12-07-pm.html"
+  },
+  {
+   "label": "Dec 7 AM",
+   "file": "2026-12-07-am.html"
+  },
+  {
+   "label": "Dec 4 PM",
+   "file": "2026-12-04-pm.html"
+  },
+  {
+   "label": "Dec 4 AM",
+   "file": "2026-12-04-am.html"
+  },
+  {
+   "label": "Dec 3 PM",
+   "file": "2026-12-03-pm.html"
+  },
+  {
+   "label": "Dec 3 AM",
+   "file": "2026-12-03-am.html"
+  },
+  {
+   "label": "Dec 2 PM",
+   "file": "2026-12-02-pm.html"
+  },
+  {
+   "label": "Dec 2 AM",
+   "file": "2026-12-02-am.html"
+  },
+  {
+   "label": "Dec 1 PM",
+   "file": "2026-12-01-pm.html"
+  },
+  {
+   "label": "Dec 1 AM",
+   "file": "2026-12-01-am.html"
+  },
+  {
+   "label": "Nov 30 PM",
+   "file": "2026-11-30-pm.html"
+  },
+  {
+   "label": "Nov 30 AM",
+   "file": "2026-11-30-am.html"
+  },
+  {
+   "label": "Nov 27 PM",
+   "file": "2026-11-27-pm.html"
+  },
+  {
+   "label": "Nov 27 AM",
+   "file": "2026-11-27-am.html"
+  },
+  {
+   "label": "Nov 26 PM",
+   "file": "2026-11-26-pm.html"
+  },
+  {
+   "label": "Nov 26 AM",
+   "file": "2026-11-26-am.html"
+  },
+  {
+   "label": "Nov 25 PM",
+   "file": "2026-11-25-pm.html"
+  },
+  {
+   "label": "Nov 25 AM",
+   "file": "2026-11-25-am.html"
+  },
+  {
+   "label": "Nov 24 PM",
+   "file": "2026-11-24-pm.html"
+  },
+  {
+   "label": "Nov 24 AM",
+   "file": "2026-11-24-am.html"
+  },
+  {
+   "label": "Nov 23 PM",
+   "file": "2026-11-23-pm.html"
+  },
+  {
+   "label": "Nov 23 AM",
+   "file": "2026-11-23-am.html"
+  },
+  {
+   "label": "Nov 20 PM",
+   "file": "2026-11-20-pm.html"
+  },
+  {
+   "label": "Nov 20 AM",
+   "file": "2026-11-20-am.html"
+  },
+  {
+   "label": "Nov 19 PM",
+   "file": "2026-11-19-pm.html"
+  },
+  {
+   "label": "Nov 19 AM",
+   "file": "2026-11-19-am.html"
+  },
+  {
+   "label": "Nov 18 PM",
+   "file": "2026-11-18-pm.html"
+  },
+  {
+   "label": "Nov 18 AM",
+   "file": "2026-11-18-am.html"
+  },
+  {
+   "label": "Nov 17 PM",
+   "file": "2026-11-17-pm.html"
+  },
+  {
+   "label": "Nov 17 AM",
+   "file": "2026-11-17-am.html"
+  },
+  {
+   "label": "Nov 16 PM",
+   "file": "2026-11-16-pm.html"
+  },
+  {
+   "label": "Nov 16 AM",
+   "file": "2026-11-16-am.html"
+  },
+  {
+   "label": "Nov 13 PM",
+   "file": "2026-11-13-pm.html"
+  },
+  {
+   "label": "Nov 13 AM",
+   "file": "2026-11-13-am.html"
+  },
+  {
+   "label": "Nov 12 PM",
+   "file": "2026-11-12-pm.html"
+  },
+  {
+   "label": "Nov 12 AM",
+   "file": "2026-11-12-am.html"
+  },
+  {
+   "label": "Nov 11 PM",
+   "file": "2026-11-11-pm.html"
+  },
+  {
+   "label": "Nov 11 AM",
+   "file": "2026-11-11-am.html"
+  },
+  {
+   "label": "Nov 10 PM",
+   "file": "2026-11-10-pm.html"
+  },
+  {
+   "label": "Nov 10 AM",
+   "file": "2026-11-10-am.html"
+  },
+  {
+   "label": "Nov 9 PM",
+   "file": "2026-11-09-pm.html"
+  },
+  {
+   "label": "Nov 9 AM",
+   "file": "2026-11-09-am.html"
+  },
+  {
+   "label": "Nov 6 PM",
+   "file": "2026-11-06-pm.html"
+  },
+  {
+   "label": "Nov 6 AM",
+   "file": "2026-11-06-am.html"
+  },
+  {
+   "label": "Nov 5 PM",
+   "file": "2026-11-05-pm.html"
+  },
+  {
+   "label": "Nov 4 PM",
+   "file": "2026-11-04-pm.html"
+  },
+  {
+   "label": "Nov 4 AM",
+   "file": "2026-11-04-am.html"
+  },
+  {
+   "label": "Nov 3 PM",
+   "file": "2026-11-03-pm.html"
+  },
+  {
+   "label": "Nov 3 AM",
+   "file": "2026-11-03-am.html"
+  },
+  {
+   "label": "Nov 2 PM",
+   "file": "2026-11-02-pm.html"
+  },
+  {
+   "label": "Nov 2 AM",
+   "file": "2026-11-02-am.html"
+  },
+  {
+   "label": "Oct 30 PM",
+   "file": "2026-10-30-pm.html"
+  },
+  {
+   "label": "Oct 30 AM",
+   "file": "2026-10-30-am.html"
+  },
+  {
+   "label": "Oct 29 PM",
+   "file": "2026-10-29-pm.html"
+  },
+  {
+   "label": "Oct 29 AM",
+   "file": "2026-10-29-am.html"
+  },
+  {
+   "label": "Oct 28 PM",
+   "file": "2026-10-28-pm.html"
+  },
+  {
+   "label": "Oct 28 AM",
+   "file": "2026-10-28-am.html"
+  },
+  {
+   "label": "Oct 27 PM",
+   "file": "2026-10-27-pm.html"
+  },
+  {
+   "label": "Oct 27 AM",
+   "file": "2026-10-27-am.html"
+  },
+  {
+   "label": "Oct 26 PM",
+   "file": "2026-10-26-pm.html"
+  },
+  {
+   "label": "Oct 26 AM",
+   "file": "2026-10-26-am.html"
+  },
+  {
+   "label": "Oct 23 PM",
+   "file": "2026-10-23-pm.html"
+  },
+  {
+   "label": "Oct 23 AM",
+   "file": "2026-10-23-am.html"
+  },
+  {
+   "label": "Oct 22 PM",
+   "file": "2026-10-22-pm.html"
+  },
+  {
+   "label": "Oct 22 AM",
+   "file": "2026-10-22-am.html"
+  },
+  {
+   "label": "Oct 21 PM",
+   "file": "2026-10-21-pm.html"
+  },
+  {
+   "label": "Oct 21 AM",
+   "file": "2026-10-21-am.html"
+  },
+  {
+   "label": "Oct 20 PM",
+   "file": "2026-10-20-pm.html"
+  },
+  {
+   "label": "Oct 20 AM",
+   "file": "2026-10-20-am.html"
+  },
+  {
+   "label": "Oct 19 PM",
+   "file": "2026-10-19-pm.html"
+  },
+  {
+   "label": "Oct 19 AM",
+   "file": "2026-10-19-am.html"
+  },
+  {
+   "label": "Oct 18 PM",
+   "file": "2026-10-18-pm.html"
+  },
+  {
+   "label": "Oct 18 AM",
+   "file": "2026-10-18-am.html"
+  },
+  {
+   "label": "Oct 17 PM",
+   "file": "2026-10-17-pm.html"
+  },
+  {
+   "label": "Oct 17 AM",
+   "file": "2026-10-17-am.html"
+  },
+  {
+   "label": "Oct 16 PM",
+   "file": "2026-10-16-pm.html"
+  },
+  {
+   "label": "Oct 16 AM",
+   "file": "2026-10-16-am.html"
+  },
+  {
+   "label": "Oct 15 PM",
+   "file": "2026-10-15-pm.html"
+  },
+  {
+   "label": "Oct 15 AM",
+   "file": "2026-10-15-am.html"
+  },
+  {
+   "label": "Oct 14 AM",
+   "file": "2026-10-14-am.html"
+  },
+  {
+   "label": "Oct 13 PM",
+   "file": "2026-10-13-pm.html"
+  },
+  {
+   "label": "Oct 13 AM",
+   "file": "2026-10-13-am.html"
+  },
+  {
+   "label": "Oct 12 PM",
+   "file": "2026-10-12-pm.html"
+  },
+  {
+   "label": "Oct 12 AM",
+   "file": "2026-10-12-am.html"
+  },
+  {
+   "label": "Oct 11 PM",
+   "file": "2026-10-11-pm.html"
+  },
+  {
+   "label": "Oct 11 AM",
+   "file": "2026-10-11-am.html"
+  },
+  {
+   "label": "Oct 9 PM",
+   "file": "2026-10-09-pm.html"
+  },
+  {
+   "label": "Oct 9 AM",
+   "file": "2026-10-09-am.html"
+  },
+  {
+   "label": "Oct 8 PM",
+   "file": "2026-10-08-pm.html"
+  },
+  {
+   "label": "Oct 8 AM",
+   "file": "2026-10-08-am.html"
+  },
+  {
+   "label": "Oct 7 PM",
+   "file": "2026-10-07-pm.html"
+  },
+  {
+   "label": "Oct 7 AM",
+   "file": "2026-10-07-am.html"
+  }
+ ]
+}
