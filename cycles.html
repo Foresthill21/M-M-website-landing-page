@@ -418,7 +418,7 @@ function unitDetail(c, stOf) {
     + `<h4>Go deeper</h4><div class="udl">${links}</div></div></div></div>`;
 }
 function mapSection() {
-  const haveCalls = !!(W && W.cycles && W.cycles.length), byRule = S.gstage === 'Simple rule' || !haveCalls, sectors = S.gshow === 'Sectors', single = S.gview === 'One map', mN = MOVEN[S.gmove];
+  const haveCalls = !!(W && W.cycles && W.cycles.length), single = S.gview === 'One map', byRule = single || S.gstage === 'Simple rule' || !haveCalls, sectors = S.gshow === 'Sectors', mN = MOVEN[S.gmove];
   const stOf = c => byRule ? stKey(c.stage_by_rule) : (judged(c) || stKey(c.stage_by_rule));
   const groups = [...new Set(P.cycles.filter(c => c.kind === 'group').map(c => c.name))].sort();
   if (S.gsec !== 'All' && !groups.includes(S.gsec)) S.gsec = 'All';
@@ -432,7 +432,7 @@ function mapSection() {
   if (sel && !units.includes(sel)) units = units.concat([sel]);
   const tierRow = `<div class="row" style="margin-bottom:8px"><span class="lab">Cyclicality</span>${TIERS.map(t => `<button class="chip" data-gt="${t[0]}" aria-pressed="${!S.gtier.has(t[0])}" title="${esc(t[2])}"><i class="sw" style="background:${TCOL[t[0]]}"></i>${t[1]}</button>`).join('')}</div>`;
   const secRow = sectors ? '' : `<div class="row" style="margin-bottom:8px"><span class="lab">Sector</span><select class="msort" id="gsec" aria-label="Sector">${['All'].concat(groups).map(g => `<option${S.gsec === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></div>`;
-  const chips = chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + stRow + tierRow + chipRow('Changed stage', 'gmove', ['All', 'Last 2 qtrs', 'Last 4 qtrs', 'Last 8 qtrs']) + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
+  const chips = chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (single ? `<div class="row" style="margin-bottom:8px"><span class="lab">Stage from</span><button class="chip" aria-pressed="true" disabled style="cursor:default">Simple rule</button><span class="mini" style="white-space:normal">fixed on this view; the analysts\u2019 calls are in Grid and List</span></div>` : haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + stRow + tierRow + chipRow('Changed stage', 'gmove', ['All', 'Last 2 qtrs', 'Last 4 qtrs', 'Last 8 qtrs']) + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
   const q = units[0] ? trail(units[0]) : [];
   const qt = TIERS.map(t => [units.filter(c => quiet.has(c.id) && mTier(c) === t[0]).length, t[1].toLowerCase()]).filter(x => x[0]);
   const mnote = mN ? ` <b style="color:var(--mm-text)">${units.length - quiet.size} changed stage by the rule in the ${S.gmove.toLowerCase()} and are highlighted, with trails cut to the same window. ${quiet.size ? `The other ${quiet.size} (${qt.map(x => x[0] + ' ' + x[1]).join(', ')}) did not; they are faded at their current position.` : ''}</b>` : '';
