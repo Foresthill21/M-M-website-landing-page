@@ -224,7 +224,7 @@ const stName = s => ({early: 'early recovery', late: 'late cycle'}[stKey(s)] || 
 const stageTag = s => `<span class="stage st-${stKey(s)}">${esc(stName(s))}</span>`;
 const SN = {HU: 'High upward', BU: 'Building upward', LU: 'Low upward', HD: 'High downward', BD: 'Building downward', LD: 'Low downward', NA: 'Unclassified'};
 let W = null, P = null, R = null;
-const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gstage: 'Analysts’ calls', gview: 'Grid', gmove: 'All', gtier: new Set(), gtrail: 'On', gsec: 'All', gsel: null, open: new Set(), sorts: {g: {k: 'tier', d: 1}, n: {k: 'growth', d: -1}}};
+const S = {shut: new Set(), stage: 'All', sector: 'All', kind: 'Groups', rule: 'All', sort: 'growth', dir: -1, gshow: 'Sectors', gstage: 'Analysts’ calls', gview: 'Grid', gmove: 'All', gst: new Set(), gtier: new Set(), gtrail: 'On', gsec: 'All', gsel: null, open: new Set(), sorts: {g: {k: 'tier', d: 1}, n: {k: 'growth', d: -1}}};
 const IDS = ['overview', 'grid', 'cycles', 'chart', 'numbers', 'method'];
 
 const slug = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -327,7 +327,7 @@ function stagePath(c) { const out = []; stageHist(c).forEach(x => { if (x.st ===
 const MOVEN = {'Last 2 qtrs': 2, 'Last 4 qtrs': 4, 'Last 8 qtrs': 8};
 function mapCols() { const w = (document.getElementById('app') || document.body).clientWidth || 1100; return w >= 880 ? 3 : w >= 540 ? 2 : 1; }
 function mapSvg(units, stOf, byRule, single, quiet) {
-  const cols = mapCols(), rowsN = single ? 1 : Math.ceil(6 / cols), PW = single ? cols * 400 : 400, PH = single ? (cols === 3 ? 700 : cols === 2 ? 620 : 480) : 336, LEG = (cols === 1 ? 112 : cols === 2 ? 76 : 54) + (single && !byRule ? (cols === 1 ? 44 : 22) : 0), Wd = single ? PW : cols * PW, H = rowsN * PH + LEG;
+  const panels = single ? [null] : SIX.filter(st => !S.gst.size || S.gst.has(st)), c0 = mapCols(), cols = single ? c0 : Math.max(Math.min(c0, panels.length), 1), rowsN = single ? 1 : Math.ceil(panels.length / cols), Wd = c0 * 400, PW = single ? Wd : Wd / cols, PH = single ? (c0 === 3 ? 700 : c0 === 2 ? 620 : 480) : (panels.length <= cols && c0 > 1 ? 440 : 336), LEG = (c0 === 1 ? 112 : c0 === 2 ? 76 : 54) + (single && !byRule ? (c0 === 1 ? 44 : 22) : 0), H = rowsN * PH + LEG;
   const tr = new Map(units.map(c => [c.id, trail(c)]));
   const all = [].concat(...units.map(c => tr.get(c.id)));
   const q97 = k => { const v = all.map(p => Math.abs(p[k])).sort((a, b) => a - b); return Math.max(v.length ? v[Math.floor(v.length * 0.97)] : 0, 6); };
@@ -338,7 +338,7 @@ function mapSvg(units, stOf, byRule, single, quiet) {
   const span = MOVEN[S.gmove] || 8, labelAll = units.length <= 30, dense = units.length > (single ? 20 : 40), tagAll = units.length <= 40;
   const RS2 = {early: 'early recovery', expansion: 'expansion', late: 'late cycle', contraction: 'contraction'};
   let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="cycmap" font-family="Figtree, system-ui, sans-serif" role="img" aria-label="Stage map">`;
-  (single ? [null] : SIX).forEach((st, i) => {
+  panels.forEach((st, i) => {
     const px = single ? 0 : (i % cols) * PW, py = single ? 0 : Math.floor(i / cols) * PH, x0 = px + 12, y0 = py + (single ? 10 : 40), pw = PW - 24, ph = PH - (single ? 36 : 66), cx = x0 + pw / 2, cy = y0 + ph / 2;
     const X = m => cx + f(m, capX) * pw / 2 * 0.93, Y = g => cy - f(g, capY) * ph / 2 * 0.93;
     const inP = single ? units : units.filter(c => stOf(c) === st);
@@ -418,14 +418,17 @@ function mapSection() {
   const stOf = c => byRule ? stKey(c.stage_by_rule) : (judged(c) || stKey(c.stage_by_rule));
   const groups = [...new Set(P.cycles.filter(c => c.kind === 'group').map(c => c.name))].sort();
   if (S.gsec !== 'All' && !groups.includes(S.gsec)) S.gsec = 'All';
-  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec));
+  const STS = byRule ? RULE : SIX; [...S.gst].forEach(k => { if (!STS.includes(k)) S.gst.delete(k); });
+  const s0 = S.gsel && unitById(S.gsel); if (s0 && S.gst.size && sectors === (s0.kind === 'group')) S.gst.add(stOf(s0));
+  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec) && (!S.gst.size || S.gst.has(stOf(c))));
+  const stRow = `<div class="row" style="margin-bottom:8px"><span class="lab">Stage now</span><button class="chip" data-gs="" aria-pressed="${!S.gst.size}">All</button>${STS.map(k => `<button class="chip" data-gs="${k}" aria-pressed="${S.gst.has(k)}">${SIXNAME[k]}</button>`).join('')}</div>`;
   const quiet = new Set(mN ? units.filter(c => (moved(c) || {k: 99}).k > mN).map(c => c.id) : []);
   let sel = S.gsel && unitById(S.gsel);
   if (sel && sectors !== (sel.kind === 'group')) sel = S.gsel = null;
   if (sel && !units.includes(sel)) units = units.concat([sel]);
   const tierRow = `<div class="row" style="margin-bottom:8px"><span class="lab">Cyclicality</span>${TIERS.map(t => `<button class="chip" data-gt="${t[0]}" aria-pressed="${!S.gtier.has(t[0])}" title="${esc(t[2])}"><i class="sw" style="background:${TCOL[t[0]]}"></i>${t[1]}</button>`).join('')}</div>`;
   const secRow = sectors ? '' : `<div class="row" style="margin-bottom:8px"><span class="lab">Sector</span><select class="msort" id="gsec" aria-label="Sector">${['All'].concat(groups).map(g => `<option${S.gsec === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></div>`;
-  const chips = chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + tierRow + chipRow('Changed stage', 'gmove', ['All', 'Last 2 qtrs', 'Last 4 qtrs', 'Last 8 qtrs']) + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
+  const chips = chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + stRow + tierRow + chipRow('Changed stage', 'gmove', ['All', 'Last 2 qtrs', 'Last 4 qtrs', 'Last 8 qtrs']) + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
   const q = units[0] ? trail(units[0]) : [];
   const qt = TIERS.map(t => [units.filter(c => quiet.has(c.id) && mTier(c) === t[0]).length, t[1].toLowerCase()]).filter(x => x[0]);
   const mnote = mN ? ` <b style="color:var(--mm-text)">${units.length - quiet.size} changed stage by the rule in the ${S.gmove.toLowerCase()} and are highlighted, with trails cut to the same window. ${quiet.size ? `The other ${quiet.size} (${qt.map(x => x[0] + ' ' + x[1]).join(', ')}) did not; they are faded at their current position.` : ''}</b>` : '';
@@ -580,6 +583,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'wShut') S.open.clear();
   else if (b.dataset.tog) { const id = b.dataset.tog; S.shut.has(id) ? S.shut.delete(id) : S.shut.add(id); }
   else if (b.dataset.gt) { const t = b.dataset.gt; S.gtier.has(t) ? S.gtier.delete(t) : S.gtier.add(t); if (S.gtier.size === TIERS.length) S.gtier.clear(); }
+  else if (b.dataset.gs !== undefined) { const k = b.dataset.gs; if (!k) S.gst.clear(); else { S.gst.has(k) ? S.gst.delete(k) : S.gst.add(k); } }
   else if (b.id === 'gclose') S.gsel = null;
   else if (b.dataset.k) S[b.dataset.k] = b.dataset.v;
   else if (b.dataset.s) setSort(b.dataset.t, b.dataset.s);
