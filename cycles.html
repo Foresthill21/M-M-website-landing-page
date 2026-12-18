@@ -326,7 +326,7 @@ function moved(c) {              // when the simple rule last changed its stage,
 function stagePath(c) { const out = []; stageHist(c).forEach(x => { if (x.st === 'border') return; const l = out[out.length - 1]; if (l && l.st === x.st) l.n++; else out.push({st: x.st, n: 1, q: x.q}); }); return out; }
 const MOVEN = {'Last 2 qtrs': 2, 'Last 4 qtrs': 4, 'Last 8 qtrs': 8};
 function mapCols() { const w = (document.getElementById('app') || document.body).clientWidth || 1100; return w >= 880 ? 3 : w >= 540 ? 2 : 1; }
-function mapSvg(units, stOf, byRule, single) {
+function mapSvg(units, stOf, byRule, single, quiet) {
   const cols = mapCols(), rowsN = single ? 1 : Math.ceil(6 / cols), PW = single ? cols * 400 : 400, PH = single ? (cols === 3 ? 700 : cols === 2 ? 620 : 480) : 336, LEG = (cols === 1 ? 112 : cols === 2 ? 76 : 54) + (single && !byRule ? (cols === 1 ? 44 : 22) : 0), Wd = single ? PW : cols * PW, H = rowsN * PH + LEG;
   const tr = new Map(units.map(c => [c.id, trail(c)]));
   const all = [].concat(...units.map(c => tr.get(c.id)));
@@ -355,11 +355,11 @@ function mapSvg(units, stOf, byRule, single) {
     const placed = [];
     const draw = c => {
       const t = tr.get(c.id); if (!t.length) return '';
-      const col = TCOL[mTier(c)], sel = S.gsel === c.id, dim = S.gsel && !sel, big = c.kind === 'group', r = big ? 5.5 : 4;
+      const col = TCOL[mTier(c)], sel = S.gsel === c.id, still = quiet.has(c.id) && !sel, dim = (S.gsel && !sel) || still, big = c.kind === 'group', r = big ? 5.5 : 4;
       const pts = t.map(p => [X(p.mom), Y(p.gap)]), last = pts[pts.length - 1], rs = stKey(c.stage_by_rule), agree = stOf(c) === rs, mv = moved(c);
       const mtxt = mv ? (mv.from ? 'from ' + RS2[mv.from] + ' \u00B7 ' : '') + (mv.k === 1 ? 'new this qtr' : mv.k + ' qtrs in') : '';
-      let s = `<g class="u${sel ? ' sel' : ''}" data-u="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}" opacity="${dim ? 0.28 : 1}" style="cursor:pointer"><title>${esc(c.name)}${c.kind === 'theme' ? ' (' + esc(c.group) + ')' : ''}: ${SIXNAME[stOf(c)]}${agree ? '' : ', simple rule ' + RNAME[rs].toLowerCase()}. Growth ${(c.median_growth_now * 100).toFixed(1)}% vs norm ${(c.its_10y_norm * 100).toFixed(1)}%.${mv ? ' By the rule: ' + RNAME[rs].toLowerCase() + (mv.from ? ', ' + mtxt.replace(' \u00B7 ', ', ') : ', ' + mtxt) + '.' : ''} Click for details.</title>`;
-      if (S.gtrail === 'On' || sel) { for (let k = 1; k < pts.length; k++) s += `<line class="tr" x1="${pts[k - 1][0].toFixed(1)}" y1="${pts[k - 1][1].toFixed(1)}" x2="${pts[k][0].toFixed(1)}" y2="${pts[k][1].toFixed(1)}" stroke="${col}" stroke-width="${sel ? 2.6 : dense ? 1 : 1.5}" stroke-linecap="round" stroke-opacity="${((sel ? 0.3 : dense ? 0.08 : 0.16) + (sel ? 0.7 : dense ? 0.4 : 0.6) * k / (pts.length - 1)).toFixed(2)}"/>`;
+      let s = `<g class="u${sel ? ' sel' : ''}" data-u="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}" opacity="${S.gsel && !sel ? 0.28 : still ? 0.5 : 1}" style="cursor:pointer"><title>${esc(c.name)}${c.kind === 'theme' ? ' (' + esc(c.group) + ')' : ''}: ${SIXNAME[stOf(c)]}${agree ? '' : ', simple rule ' + RNAME[rs].toLowerCase()}. Growth ${(c.median_growth_now * 100).toFixed(1)}% vs norm ${(c.its_10y_norm * 100).toFixed(1)}%.${mv ? ' By the rule: ' + RNAME[rs].toLowerCase() + (mv.from ? ', ' + mtxt.replace(' \u00B7 ', ', ') : ', ' + mtxt) + '.' : ''} ${still ? ' No stage change in the selected window.' : ''} Click for details.</title>`;
+      if ((S.gtrail === 'On' && !still) || sel) { for (let k = 1; k < pts.length; k++) s += `<line class="tr" x1="${pts[k - 1][0].toFixed(1)}" y1="${pts[k - 1][1].toFixed(1)}" x2="${pts[k][0].toFixed(1)}" y2="${pts[k][1].toFixed(1)}" stroke="${col}" stroke-width="${sel ? 2.6 : dense ? 1 : 1.5}" stroke-linecap="round" stroke-opacity="${((sel ? 0.3 : dense ? 0.08 : 0.16) + (sel ? 0.7 : dense ? 0.4 : 0.6) * k / (pts.length - 1)).toFixed(2)}"/>`;
         s += `<circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="1.8" fill="${col}" fill-opacity="0.5"/>`; }
       s += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="11" fill="${col}" fill-opacity="0"/>`;
       const shp = single && !byRule ? stOf(c) : '', L0 = last[0].toFixed(1), L1 = last[1].toFixed(1);
@@ -367,7 +367,7 @@ function mapSvg(units, stOf, byRule, single) {
         : shp === 'mixed' ? `<rect x="${(last[0] - r + 0.5).toFixed(1)}" y="${(last[1] - r + 0.5).toFixed(1)}" width="${2 * r - 1}" height="${2 * r - 1}" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`
         : agree ? `<circle cx="${L0}" cy="${L1}" r="${r}" fill="${col}" stroke="var(--mm-bg)" stroke-width="1.2"/>` : `<circle cx="${L0}" cy="${L1}" r="${r - 0.6}" fill="var(--mm-bg)" stroke="${col}" stroke-width="2.2"/>`;
       if (sel) s += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="${r + 4}" fill="none" stroke="var(--mm-text)" stroke-width="1.4"/>`;
-      if (labelAll || sel) { const name = SHORT[c.name] || (c.name.length > 20 ? c.name.slice(0, 19) + '\u2026' : c.name), tag = mv && (sel || (tagAll && mv.k <= 4)) ? mtxt : '', w = Math.max(name.length * 6.1, tag.length * 4.9) + 4, h = tag ? 24 : 13;
+      if (labelAll || sel) { const name = SHORT[c.name] || (c.name.length > 20 ? c.name.slice(0, 19) + '\u2026' : c.name), tag = still ? (mv ? mv.k + ' qtrs in, no change' : 'no change in 8+ qtrs') : mv && (sel || (tagAll && mv.k <= 4)) ? mtxt : '', w = Math.max(name.length * 6.1, tag.length * 4.9) + 4, h = tag ? 24 : 13;
         const tries = [[r + 4, 4, 'start'], [-(r + 4), 4, 'end'], [0, -(r + 5), 'middle'], [0, r + 13, 'middle'], [r + 4, -8, 'start'], [-(r + 4), -8, 'end'], [r + 4, 15, 'start'], [-(r + 4), 15, 'end']];
         for (const [dx, dy, anc] of tries) { const lx = last[0] + dx, ly = last[1] + dy, bx = anc === 'start' ? lx : anc === 'end' ? lx - w : lx - w / 2, box = [bx, ly - 10, bx + w, ly - 10 + h];
           if (box[0] < x0 + 2 || box[2] > x0 + pw - 2 || box[1] < y0 + 2 || box[3] > y0 + ph - 2) continue;
@@ -418,7 +418,8 @@ function mapSection() {
   const stOf = c => byRule ? stKey(c.stage_by_rule) : (judged(c) || stKey(c.stage_by_rule));
   const groups = [...new Set(P.cycles.filter(c => c.kind === 'group').map(c => c.name))].sort();
   if (S.gsec !== 'All' && !groups.includes(S.gsec)) S.gsec = 'All';
-  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec) && (!mN || ((moved(c) || {k: 99}).k <= mN)));
+  let units = P.cycles.filter(c => sectors === (c.kind === 'group') && !S.gtier.has(mTier(c)) && (sectors || S.gsec === 'All' || c.group === S.gsec));
+  const quiet = new Set(mN ? units.filter(c => (moved(c) || {k: 99}).k > mN).map(c => c.id) : []);
   let sel = S.gsel && unitById(S.gsel);
   if (sel && sectors !== (sel.kind === 'group')) sel = S.gsel = null;
   if (sel && !units.includes(sel)) units = units.concat([sel]);
@@ -426,10 +427,11 @@ function mapSection() {
   const secRow = sectors ? '' : `<div class="row" style="margin-bottom:8px"><span class="lab">Sector</span><select class="msort" id="gsec" aria-label="Sector">${['All'].concat(groups).map(g => `<option${S.gsec === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></div>`;
   const chips = chipRow('View', 'gview', ['Grid', 'One map', 'List']) + chipRow('Show', 'gshow', ['Sectors', 'Themes']) + (haveCalls ? chipRow('Stage from', 'gstage', ['Analysts\u2019 calls', 'Simple rule']) : '') + tierRow + chipRow('Changed stage', 'gmove', ['All', 'Last 2 qtrs', 'Last 4 qtrs', 'Last 8 qtrs']) + chipRow('Trails', 'gtrail', ['On', 'Off']) + secRow;
   const q = units[0] ? trail(units[0]) : [];
-  const mnote = mN ? ` Showing only the ${units.length} whose stage by the rule changed in the ${S.gmove.toLowerCase()}.` : '';
+  const qt = TIERS.map(t => [units.filter(c => quiet.has(c.id) && mTier(c) === t[0]).length, t[1].toLowerCase()]).filter(x => x[0]);
+  const mnote = mN ? ` <b style="color:var(--mm-text)">${units.length - quiet.size} changed stage by the rule in the ${S.gmove.toLowerCase()} and are highlighted with their trails. ${quiet.size ? `The other ${quiet.size} (${qt.map(x => x[0] + ' ' + x[1]).join(', ')}) did not; they are faded at their current position.` : ''}</b>` : '';
   return sec('grid', 'Stage grid', single ? 'One map of the cycle: watch each sector and theme travel from stage to stage' : 'Where each sector and theme sits in its cycle, and the path it took to get there',
     (single ? `Each dot is a ${sectors ? 'sector' : 'theme'}. The four corners are the four stages of the simple revenue rule, so a line that crosses a dashed divider is a move from one stage to the next; the usual direction of travel is clockwise from the bottom right. Higher` : `Each dot is a ${sectors ? 'sector' : 'theme'}, placed in the panel for its stage by ${byRule ? 'the simple revenue rule' : 'the analysts\u2019 call'}. Inside a panel, higher`) + ` means revenue growth further above its own 10-year norm and further right means growth speeding up; the line traces the prior eight quarters${q.length ? ` (${esc(q[0].q)} to ${esc(q[q.length - 1].q)})` : ''}. Colour is how cyclical it is by nature (themes take their sector\u2019s rating). The small note under a name says which stage it came from and how long it has been in the current one. Click a dot for its overview, top stocks and links.${mnote}`,
-    chips, `<div class="chart cmap">${mapSvg(units, stOf, byRule, single)}</div>` + (sel ? unitDetail(sel, stOf) : `<p class="mini" style="margin-top:10px;white-space:normal">Click any dot to see what it is, where it stands, the stocks that move most with it, and links to its write-up, report and landscape map. Positions use two-quarter smoothed growth and the scale is compressed toward the edges, so the few extreme readings stay on the panel. ${byRule ? 'The simple rule has four stages; Bottoming and Mixed are judgement calls only the analysts make.' : `The analysts\u2019 calls were made once, on ${esc((W && W.written || '').slice(0, 10))}; the path always comes from reported revenue.`}</p>`), 'cycmap');
+    chips, `<div class="chart cmap">${mapSvg(units, stOf, byRule, single, quiet)}</div>` + (sel ? unitDetail(sel, stOf) : `<p class="mini" style="margin-top:10px;white-space:normal">Click any dot to see what it is, where it stands, the stocks that move most with it, and links to its write-up, report and landscape map. Positions use two-quarter smoothed growth and the scale is compressed toward the edges, so the few extreme readings stay on the panel. ${byRule ? 'The simple rule has four stages; Bottoming and Mixed are judgement calls only the analysts make.' : `The analysts\u2019 calls were made once, on ${esc((W && W.written || '').slice(0, 10))}; the path always comes from reported revenue.`}</p>`), 'cycmap');
 }
 function gridSection() {
   if (S.gview !== 'List') return mapSection();
