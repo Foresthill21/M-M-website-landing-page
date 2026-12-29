@@ -229,9 +229,9 @@ const stageTag = k => k ? `<span class="stage st-${k}">${SNAME[k] || k}</span>` 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const edName = e => e ? MON[+e.slice(5) - 1] + ' ' + e.slice(0, 4) : '';
 let IDX = null, ED = null; const CACHE = new Map();
-const S = {ed: Q.get('ed'), u: Q.get('u'), shut: new Set(), show: 'Sectors', tier: 'All', sorts: {r: {k: 'score', d: -1}, co: {k: 'corr', d: -1}, lg: {k: 'cap', d: -1}, m: {k: 'ord', d: 1}, h: {k: 'ed', d: -1}, dv: {k: 'growth', d: -1}, pt: {k: 'c', d: -1}, mv: {k: 'c', d: -1}},
-  dshow: 'Sectors', part: 'Theme', rankby: 'Contribution to growth', mshow: 'Leaders and laggards'};
-const IDS = ['rank', 'drive', 'chart', 'changes', 'editions', 'method', 'summary', 'measures', 'growth', 'fin', 'parts', 'movers', 'price', 'slow', 'calls', 'companies', 'largest', 'record'];
+const S = {ed: Q.get('ed'), u: Q.get('u'), shut: new Set(), show: 'Sectors', tier: 'All', sorts: {r: {k: 'score', d: -1}, co: {k: 'corr', d: -1}, lg: {k: 'cap', d: -1}, m: {k: 'ord', d: 1}, h: {k: 'ed', d: -1}, dv: {k: 'growth', d: -1}, gp: {k: 'bands', d: -1}, pt: {k: 'c', d: -1}, mv: {k: 'c', d: -1}},
+  dshow: 'Sectors', gshow: 'Sectors', gdir: 'All', part: 'Theme', rankby: 'Contribution to growth', mshow: 'Leaders and laggards'};
+const IDS = ['rank', 'gaps', 'drive', 'chart', 'changes', 'editions', 'method', 'summary', 'measures', 'gap', 'growth', 'fin', 'parts', 'movers', 'price', 'slow', 'calls', 'companies', 'largest', 'record'];
 const arrow = (t, k) => { const o = S.sorts[t]; return o && o.k === k ? ` <span class="ar">${o.d < 0 ? '\u2193' : '\u2191'}</span>` : ''; };
 const TH = (t, k, label, cls) => `<th data-t="${t}" data-s="${k}" class="${cls || ''}" tabindex="0" role="button" title="Sort by this column">${label}${arrow(t, k)}</th>`;
 const cmp = (x, y, d) => (x == null) - (y == null) || (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
@@ -294,7 +294,7 @@ function scoreChart() {
   return o + '</g></svg>';
 }
 function indexView() {
-  const out = [rankSection(), driveSection()];
+  const out = [rankSection(), gapsSection(), driveSection()];
   out.push(sec('chart', 'Sectors compared', 'Cyclicality score by sector', `Each bar is a sector’s score in the ${edName(ED.edition)} edition; the colour is the band it measures in. The score is relative: it says which sectors swing more than others, not how large the swings are.`, '', scoreChart(), 'scorechart'));
   if (ED.previous) {
     const ch = ED.units.filter(u => u.changes && u.changes.items.length);
@@ -365,6 +365,35 @@ function priceChart(u) {
   const ly = H - 8; let lx = L; o += '<g font-size="12" fill="var(--mm-dim)">';
   [['var(--mm-acc)', u.name + ' index'], ['var(--mm-dim)', 'Equal-weight market']].forEach(([c, n2]) => { o += `<line x1="${lx}" x2="${lx + 22}" y1="${ly - 4}" y2="${ly - 4}" stroke="${c}" stroke-width="2.2"/><text x="${lx + 28}" y="${ly}">${esc(n2)}</text>`; lx += 44 + n2.length * 6.6; });
   return o + `<rect x="${lx}" y="${ly - 10}" width="14" height="12" fill="var(--mm-down)" opacity="0.3"/><text x="${lx + 20}" y="${ly}">Largest fall of the last 10 years</text></g></svg>`;
+}
+// ---------------------------------------------------------------- measured band against judged band
+const TORD = TIERS.map(t => t[0]);
+function gapsSection() {
+  const all = ED.units.filter(u => u.gap && u.gap.agree === false); if (!ED.units.some(u => u.gap)) return '';
+  const sectors = S.gshow === 'Sectors', pool = all.filter(u => sectors === (u.kind === 'group'));
+  const rows = pool.filter(u => S.gdir === 'All' || (S.gdir === 'Measured steadier') === (u.gap.dir === 'lower')), so = S.sorts.gp;
+  const val = {name: u => u.name, score: u => u.score, judged: u => -TORD.indexOf(u.tier_judged), bands: u => (u.gap.dir === 'lower' ? -1 : 1) * u.gap.bands, n: u => u.gap.reasons.length}[so.k];
+  rows.sort((a, b) => cmp(val(a), val(b), so.d) || b.score - a.score);
+  const tot = ED.units.filter(u => u.gap && sectors === (u.kind === 'group')).length, lo = pool.filter(u => u.gap.dir === 'lower').length;
+  const cols = [['name', sectors ? 'Sector' : 'Theme'], ['score', 'Measured'], ['judged', 'By judgement'], ['bands', 'Gap'], ['n', 'Why they differ']];
+  return sec('gaps', 'Measured against judged', `${pool.length} of ${tot} ${sectors ? 'sectors' : 'themes'} are measured in a different band from the one they are judged in`,
+    `${lo} measure as steadier than judged and ${pool.length - lo} as more cyclical. The two rules answer different questions: “measured” ranks ten years of each report’s own numbers against the other ${ED.scored} reports, and “by judgement” rates what drives the sector’s sales in a downturn${sectors ? '' : ' (every theme carries its sector’s rating)'}. The last column names the reasons specific to each one; its report sets them out in full, with the numbers.`,
+    chipRow('Show', 'gshow', ['Sectors', 'Themes']) + chipRow('Direction', 'gdir', ['All', 'Measured steadier', 'Measured more cyclical']) + `<div class="row" style="margin-bottom:8px">${mSort('gp', cols)}</div>`,
+    rows.length ? `<div class="tw"><table class="grid fit"><colgroup><col style="width:20%"><col style="width:14%"><col style="width:13%"><col style="width:15%"><col style="width:38%"></colgroup><thead><tr>${cols.map(([k, l]) => TH('gp', k, l)).join('')}</tr></thead><tbody>`
+      + rows.map(u => `<tr><td class="ttl">${ulink(u)}${u.kind === 'theme' ? `<br><span class="tk">${esc(u.sector)}</span>` : ''}</td><td data-l="Measured">${tierTag(u.tier)} <span class="delta">${u.score.toFixed(0)}</span></td><td data-l="By judgement">${tierTag(u.tier_judged)}</td>`
+        + `<td data-l="Gap"><span class="${u.gap.dir === 'lower' ? 'up' : 'dn'}">${u.gap.bands} band${u.gap.bands === 1 ? '' : 's'} ${u.gap.dir === 'lower' ? 'steadier' : 'more cyclical'}</span></td><td class="blk" data-l="Why they differ">${(u.gap.reasons.filter(r => !['ranking', 'pulled', 'pushed'].includes(r.k)).length ? u.gap.reasons.filter(r => !['ranking', 'pulled', 'pushed'].includes(r.k)) : u.gap.reasons).map(r => esc(r.t)).join('; ')}.</td></tr>`).join('') + '</tbody></table></div>'
+      : '<p class="msg">Nothing matches these filters.</p>');
+}
+function gapSection(u) {
+  const g = u.gap; if (!g || g.agree !== false) return '';
+  const theme = u.kind === 'theme';
+  return sec('gap', 'Measured against judged', `Measured ${tierName(u.tier).toLowerCase()}, judged ${tierName(u.tier_judged).toLowerCase()}: why the two differ`,
+    `${esc(g.text)} ${g.reasons.length} reason${g.reasons.length === 1 ? '' : 's'} apply, each taken from this report’s own numbers.`, '',
+    `<div class="tw"><table class="fit"><colgroup><col style="width:16%"><col style="width:16%"><col style="width:68%"></colgroup><thead><tr><th>Rule</th><th>Verdict</th><th>What it rests on</th></tr></thead><tbody>`
+    + `<tr><td class="ttl"><b>Measured</b></td><td data-l="Verdict">${tierTag(u.tier)}</td><td class="blk" data-l="What it rests on">Score ${u.score.toFixed(0)} of 100, ranked ${u.rank} of ${ED.scored}: seven measures of how far revenue, margins and the index price swung over ${u.measures.quarters} quarters, ranked against every other report and cut into four equal bands.</td></tr>`
+    + `<tr><td class="ttl"><b>By judgement</b></td><td data-l="Verdict">${tierTag(u.tier_judged)}</td><td class="blk" data-l="What it rests on">A fixed rating of what drives ${theme ? `the sales of its sector, ${esc(u.sector)}` : 'the sector’s sales'}${u.judged_why ? ': ' + esc(u.judged_why.charAt(0).toLowerCase() + u.judged_why.slice(1)) : ''}. It does not use the numbers and does not change month to month.</td></tr></tbody></table></div>`
+    + `<div class="tw" style="margin-top:14px"><table class="fit"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th>Why they differ</th><th>The evidence</th></tr></thead><tbody>${g.reasons.map(r => `<tr><td class="ttl"><b>${esc(r.t)}</b></td><td class="blk" data-l="The evidence">${esc(r.x)}</td></tr>`).join('')}</tbody></table></div>`
+    + `<div class="rtxt" style="margin-top:12px"><p><b>How to read it:</b> ${esc(g.read)}</p></div>`);
 }
 // ---------------------------------------------------------------- key financials: what is driving growth
 const money = v => v == null ? '' : Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'T' : Math.abs(v) >= 1e3 ? '$' + (v / 1e3).toFixed(Math.abs(v) >= 1e5 ? 0 : 1) + 'B' : '$' + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + 'M';
@@ -496,6 +525,7 @@ function reportView(u) {
       + parts.map(p => `<tr><td class="ttl"><b>${esc(p.label)}</b></td><td class="n" data-l="Value">${p.value == null ? 'n/a' : (p.key === 'max_dd' ? '-' : '') + fmt(p.value, p.unit)}</td><td data-l="Rank against the rest">${p.pct == null ? '<span class="mini">no data</span>' : `<span class="delta">${p.pct.toFixed(0)} of 100</span>${bar(p.pct)}`}</td><td class="blk" data-l="What it means">${esc(p.what)}</td></tr>`).join('')
       + `</tbody></table></div><div class="tw" style="margin-top:14px"><table class="fit"><colgroup><col style="width:27%"><col style="width:16%"><col style="width:57%"></colgroup><thead><tr><th>Also worth knowing (not in the score)</th><th class="n">Value</th><th>Detail</th></tr></thead><tbody>${extra.map(r => `<tr><td class="ttl"><b>${esc(r[0])}</b></td><td class="n" data-l="Value">${esc(r[1])}</td><td class="blk${r[2] ? '' : ' hid'}" data-l="Detail">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`));
   }
+  { const gs = gapSection(u); if (gs) out.push(gs); }
   out.push(sec('growth', 'Revenue cycle', `${u.name}: revenue growth, ${u.series[0].q} to ${u.series[u.series.length - 1].q}`,
     `Median year-over-year revenue growth of the ${kind}’s companies each quarter, against the whole market. Latest ${(u.series[u.series.length - 1].growth * 100).toFixed(1)}%${m.norm == null ? '' : ` against a 10-year norm of ${m.norm.toFixed(1)}%`}; ${SNAME[u.stage_rule]} by the rule for ${u.quarters_in_stage} quarter${u.quarters_in_stage === 1 ? '' : 's'}.`, '', growthChart(u), 'growthchart'));
   finSections(u).forEach(x => out.push(x));
