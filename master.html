@@ -68,6 +68,24 @@ button,input,select{font:inherit;color:inherit}
 .sugg b{font:600 13px var(--mm-mono);min-width:74px}
 .sugg span{color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spacer{flex:1}
+/* contents list in the right margin */
+.toc{position:sticky;top:64px;max-height:calc(100vh - 78px);overflow:auto;padding:2px 0 2px 12px;border-left:1px solid var(--border);font-size:12.5px}
+.toc h2{font:600 11px var(--mm-mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.toc a{display:block;margin-left:-13px;padding:4px 6px 4px 11px;border-left:2px solid transparent;color:var(--dim);text-decoration:none;line-height:1.3}
+.toc a:hover{color:var(--text)}
+.toc a.on{color:var(--text);border-left-color:var(--acc);font-weight:600}
+.toc a.none{opacity:.5}
+.toc a.tt{font:600 12.5px var(--mm-mono,monospace);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc small{color:var(--dim);font-size:10.5px}
+#tocBtn{display:none}
+@media (min-width:1280px){.cols{grid-template-columns:330px minmax(0,1fr) 172px}}
+@media (max-width:1279px){
+  .toc{position:fixed;right:14px;bottom:14px;top:auto;z-index:35;max-height:72vh;max-width:240px;background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .toc h2{display:none}
+  #tocBtn{display:block;width:100%}
+  .toc:not(.open) .items{display:none}
+  .toc.open .items{margin-top:8px;padding-left:12px;border-left:1px solid var(--border)}
+}
 details.wr{border:1px solid var(--border);border-radius:9px;padding:9px 13px;margin-top:8px;background:var(--bg)}
 details.wr summary{cursor:pointer;font-size:13.5px}
 details.wr[open] summary{margin-bottom:2px}
@@ -208,6 +226,7 @@ footer{border-top:3px double var(--mm-rule);padding-top:14px}
       <div class="list ticks" id="ticks"></div>
     </aside>
     <main id="main"><div class="hero welcome">Loading the ticker list…</div></main>
+    <nav class="toc" id="toc" aria-label="On this page" hidden><button class="btn" id="tocBtn" aria-expanded="false">Contents ▴</button><h2>On this page</h2><div class="items" id="tocItems"></div></nav>
   </div>
   <footer>Research tools, not investment advice. Trades are rule-based backtests; prices come from public feeds and can be delayed or wrong. Financial figures are the numbers each company tagged in its SEC filings; 13F and insider data come from SEC data files and can lag or miss holders.</footer>
 </div>
@@ -1183,6 +1202,37 @@ function gDrawCycle(){
   drawInto('gc-cyc', host => lineChart(host, {x:L.map(x => x.q), series:[{name:'Median revenue growth', color:C.s1, values:v}, {name:'10-year norm', color:C.s2, values:L.map(() => norm)}], fmt:x => pct(x, Math.abs(x) >= 100 ? 0 : 1), xl:q => q.replace(/^20/, '’'), xt:q => q, zero:true, h:270, aria:'Median revenue growth by quarter'}));
 }
 
+/* ------------------------------------------------------- contents in the margin */
+const TOCL = {'s-price':'Price','s-perf':'Performance','s-class':'Classification & momentum','s-peers':'Peers','s-trades':'Trades','s-research':'Research','s-cycle':'Cyclicality','s-fin':'Financials','s-calls':'Earnings calls','s-insiders':'Insiders','s-13f':'13F holders',
+  'g-perf':'Performance','g-mom':'Momentum','g-cycle':'Cyclicality','g-break':'Breakdown','g-lead':'Leaders & laggards','g-trades':'Trades','g-members':'Members'};
+let tocIds = [];
+function paintToc(){
+  const nav = $('#toc'), secs = [...document.querySelectorAll('#main .sec[id]')];
+  tocIds = secs.map(s => s.id);
+  if (!secs.length) { nav.hidden = true; return; }
+  const name = view === 'cat' && vc ? vc.c.name : (cur || '');
+  $('#tocItems').innerHTML = '<a href="#" class="tt" data-toctop="1" title="' + esc(name) + ' — back to the top">' + esc(name) + '</a>'
+    + secs.map(s => { const none = !!s.querySelector('.body > .empty:only-child'), shut = s.classList.contains('closed'), h2 = s.querySelector('h2');
+        return '<a href="#' + s.id + '" data-jump="' + s.id + '" data-toc="' + s.id + '" class="' + (none ? 'none' : '') + '" title="' + esc((h2 ? h2.textContent : '') + (none ? ' — nothing for this one' : '')) + '">' + esc(TOCL[s.id] || (h2 ? h2.textContent : s.id)) + (shut ? ' <small>hidden</small>' : '') + '</a>'; }).join('');
+  nav.hidden = false; tocMark();
+}
+function tocMark(){
+  if (!tocIds.length) return; let on = null;
+  for (const id of tocIds) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 110) on = id; }
+  document.querySelectorAll('#tocItems a').forEach(a => a.classList.toggle('on', a.dataset.toc ? a.dataset.toc === on : on === null));
+}
+let tocTick = false;
+addEventListener('scroll', () => { if (tocTick) return; tocTick = true; requestAnimationFrame(() => { tocTick = false; tocMark(); }); }, {passive:true});
+new MutationObserver(paintToc).observe($('#main'), {childList:true});
+$('#toc').addEventListener('click', e => {
+  const nav = $('#toc'), btn = e.target.closest('#tocBtn'), shut = () => { nav.classList.remove('open'); $('#tocBtn').setAttribute('aria-expanded', 'false'); $('#tocBtn').textContent = 'Contents ▴'; };
+  if (btn) { const o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o); btn.textContent = o ? 'Contents ▾' : 'Contents ▴'; return; }
+  const a = e.target.closest('a'); if (!a) return;
+  if (a.dataset.toctop) { e.preventDefault(); scrollTo({top:0}); }
+  else setTimeout(paintToc, 0);          // a jump re-opens a hidden section: refresh its "hidden" tag
+  shut();
+});
+
 /* ------------------------------------------------------------------ events */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-idxst],[data-go],[data-open],[data-msort],#memmore,[data-dim],[data-cat],[data-sort],[data-rs],[data-ui],[data-toggle],[data-png],[data-jump],#more');
@@ -1205,6 +1255,7 @@ document.addEventListener('click', e => {
     else { ui[k] = (k === 'callsN') ? +v : v; if (k === 'stmtFreq') ui.stmtFrom = ui.stmtTo = null; }
     return rerender(); }
 });
+document.addEventListener('click', e => { if (e.target.closest('[data-toggle],#collapse,#expand')) setTimeout(paintToc, 0); });
 document.addEventListener('change', e => { const s = e.target.closest('[data-sel]'); if (s) { ui[s.dataset.sel] = s.value; rerender(); } });
 $('#recentBtn').addEventListener('click', () => { recentOpen = !recentOpen; saveRecent(); paintRecent(); });
 document.addEventListener('click', e => { if (e.target.closest('#recentClear')) { RECENT = []; saveRecent(); paintRecent(); } });
