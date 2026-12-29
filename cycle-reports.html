@@ -212,7 +212,7 @@ table.fit th{overflow-wrap:normal;hyphens:manual}table.fit .tier{white-space:nor
   <div id="head"></div>
   <div class="tiles" id="tiles"></div>
   <div id="app"><p class="msg">Loading the reports…</p></div>
-  <footer>Cyclicality is measured from reported revenue and operating margins and from index prices built with today's members. Only companies listed today are covered, statement data starts around 2009, and the score is relative to the other sectors and themes on file. Research, not investment advice.</footer>
+  <footer>Combined revenue and contributions use each company’s latest reported quarter and count acquisitions as growth. Cyclicality is measured from reported revenue and operating margins and from index prices built with today's members. Only companies listed today are covered, statement data starts around 2009, and the score is relative to the other sectors and themes on file. Research, not investment advice.</footer>
 </div>
 <script>
 const Q = new URLSearchParams(location.search);
@@ -229,13 +229,14 @@ const stageTag = k => k ? `<span class="stage st-${k}">${SNAME[k] || k}</span>` 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const edName = e => e ? MON[+e.slice(5) - 1] + ' ' + e.slice(0, 4) : '';
 let IDX = null, ED = null; const CACHE = new Map();
-const S = {ed: Q.get('ed'), u: Q.get('u'), shut: new Set(), show: 'Sectors', tier: 'All', sorts: {r: {k: 'score', d: -1}, co: {k: 'corr', d: -1}, lg: {k: 'cap', d: -1}, m: {k: 'ord', d: 1}, h: {k: 'ed', d: -1}}};
-const IDS = ['rank', 'chart', 'changes', 'editions', 'method', 'summary', 'measures', 'growth', 'price', 'slow', 'calls', 'companies', 'largest', 'record'];
+const S = {ed: Q.get('ed'), u: Q.get('u'), shut: new Set(), show: 'Sectors', tier: 'All', sorts: {r: {k: 'score', d: -1}, co: {k: 'corr', d: -1}, lg: {k: 'cap', d: -1}, m: {k: 'ord', d: 1}, h: {k: 'ed', d: -1}, dv: {k: 'growth', d: -1}, pt: {k: 'c', d: -1}, mv: {k: 'c', d: -1}},
+  dshow: 'Sectors', part: 'Theme', rankby: 'Contribution to growth', mshow: 'Leaders and laggards'};
+const IDS = ['rank', 'drive', 'chart', 'changes', 'editions', 'method', 'summary', 'measures', 'growth', 'fin', 'parts', 'movers', 'price', 'slow', 'calls', 'companies', 'largest', 'record'];
 const arrow = (t, k) => { const o = S.sorts[t]; return o && o.k === k ? ` <span class="ar">${o.d < 0 ? '\u2193' : '\u2191'}</span>` : ''; };
 const TH = (t, k, label, cls) => `<th data-t="${t}" data-s="${k}" class="${cls || ''}" tabindex="0" role="button" title="Sort by this column">${label}${arrow(t, k)}</th>`;
 const cmp = (x, y, d) => (x == null) - (y == null) || (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
 const mSort = (t, opts) => `<select class="msort" data-t="${t}" aria-label="Sort by">${opts.map(([k, l]) => `<option value="${k}"${S.sorts[t].k === k ? ' selected' : ''}>Sort: ${esc(l)}</option>`).join('')}</select>`;
-const ASC = new Set(['name', 'sector', 'sym', 'ord', 'label', 'cname']);
+const ASC = new Set(['name', 'sector', 'sym', 'ord', 'label', 'cname', 'pname']);
 function setSort(t, k) { const o = S.sorts[t]; if (o && o.k === k) o.d = -o.d; else S.sorts[t] = {k, d: ASC.has(k) ? 1 : -1}; }
 function sec(id, kick, title, sub, chips, body, png) {
   return `<section class="sec${S.shut.has(id) ? ' shut' : ''}" id="s-${id}"><div class="sh"><div><div class="kick">${kick}</div><h2>${esc(title)}</h2><p>${sub}</p></div>`
@@ -293,7 +294,7 @@ function scoreChart() {
   return o + '</g></svg>';
 }
 function indexView() {
-  const out = [rankSection()];
+  const out = [rankSection(), driveSection()];
   out.push(sec('chart', 'Sectors compared', 'Cyclicality score by sector', `Each bar is a sector’s score in the ${edName(ED.edition)} edition; the colour is the band it measures in. The score is relative: it says which sectors swing more than others, not how large the swings are.`, '', scoreChart(), 'scorechart'));
   if (ED.previous) {
     const ch = ED.units.filter(u => u.changes && u.changes.items.length);
@@ -365,6 +366,113 @@ function priceChart(u) {
   [['var(--mm-acc)', u.name + ' index'], ['var(--mm-dim)', 'Equal-weight market']].forEach(([c, n2]) => { o += `<line x1="${lx}" x2="${lx + 22}" y1="${ly - 4}" y2="${ly - 4}" stroke="${c}" stroke-width="2.2"/><text x="${lx + 28}" y="${ly}">${esc(n2)}</text>`; lx += 44 + n2.length * 6.6; });
   return o + `<rect x="${lx}" y="${ly - 10}" width="14" height="12" fill="var(--mm-down)" opacity="0.3"/><text x="${lx + 20}" y="${ly}">Largest fall of the last 10 years</text></g></svg>`;
 }
+// ---------------------------------------------------------------- key financials: what is driving growth
+const money = v => v == null ? '' : Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'T' : Math.abs(v) >= 1e3 ? '$' + (v / 1e3).toFixed(Math.abs(v) >= 1e5 ? 0 : 1) + 'B' : '$' + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + 'M';
+const capf = v => v == null ? '' : v >= 1000 ? '$' + (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'B' : '$' + v.toFixed(0) + 'M';
+const ptsf = (v, d) => v == null ? '' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v.toFixed(d == null ? 1 : d)} pts</span>`;
+const pc = v => v == null ? '' : v.toFixed(1) + '%';
+const dif = (a, b) => a == null || b == null ? null : Math.round((a - b) * 10) / 10;
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '\u2026' : s;
+// horizontal bars around a zero line; items = [{label, v, txt}] in display order
+function hbars(id, items, legend) {
+  if (!items.length) return '';
+  const rowH = 26, L = 290, G = 76, R = 96, Wd = 960, H = items.length * rowH + 46;
+  const lo = Math.min(0, ...items.map(x => x.v)), hi = Math.max(0, ...items.map(x => x.v)), span = (hi - lo) || 1;
+  const X = v => L + (lo < 0 ? G : 0) + (v - lo) / span * (Wd - L - R - (lo < 0 ? G : 0));
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" id="${id}" class="chart" font-family="Figtree, system-ui, sans-serif">`;
+  items.forEach((x, i) => { const y = 6 + i * rowH, a = Math.min(X(0), X(x.v)), w = Math.max(Math.abs(X(x.v) - X(0)), 1);
+    if (x.gap) o += `<line x1="0" x2="${Wd}" y1="${y}" y2="${y}" stroke="var(--mm-line)" stroke-dasharray="3 4"/>`;
+    o += `<text x="${L - 10}" y="${y + 14}" text-anchor="end" font-size="12.5" fill="var(--mm-text)">${esc(x.label)}</text><rect x="${a.toFixed(1)}" y="${y + 3}" width="${w.toFixed(1)}" height="${rowH - 9}" rx="3" fill="${x.v < 0 ? 'var(--mm-down)' : 'var(--mm-up)'}"/>`
+      + `<text x="${x.v < 0 ? (a - 6).toFixed(1) : (a + w + 6).toFixed(1)}" y="${y + 14}" text-anchor="${x.v < 0 ? 'end' : 'start'}" font-size="12" fill="var(--mm-dim)" font-family="DM Mono, monospace">${esc(x.txt)}</text>`; });
+  o += `<line x1="${X(0)}" x2="${X(0)}" y1="4" y2="${H - 38}" stroke="var(--mm-text)" stroke-width="1.2"/>`;
+  const ly = H - 12; let lx = L; o += '<g font-size="12" fill="var(--mm-dim)">';
+  legend.forEach(([c, n]) => { o += `<rect x="${lx}" y="${ly - 10}" width="12" height="12" rx="2" fill="${c}"/><text x="${lx + 18}" y="${ly}">${esc(n)}</text>`; lx += 34 + n.length * 6.6; });
+  return o + '</g></svg>';
+}
+const LEG = (a, b) => [['var(--mm-up)', a], ['var(--mm-down)', b]];
+const movers = (f, n) => { const up = f.rows.filter(x => x.c >= 0.05).slice(0, n), dn = f.rows.filter(x => x.c <= -0.05).slice(-n).reverse(); return [up, dn]; };
+const tickers = xs => xs.map(x => `<b>${esc(x.s)}</b> <span class="delta">${x.c > 0 ? '+' : ''}${x.c.toFixed(1)}</span>`).join(', ');
+function driveSection() {
+  const sectors = S.dshow === 'Sectors', all = ED.units.filter(u => u.fin);
+  if (!all.length) return '';
+  const rows = all.filter(u => sectors === (u.kind === 'group')), so = S.sorts.dv;
+  const val = {name: u => u.name, growth: u => u.fin.agg.growth, median: u => u.fin.agg.median, growing: u => u.fin.agg.growing, acc: u => u.fin.agg.accelerating, om: u => u.fin.agg.om, omc: u => dif(u.fin.agg.om, u.fin.agg.om_ya),
+    rev: u => u.fin.agg.rev, up: u => (u.fin.rows[0] || {}).c, dn: u => (u.fin.rows[u.fin.rows.length - 1] || {}).c}[so.k];
+  rows.sort((a, b) => cmp(val(a), val(b), so.d) || a.name.localeCompare(b.name));
+  const cols = [['name', sectors ? 'Sector' : 'Theme'], ['rev', 'Combined revenue'], ['growth', 'Combined growth'], ['median', 'Typical company'], ['growing', 'Compa­nies growing'], ['acc', 'Growing faster'], ['om', 'Operating margin'], ['omc', 'Margin change'], ['up', 'Adding the most growth'], ['dn', 'Taking the most away']];
+  const w = [16, 8.5, 8, 8, 7.5, 7.5, 8, 7.5, 15, 14], NUM = new Set(['rev', 'growth', 'median', 'growing', 'acc', 'om', 'omc']);
+  const body = rows.map(u => { const a = u.fin.agg, [up, dn] = movers(u.fin, 3);
+    return `<tr><td class="ttl">${ulink(u)}${u.kind === 'theme' ? `<br><span class="tk">${esc(u.sector)}</span>` : ''}</td><td class="n" data-l="Combined revenue">${money(a.rev)}</td><td class="n" data-l="Combined growth">${sg(a.growth)}</td><td class="n" data-l="Typical company">${sg(a.median)}</td>`
+      + `<td class="n" data-l="Companies growing">${a.growing.toFixed(0)}%</td><td class="n${a.accelerating == null ? ' hid' : ''}" data-l="Growing faster">${a.accelerating == null ? '' : a.accelerating.toFixed(0) + '%'}</td>`
+      + `<td class="n${a.om == null ? ' hid' : ''}" data-l="Operating margin">${pc(a.om)}</td><td class="n${a.om == null ? ' hid' : ''}" data-l="Margin change">${ptsf(dif(a.om, a.om_ya))}</td>`
+      + `<td data-l="Adding the most"${up.length ? '' : ' class="hid"'}>${tickers(up)}</td><td data-l="Taking the most away"${dn.length ? '' : ' class="hid"'}>${tickers(dn)}</td></tr>`; }).join('');
+  const g = all.filter(u => u.kind === 'group').sort((a, b) => b.fin.agg.growth - a.fin.agg.growth);
+  const best = g[0], worst = g[g.length - 1];
+  return sec('drive', 'Key financials', g.length ? `Revenue growth by sector: ${best.name} leads at ${best.fin.agg.growth > 0 ? '+' : ''}${best.fin.agg.growth.toFixed(1)}%, ${worst.name} trails at ${worst.fin.agg.growth > 0 ? '+' : ''}${worst.fin.agg.growth.toFixed(1)}%` : 'Revenue growth and what is driving it',
+    `Every company’s latest reported quarter added together and set against the same quarter a year earlier (through ${esc(ED.latest_quarter)}). “Combined” counts each dollar of revenue once, so the biggest companies dominate; “typical company” is the median. The last two columns name the companies that added or took away the most points of that growth. Open a report for the full breakdown by theme and company.`,
+    chipRow('Show', 'dshow', ['Sectors', 'Themes']) + `<div class="row" style="margin-bottom:8px">${mSort('dv', cols)}</div>`,
+    (g.length ? hbars('drivechart', g.map(u => ({label: u.name, v: u.fin.agg.growth, txt: (u.fin.agg.growth > 0 ? '+' : '') + u.fin.agg.growth.toFixed(1) + '%'})), LEG('Combined revenue growing', 'Combined revenue shrinking')) : '')
+    + `<div class="tw"><table class="grid fit"><colgroup>${w.map(x => `<col style="width:${x}%">`).join('')}</colgroup><thead><tr>${cols.map(([k, l]) => TH('dv', k, l, NUM.has(k) ? 'n' : '')).join('')}</tr></thead><tbody>${body}</tbody></table></div>`, g.length ? 'drivechart' : null);
+}
+function finSections(u) {
+  const f = u.fin; if (!f) return [];
+  const a = f.agg, kind = u.kind === 'group' ? 'sector' : 'theme', out = [], t = u.text || {};
+  const up = a.growth >= 0, is = f.in_sector, su = is ? unitOf(is.key) : null;
+  // ---- 1. key financials
+  const mrow = (label, k, note) => a[k] == null ? '' : `<tr><td class="ttl"><b>${label}</b></td><td class="n" data-l="Latest quarter">${pc(a[k])}</td><td class="n" data-l="A year earlier">${pc(a[k + '_ya'])}</td><td class="n" data-l="Change">${ptsf(dif(a[k], a[k + '_ya']))}</td><td class="blk" data-l="Detail">${note} From the ${a[k + '_n']} companies that report it in both quarters.</td></tr>`;
+  out.push(sec('fin', 'Key financials', `${u.name}: combined revenue ${up ? 'up' : 'down'} ${Math.abs(a.growth).toFixed(1)}% on a year earlier, the typical company ${a.median >= 0 ? 'up' : 'down'} ${Math.abs(a.median).toFixed(1)}%`,
+    `The latest reported quarter of ${a.n} companies added together, against the same quarter a year earlier (through ${esc(f.quarter)}).${f.stale ? ` ${f.stale} compan${f.stale === 1 ? 'y is' : 'ies are'} left out for being more than a quarter behind.` : ''}`
+    + (is && is.c != null ? ` It is ${is.share.toFixed(0)}% of ${su ? ulink(su, esc(is.name)) : esc(is.name)}’s revenue and accounts for ${is.c > 0 ? '+' : ''}${is.c.toFixed(1)} of that sector’s ${is.growth > 0 ? '+' : ''}${is.growth.toFixed(1)}% growth.` : ''), '',
+    `<div class="rtxt">${t.financials ? `<p>${esc(t.financials)}</p>` : ''}</div>`
+    + `<div class="tw"><table class="fit"><colgroup><col style="width:25%"><col style="width:13%"><col style="width:13%"><col style="width:12%"><col style="width:37%"></colgroup><thead><tr><th>Measure</th><th class="n">Latest quarter</th><th class="n">A year earlier</th><th class="n">Change</th><th>Detail</th></tr></thead><tbody>`
+    + `<tr><td class="ttl"><b>Combined quarterly revenue</b></td><td class="n" data-l="Latest quarter">${money(a.rev)}</td><td class="n" data-l="A year earlier">${money(a.rev_ya)}</td><td class="n" data-l="Change">${sg(a.growth)}</td><td class="blk" data-l="Detail">Every company’s revenue added up, so the largest companies count the most.</td></tr>`
+    + `<tr><td class="ttl"><b>Typical company’s revenue growth</b></td><td class="n" data-l="Latest quarter">${sg(a.median)}</td><td class="n hid"></td><td class="n hid"></td><td class="blk" data-l="Detail">The median: half the companies grew faster than this, half slower.</td></tr>`
+    + `<tr><td class="ttl"><b>Companies growing</b></td><td class="n" data-l="Latest quarter">${a.growing.toFixed(0)}%</td><td class="n hid"></td><td class="n hid"></td><td class="blk" data-l="Detail">Share with revenue above the same quarter a year earlier.</td></tr>`
+    + (a.accelerating == null ? '' : `<tr><td class="ttl"><b>Companies growing faster</b></td><td class="n" data-l="Latest quarter">${a.accelerating.toFixed(0)}%</td><td class="n hid"></td><td class="n hid"></td><td class="blk" data-l="Detail">Share whose growth rate is higher than in their previous reported quarter.</td></tr>`)
+    + mrow('Operating margin', 'om', 'Operating profit as a share of revenue, all companies combined.') + mrow('Gross margin', 'gm', 'Revenue left after the direct cost of what was sold.') + mrow('Net margin', 'nm', 'Bottom-line profit as a share of revenue.')
+    + '</tbody></table></div>'));
+  // ---- 2. which parts are driving it
+  const byTheme = u.kind === 'group' && (f.themes || []).length && S.part === 'Theme', parts0 = byTheme ? f.themes : f.sizes;
+  if ((parts0 || []).length) {
+    const so = S.sorts.pt, key = {pname: x => x.name, n: x => x.n, share: x => x.share, growth: x => x.growth, median: x => x.median, growing: x => x.growing, c: x => x.c, omc: x => dif(x.om, x.om_ya)}[so.k];
+    const parts = parts0.slice().sort((x, y) => cmp(key(x), key(y), so.d)), lead = parts0.slice().sort((x, y) => y.c - x.c), named = lead.filter(x => x.id !== 'rest' && x.id !== 'nocap'), top = named[0] || lead[0], bot = named[named.length - 1] || lead[lead.length - 1];
+    const what = byTheme ? 'theme' : 'size group', pl = x => { const pu = x.key ? unitOf(x.key) : null; return pu ? ulink(pu) : `<b>${esc(x.name)}</b>`; };
+    const cols = [['pname', byTheme ? 'Theme' : 'Company size'], ['n', 'Compa­nies'], ['share', `Share of ${kind} revenue`], ['growth', 'Combined growth'], ['median', 'Typical company'], ['growing', 'Compa­nies growing'], ['c', 'Contri­bution to growth'], ['omc', 'Operating margin change']];
+    out.push(sec('parts', 'What is driving it', named.length > 1 ? `${top.name} ${top.c >= 0 ? 'adds' : 'takes'} the most (${top.c > 0 ? '+' : ''}${top.c.toFixed(1)} pts of ${u.name}’s ${a.growth > 0 ? '+' : ''}${a.growth.toFixed(1)}%), ${bot.name} the least (${bot.c > 0 ? '+' : ''}${bot.c.toFixed(1)} pts)` : `${u.name} by ${what}`,
+      `Contribution is the number of points of the ${kind}’s combined revenue growth that each ${what} added or took away; the contributions add up to the total.${byTheme ? ' A company that sits in more than one theme has its contribution shared equally between them, while each theme’s own growth figures count the company in full.' : ''}`,
+      (u.kind === 'group' && (f.themes || []).length ? chipRow('Split by', 'part', ['Theme', 'Company size']) : '') + `<div class="row" style="margin-bottom:8px">${mSort('pt', cols)}</div>`,
+      hbars('partschart', lead.map(x => ({label: cut(x.name, 38), v: x.c, txt: (x.c > 0 ? '+' : '') + x.c.toFixed(1) + ' pts'})), LEG('Added to growth', 'Took growth away'))
+      + `<div class="tw"><table class="fit"><colgroup>${[31, 8, 11, 10, 10, 10, 11, 9].map(x => `<col style="width:${x}%">`).join('')}</colgroup><thead><tr>${cols.map(([k, l], i) => TH('pt', k, l, i ? 'n' : '')).join('')}</tr></thead><tbody>`
+      + parts.map(x => `<tr><td class="ttl">${pl(x)}${x.top && x.top.length ? `<br><span class="tk">${x.top.map(esc).join(', ')}</span>` : ''}</td><td class="n" data-l="Companies">${x.n}</td><td class="n" data-l="Share of revenue">${x.share.toFixed(1)}%</td><td class="n" data-l="Combined growth">${sg(x.growth)}</td><td class="n" data-l="Typical company">${sg(x.median)}</td><td class="n" data-l="Companies growing">${x.growing.toFixed(0)}%</td><td class="n" data-l="Contribution">${ptsf(x.c)}</td><td class="n${x.om == null ? ' hid' : ''}" data-l="Operating margin change">${ptsf(dif(x.om, x.om_ya))}</td></tr>`).join('')
+      + '</tbody></table></div>', 'partschart'));
+  }
+  // ---- 3. leaders and laggards
+  const byRate = S.rankby === 'Growth rate', all = S.mshow === 'All companies', N = 8;
+  const pool = byRate ? f.rows.filter(x => x.rev_ya >= 25) : f.rows, rk = x => byRate ? x.g : x.c;
+  const ranked = pool.slice().sort((x, y) => rk(y) - rk(x));
+  const lead = ranked.slice(0, Math.min(N, Math.ceil(ranked.length / 2))), lag = ranked.slice(Math.max(lead.length, ranked.length - N)).reverse();
+  const so = S.sorts.mv, key = {sym: x => x.s, cap: x => x.cap, rev: x => x.rev, g: x => x.g, gp: x => x.g_prev, c: x => x.c, om: x => x.om, omc: x => dif(x.om, x.om_ya), gm: x => x.gm, nm: x => x.nm, r3: x => x.r3, r12: x => x.r12}[so.k];
+  const srt = xs => xs.slice().sort((x, y) => cmp(key(x), key(y), so.d) || y.c - x.c);
+  const cols = [['sym', 'Company'], ['cap', 'Market value'], ['rev', 'Quarterly revenue'], ['g', 'Revenue growth'], ['gp', 'Quarter before'], ['c', 'Contri­bution to growth'], ['om', 'Operating margin'], ['omc', 'Margin change'], ['gm', 'Gross margin'], ['nm', 'Net margin'], ['r3', 'Price, 3 months'], ['r12', 'Price, 12 months']];
+  const w = [20, 7.5, 8, 8, 8, 9, 7.5, 7.5, 6.5, 6.5, 6, 5.5];
+  const tr = x => `<tr><td class="ttl"><b>${esc(x.s)}</b>${x.name ? `<br><span class="tk">${esc(x.name)}</span>` : ''}</td><td class="n${x.cap == null ? ' hid' : ''}" data-l="Market value">${capf(x.cap)}</td><td class="n" data-l="Quarterly revenue">${money(x.rev)}${x.q !== f.quarter ? `<br><span class="delta">${esc(x.q)}</span>` : ''}</td><td class="n" data-l="Revenue growth">${sg(x.g)}</td>`
+    + `<td class="n${x.g_prev == null ? ' hid' : ''}" data-l="Quarter before">${sg(x.g_prev)}</td><td class="n" data-l="Contribution to growth">${ptsf(x.c, Math.abs(x.c) < 0.1 ? 2 : 1)}</td><td class="n${x.om == null ? ' hid' : ''}" data-l="Operating margin">${pc(x.om)}</td><td class="n${dif(x.om, x.om_ya) == null ? ' hid' : ''}" data-l="Margin change">${ptsf(dif(x.om, x.om_ya))}</td>`
+    + `<td class="n${x.gm == null ? ' hid' : ''}" data-l="Gross margin">${pc(x.gm)}</td><td class="n${x.nm == null ? ' hid' : ''}" data-l="Net margin">${pc(x.nm)}</td><td class="n${x.r3 == null ? ' hid' : ''}" data-l="Price, 3 months">${sg(x.r3, 0)}</td><td class="n${x.r12 == null ? ' hid' : ''}" data-l="Price, 12 months">${sg(x.r12, 0)}</td></tr>`;
+  const grp = (name, note) => `<tr class="grp"><td colspan="12"><b>${name}</b><span>${note}</span></td></tr>`;
+  const bars = lead.map(x => ({label: cut(x.s + '  ' + (x.name || ''), 38), v: rk(x), txt: byRate ? (x.g > 0 ? '+' : '') + x.g.toFixed(0) + '%' : (x.c > 0 ? '+' : '') + x.c.toFixed(Math.abs(x.c) < 0.1 ? 2 : 1) + ' pts'}))
+    .concat(lag.slice().reverse().map((x, i) => ({label: cut(x.s + '  ' + (x.name || ''), 38), v: rk(x), gap: i === 0, txt: byRate ? (x.g > 0 ? '+' : '') + x.g.toFixed(0) + '%' : (x.c > 0 ? '+' : '') + x.c.toFixed(Math.abs(x.c) < 0.1 ? 2 : 1) + ' pts'})));
+  const l0 = lead[0], g0 = lag[0];
+  out.push(sec('movers', 'Leaders and laggards', !l0 ? `${u.name}: companies` : byRate ? `${l0.s} is growing fastest (${l0.g > 0 ? '+' : ''}${l0.g.toFixed(0)}%)${g0 ? `, ${g0.s} slowest (${g0.g > 0 ? '+' : ''}${g0.g.toFixed(0)}%)` : ''}`
+      : `${l0.s} adds the most to ${u.name}’s growth (${l0.c > 0 ? '+' : ''}${l0.c.toFixed(1)} pts)${g0 ? `, ${g0.s} ${g0.c < 0 ? 'takes the most away' : 'adds the least'} (${g0.c > 0 ? '+' : ''}${g0.c.toFixed(Math.abs(g0.c) < 0.1 ? 2 : 1)} pts)` : ''}`,
+    byRate ? `The ${lead.length} fastest and ${lag.length} slowest growers by year-over-year revenue growth, among the ${pool.length} companies with at least $25M of quarterly revenue a year ago (smaller bases make the percentages meaningless).`
+      : `Contribution is how many points of the ${kind}’s ${a.growth > 0 ? '+' : ''}${a.growth.toFixed(1)}% combined growth each company added or took away: its change in revenue, in dollars, over the ${kind}’s revenue a year earlier. Big companies move it most. ${f.top3_share == null ? '' : `The top three account for ${f.top3_share.toFixed(0)}% of all revenue added.`}`,
+    chipRow('Rank by', 'rankby', ['Contribution to growth', 'Growth rate']) + chipRow('Show', 'mshow', ['Leaders and laggards', 'All companies']) + `<div class="row" style="margin-bottom:8px">${mSort('mv', cols)}</div>`,
+    hbars('moverschart', bars, LEG(byRate ? 'Revenue growing' : 'Added to growth', byRate ? 'Revenue shrinking' : 'Took growth away'))
+    + `<div class="tw"><table class="grid fit"><colgroup>${w.map(x => `<col style="width:${x}%">`).join('')}</colgroup><thead><tr>${cols.map(([k, l], i) => TH('mv', k, l, i ? 'n' : '')).join('')}</tr></thead><tbody>`
+    + (all ? srt(f.rows).map(tr).join('') : grp('Leaders', byRate ? 'fastest revenue growth' : 'added the most to growth') + srt(lead).map(tr).join('') + (lag.length ? grp('Laggards', byRate ? 'slowest revenue growth' : 'added the least, or took growth away') + srt(lag).map(tr).join('') : ''))
+    + '</tbody></table></div>', 'moverschart'));
+  return out;
+}
 function reportView(u) {
   const m = u.measures, t = u.text || {}, out = [];
   const kind = u.kind === 'group' ? 'sector' : 'theme';
@@ -390,6 +498,7 @@ function reportView(u) {
   }
   out.push(sec('growth', 'Revenue cycle', `${u.name}: revenue growth, ${u.series[0].q} to ${u.series[u.series.length - 1].q}`,
     `Median year-over-year revenue growth of the ${kind}’s companies each quarter, against the whole market. Latest ${(u.series[u.series.length - 1].growth * 100).toFixed(1)}%${m.norm == null ? '' : ` against a 10-year norm of ${m.norm.toFixed(1)}%`}; ${SNAME[u.stage_rule]} by the rule for ${u.quarters_in_stage} quarter${u.quarters_in_stage === 1 ? '' : 's'}.`, '', growthChart(u), 'growthchart'));
+  finSections(u).forEach(x => out.push(x));
   const pc = priceChart(u);
   if (pc) out.push(sec('price', 'Share prices', `${u.name}: index against the market since ${u.level_from.slice(0, 4)}`,
     `Both lines start at 100 in ${u.level_from} (log scale, month-end). The index is equal-weight and uses today’s members throughout.${m.price_beta == null ? '' : ` It has moved ${m.price_beta.toFixed(2)}% per 1% market move over the last 10 years.`}`, '', pc, 'pricechart'));
@@ -427,7 +536,7 @@ function render() {
     const grp = k => ED.units.filter(x => x.kind === k).sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.key)}"${x.key === u.key ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     $('#head').innerHTML = `<div class="hd"><h2>${esc(u.name)}</h2>${u.kind === 'theme' ? `<span class="mini">theme in ${esc(u.sector)}</span>` : '<span class="mini">sector</span>'}${tierTag(u.tier)}${stageTag(u.stage_call || u.stage_rule)}</div>`
       + `<div class="row" style="margin-top:12px"><a class="btn" href="${href(null, S.ed)}" data-u="">&larr; All reports</a><select class="pick" id="pick" aria-label="Open another report"><optgroup label="Sectors">${grp('group')}</optgroup><optgroup label="Themes">${grp('theme')}</optgroup></select></div>`;
-    $('#tiles').innerHTML = [[u.score == null ? 'n/a' : u.score.toFixed(0), 'cyclicality score'], [u.rank ? '#' + u.rank : 'n/a', `of ${ED.scored} by cyclicality`], [(u.growth_now > 0 ? '+' : '') + u.growth_now.toFixed(1) + '%', 'revenue growth now'], [u.measures.norm == null ? 'n/a' : u.measures.norm.toFixed(1) + '%', 'its 10-year norm'], [u.quarters_in_stage, `quarters in ${SNAME[u.stage_rule]} (rule)`], [u.companies, 'companies reporting']].map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
+    $('#tiles').innerHTML = [[u.score == null ? 'n/a' : u.score.toFixed(0), 'cyclicality score'], [u.rank ? '#' + u.rank : 'n/a', `of ${ED.scored} by cyclicality`], [(u.growth_now > 0 ? '+' : '') + u.growth_now.toFixed(1) + '%', 'typical company’s revenue growth']].concat(u.fin ? [[(u.fin.agg.growth > 0 ? '+' : '') + u.fin.agg.growth.toFixed(1) + '%', 'combined revenue growth']] : []).concat([ [u.measures.norm == null ? 'n/a' : u.measures.norm.toFixed(1) + '%', 'its 10-year norm'], [u.quarters_in_stage, `quarters in ${SNAME[u.stage_rule]} (rule)`], [u.companies, 'companies reporting']]).map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
     $('#app').innerHTML = reportView(u);
     document.title = `${u.name} — Cycle Reports — Machines & Money`;
   } else {
