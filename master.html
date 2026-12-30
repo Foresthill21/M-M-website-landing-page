@@ -248,7 +248,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 let IX = null, ROWS = [], BY = new Map(), VER = '', STATUS = null;
 let cur = null, curD = null, curS = null, curPx = null;
 let dim = 'group', cat = null, sortBy = 'cap', list = [], shown = 300, randScope = 'all';
-const closed = new Set();
+// every section starts collapsed; opening one keeps it open as you move between tickers and groups
+const SECIDS = ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-cycle','s-fin','s-calls','s-insiders','s-13f','g-perf','g-mom','g-cycle','g-break','g-lead','g-trades','g-members'];
+const closed = new Set(SECIDS);
 let view = 'ticker', vc = null, memShown = 150;
 const CATCACHE = {};
 function catsOf(d){ return CATCACHE[d] || (CATCACHE[d] = catsFor(d)); }
