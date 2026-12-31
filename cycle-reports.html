@@ -562,7 +562,7 @@ function render() {
   $('#edRow').innerHTML = '<span class="lab">Edition</span>' + IDX.editions.slice().reverse().map(e => `<button class="chip" data-ed="${e.edition}" aria-pressed="${e.edition === S.ed}">${edName(e.edition)}</button>`).join('');
   if (!ED) { $('#app').innerHTML = '<p class="msg">Loading the edition…</p>'; return; }
   const u = S.u ? unitOf(S.u) : null;
-  $('#stamp').textContent = `${edName(ED.edition)} edition · made ${(ED.made || '').replace('T', ' ').slice(0, 16)} ET · filings data through ${ED.latest_quarter} · ${IDX.editions.length} edition${IDX.editions.length === 1 ? '' : 's'} on file`;
+  $('#stamp').textContent = `${edName(ED.edition)} edition · made ${(ED.made || '').replace('T', ' ').slice(0, 16)} ET · filings data through ${ED.latest_quarter}${ED.caps_asof ? ` · market values as of ${ED.caps_asof}` : ''} · ${IDX.editions.length} edition${IDX.editions.length === 1 ? '' : 's'} on file`;
   if (u) {
     const grp = k => ED.units.filter(x => x.kind === k).sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.key)}"${x.key === u.key ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     $('#head').innerHTML = `<div class="hd"><h2>${esc(u.name)}</h2>${u.kind === 'theme' ? `<span class="mini">theme in ${esc(u.sector)}</span>` : '<span class="mini">sector</span>'}${tierTag(u.tier)}${stageTag(u.stage_call || u.stage_rule)}</div>`
