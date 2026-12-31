@@ -168,6 +168,21 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
 #tip b{font-family:var(--mm-mono)}
 #tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 select{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font:500 12px var(--mm-mono)}
+.rq{margin:0 0 12px;max-width:110ch}.rqm{font:500 11.5px var(--mm-mono);color:var(--dim);margin-bottom:3px}
+.rq blockquote{margin:0;padding:7px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-size:14px;line-height:1.5}
+.rq mark,td mark{background:transparent;color:var(--acc);font-weight:600}
+.rqin{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:5px 9px;min-width:260px;flex:1;max-width:420px;font-size:13px}
+.rqdate{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:4px 7px;font:500 12px var(--mm-mono)}
+[data-mm-theme="dark"] .rqdate{color-scheme:dark}
+.rqcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:22px;align-items:start}
+.rqcol h3{font:600 15px var(--mm-body);margin:0 0 2px;padding-bottom:5px;border-bottom:2px solid var(--acc)}
+.rqcol.bullish h3{border-color:#3fae82}.rqcol.bearish h3{border-color:#d9686a}
+.rqcol.bullish blockquote{border-left-color:#3fae82}.rqcol.bearish blockquote{border-left-color:#d9686a}
+.rqcol.bullish mark{color:#3fae82}.rqcol.bearish mark{color:#d9686a}.rqcol>.rqm{margin-bottom:10px}
+.rqt{overflow-x:hidden;max-height:none}.rqt table{table-layout:fixed;width:100%}
+.rqt th,.rqt td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.rqt th{position:static}
+.rqt td{border-bottom:0;padding-top:9px}.rqt tr.rqs td{padding-top:0;padding-bottom:10px;border-bottom:1px solid var(--mm-panel2);font-size:13.5px;line-height:1.5;color:var(--text)}
+.rqsum{margin:0 0 10px}.btn.go[disabled]{opacity:.6;cursor:default}
 footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--border);color:var(--dim);font-size:12.5px;max-width:100ch}
 .welcome{padding:26px 18px;color:var(--dim)}
 @media (max-width:980px){.cols{grid-template-columns:1fr}.side{position:static;max-height:none}.cats{flex-basis:170px}.ticks{flex-basis:260px;max-height:300px}.grid2{grid-template-columns:1fr}}
@@ -249,7 +264,7 @@ let IX = null, ROWS = [], BY = new Map(), VER = '', STATUS = null;
 let cur = null, curD = null, curS = null, curPx = null;
 let dim = 'group', cat = null, sortBy = 'cap', list = [], shown = 300, randScope = 'all';
 // every section starts collapsed; opening one keeps it open as you move between tickers and groups
-const SECIDS = ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-cycle','s-fin','s-calls','s-insiders','s-13f','g-perf','g-mom','g-cycle','g-break','g-lead','g-trades','g-members'];
+const SECIDS = ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-cycle','s-fin','s-calls','s-quotes','s-guide','s-insiders','s-13f','g-perf','g-mom','g-cycle','g-break','g-lead','g-trades','g-members'];
 const closed = new Set(SECIDS);
 let view = 'ticker', vc = null, memShown = 150;
 const CATCACHE = {};
@@ -552,7 +567,7 @@ function render(){
   const row = BY.get(cur), loading = curD === null, y = scrollY;
   let h = heroHTML(row);
   if (loading) h += '<div class="sec"><div class="body welcome">Loading ' + esc(cur) + '…</div></div>';
-  else h += secPrice(row) + secPerf(row) + secClass(row) + secPeers(row) + secTrades(row) + secResearch(row) + secCycle(row) + secFin(row) + secCalls(row) + secInsiders(row) + secHolders(row);
+  else h += secPrice(row) + secPerf(row) + secClass(row) + secPeers(row) + secTrades(row) + secResearch(row) + secCycle(row) + secFin(row) + secCalls(row) + secQuotes(row) + secGuide(row) + secInsiders(row) + secHolders(row);
   $('#main').innerHTML = h;
   if (!loading) { drawPrice(row); drawPerf(row); drawScore(); drawTrades(); drawCycle(row); drawFin(); drawTone(); drawInsiders(); drawHolders(); }
   scrollTo(0, y);
@@ -575,7 +590,7 @@ function heroHTML(r){
   if (r[F.ind] != null) bits.push(esc(IX.industries[r[F.ind]]));
   const p = r[F.perf];
   const b = (ok, t, pend) => '<span class="badge' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : pend ? '… ' : '– ') + t + '</span>';
-  const J = [['s-price','Price'],['s-perf','Performance'],['s-class','Classification & momentum'],['s-peers','Peers'],['s-trades','Trades'],['s-research','Research'],['s-cycle','Cyclicality'],['s-fin','Financials'],['s-calls','Earnings calls'],['s-insiders','Insiders'],['s-13f','13F holders']];
+  const J = [['s-price','Price'],['s-perf','Performance'],['s-class','Classification & momentum'],['s-peers','Peers'],['s-trades','Trades'],['s-research','Research'],['s-cycle','Cyclicality'],['s-fin','Financials'],['s-calls','Earnings calls'],['s-quotes','Quote pull'],['s-guide','Guidance pull'],['s-insiders','Insiders'],['s-13f','13F holders']];
   return '<div class="hero"><div><span class="sym">' + esc(r[0]) + '</span><span class="name">' + esc(r[F.name] || '') + '</span></div>'
     + '<div class="meta">' + bits.join(' · ') + '</div>'
     + (r[F.close] != null ? '<div class="meta"><span class="mono" style="color:var(--text);font-size:17px">' + px(r[F.close]) + '</span> &nbsp;' + (p ? pctC(p[0], 2) + ' on the day' : '') + ' · close of ' + dstr(r[F.asof]) + '</div>' : '')
@@ -803,6 +818,104 @@ function finNotes(f){
   if (f.short_years && f.short_years.length) out.push('The year ending ' + f.short_years.map(dstr).join(', ') + ' is shorter than 12 months because the company changed its fiscal year end.');
   return out.length ? '<p class="dim" style="font-size:12px;margin:8px 0 0">' + out.join(' ') + '</p>' : '';
 }
+// ---- data requests (answered by master_local.py on this PC; the public site cannot read the local database)
+const REQ = {sym:null, api:null, src:null,
+  q:{modes:new Set(['bullish']), sort:'tone', part:'all', kw:'', which:'latest:4', from:'', to:'', n:'20', res:null, busy:false, err:null},
+  g:{metrics:new Set(['revenue']), kw:'', calls:true, press:true, reports:false, years:'5', from:'', to:'', res:null, busy:false, err:null}};
+async function reqApi(path){ const r = await fetch('/api/' + path, {cache:'no-store'}); let j; try { j = await r.json(); } catch (e) { throw new Error('not running'); } if (!r.ok || j.error) throw new Error(j.error || r.status); return j; }
+function reqFor(sym){
+  if (REQ.sym === sym) return; REQ.sym = sym; REQ.src = null; REQ.q.res = REQ.g.res = null; REQ.q.err = REQ.g.err = null; if (REQ.q.which.slice(0, 3) === 'id:') REQ.q.which = 'latest:4';
+  if (LOCAL) reqApi('sources?t=' + encodeURIComponent(sym)).then(j => { if (REQ.sym === sym) { REQ.api = true; REQ.src = j; rerender(); } }).catch(() => { if (REQ.sym === sym) { REQ.api = false; rerender(); } });
+}
+function reqChips(label, key, opts, val){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-rq="' + key + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(val) === String(o[0])) + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
+function reqMulti(label, key, opts, set){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-rqm="' + key + '" data-v="' + esc(o[0]) + '" aria-pressed="' + set.has(o[0]) + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
+function reqDates(key, o){ return '<span class="lab">From</span><input type="date" class="rqdate" data-rqd="' + key + '.from" value="' + esc(o.from) + '" aria-label="From date"><span class="lab">To</span><input type="date" class="rqdate" data-rqd="' + key + '.to" value="' + esc(o.to) + '" aria-label="To date">'; }
+function reqChecks(label, opts){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-rqt="' + o[0] + '" aria-pressed="' + !!REQ.g[o[0]] + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
+function reqOff(what){
+  return '<div class="empty">' + (LOCAL ? (REQ.api === null ? 'Checking the local database…' : 'The request service is not answering. Start it by double-clicking <b>master_local.bat</b> in D:\\Trading\\system, then reload this page.')
+    : what + ' are read from the database on your PC, so this panel only works there. Double-click <b>master_local.bat</b> in D:\\Trading\\system: it opens this dashboard at http://localhost:8765 with the panel switched on.') + '</div>';
+}
+function reqMark(text, words){
+  let h = esc(text); const ws = (words || []).filter(w => w && w.length > 1).sort((a, b) => b.length - a.length);
+  if (ws.length) h = h.replace(new RegExp('(^|[^A-Za-z0-9])(' + ws.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi'), '$1<mark>$2</mark>');
+  return h;
+}
+function secQuotes(r){
+  reqFor(r[0]); const q = REQ.q, S = REQ.src;
+  const sum = 'Pull the most bullish or most bearish statements, or every sentence containing your keywords, from any stored earnings-call or presentation transcript.';
+  if (!LOCAL || !REQ.api || !S) return sec('s-quotes', 'Data request', 'Management quote pull', sum, '', reqOff('Transcripts'));
+  if (!S.calls.length) return sec('s-quotes', 'Data request', 'Management quote pull', sum, '', '<div class="empty">No transcripts are stored for ' + esc(r[0]) + ' yet.</div>');
+  const inRange = S.calls.filter(c => (!q.from || c.date >= q.from) && (!q.to || c.date.slice(0, 10) <= q.to)).length;
+  const opts = [['latest:4', 'Last 4 transcripts'], ['latest:8', 'Last 8 transcripts'], ['all', 'All ' + S.calls.length + ' transcripts'], ['range', 'Date range' + (q.which === 'range' ? ' (' + inRange + ' transcript' + (inRange === 1 ? '' : 's') + ')' : '')]].concat(S.calls.map(c => ['id:' + c.id, dstr(c.date) + ' · ' + (c.title || 'Transcript').slice(0, 70)]));
+  const ctl = reqMulti('Pull', 'q.modes', [['bullish','Bullish quotes'], ['bearish','Bearish quotes'], ['keyword','Keyword quotes']], q.modes)
+    + reqChips('Part of the call', 'q.part', [['all','Whole call'], ['prepared','Prepared remarks'], ['qa','Q&A answers']], q.part)
+    + reqChips('Sort by', 'q.sort', [['tone','Strongest tone first'], ['date','Newest first']], q.sort)
+    + reqChips('Show up to', 'q.n', [['10','10 each'], ['20','20 each'], ['50','50 each'], ['200','All']], q.n)
+    + '<div class="chips"><span class="lab">Transcript</span><select data-rqs="q.which" aria-label="Transcript">' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (q.which === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>' + reqDates('q', q) + '</div>'
+    + '<div class="chips"><span class="lab">Keywords</span><input class="rqin" data-rqi="q.kw" data-go="q" placeholder="keywords, separated by commas' + (q.modes.has('keyword') ? '' : ' (for keyword quotes)') + '" value="' + esc(q.kw) + '" aria-label="Keywords">'
+    + '<button class="btn go" data-rqgo="q"' + (q.busy ? ' disabled' : '') + '>' + (q.busy ? 'Pulling…' : 'Pull quotes') + '</button></div>';
+  let body = '';
+  if (q.err) body = '<div class="empty">' + esc(q.err) + '</div>';
+  else if (q.res) {
+    const R = q.res, PART = {prepared:'Prepared remarks', qa:'Q&A'}, NAME = {bullish:'Bullish quotes', bearish:'Bearish quotes', keyword:'Keyword quotes'};
+    body = (R.old ? '<div class="empty">An older copy of master_local.py is still running, so the newest options (several kinds at once, date range) are ignored. Close its window and start master_local.bat again.</div>' : '') + '<p class="dim rqsum">' + R.calls_scanned + ' transcript' + (R.calls_scanned === 1 ? '' : 's') + ' read (' + R.seconds + 's).</p>'
+      + '<div class="rqcols">' + R.groups.map(G => '<div class="rqcol ' + G.mode + '"><h3>' + NAME[G.mode] + '</h3><div class="rqm">' + (G.error ? '' : G.matches.toLocaleString() + ' found' + (G.quotes.length < G.matches ? ', ' + (G.sort === 'date' ? 'newest ' : 'strongest ') + G.quotes.length + ' shown' : '') + ' · ' + (G.sort === 'date' ? 'newest first' : G.mode === 'keyword' ? 'most keyword hits first' : 'strongest tone first')) + '</div>'
+        + (G.error ? '<div class="empty">' + esc(G.error) + '</div>' : G.quotes.length ? G.quotes.map(x => '<div class="rq"><div class="rqm">' + dstr(x.date) + ' · ' + esc(x.title || 'Transcript') + ' · ' + PART[x.part] + (G.mode === 'keyword' ? '' : ' · tone ' + (x.score > 0 ? '+' : '') + x.score) + '</div><blockquote>' + reqMark(x.quote, x.words) + '</blockquote></div>').join('') : '<div class="empty">Nothing matched' + (R.calls_scanned ? '. Try the whole call, more transcripts or other keywords.' : ': no transcripts in that date range.') + '</div>') + '</div>').join('') + '</div>'
+      + '<p class="note">Picked by counting bullish and bearish words in each sentence (highlighted), not by reading for meaning, so check the context. Stored transcripts carry no speaker names: operator lines, legal wording and questions are removed, but in Q&A an analyst\'s remark can slip through.</p>';
+  } else body = '<div class="empty">Choose what to pull and press <b>Pull quotes</b>. ' + S.calls.length + ' transcript' + (S.calls.length === 1 ? '' : 's') + ' on file, ' + dstr(S.calls[S.calls.length - 1].date) + ' to ' + dstr(S.calls[0].date) + '.</div>';
+  return sec('s-quotes', 'Data request', 'Management quote pull', sum, ctl, body);
+}
+function secGuide(r){
+  reqFor(r[0]); const g = REQ.g, S = REQ.src;
+  const sum = 'See how the company\'s guidance for one metric changed over time, from its earnings calls, 8-K press releases and 10-K / 10-Q reports.';
+  if (!LOCAL || !REQ.api || !S) return sec('s-guide', 'Data request', 'Financial guidance pull', sum, '', reqOff('Calls and filings'));
+  const ctl = reqMulti('Metric', 'g.metrics', S.metrics.concat([['custom', 'Other…']]), g.metrics)
+    + reqChecks('Read', [['calls', 'Earnings calls (' + S.calls.length + ')'], ['press', '8-K press releases (' + S.press_releases + ')'], ['reports', '10-K / 10-Q (newest 12)']])
+    + '<div class="chips" role="group" aria-label="Period"><span class="lab">Period</span>' + [['2','Last 2 years'], ['5','Last 5 years'], ['10','Last 10 years'], ['range','Date range']].map(o => '<button class="chip" data-rq="g.years" data-v="' + o[0] + '" aria-pressed="' + (g.years === o[0]) + '">' + o[1] + '</button>').join('') + reqDates('g', g) + '</div>'
+    + '<div class="chips">' + (g.metrics.has('custom') ? '<span class="lab">Metric words</span><input class="rqin" data-rqi="g.kw" data-go="g" placeholder="for example: adjusted EBITDA margin" value="' + esc(g.kw) + '" aria-label="Metric words">' : '')
+    + '<button class="btn go" data-rqgo="g"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? 'Reading…' : 'Pull guidance') + '</button></div>';
+  let body = '';
+  if (g.err) body = '<div class="empty">' + esc(g.err) + '</div>';
+  else if (g.res) {
+    const R = g.res, CH = {up:'▲ up from ', down:'▼ down from ', same:'= same as '}, CL = {Raised:'up', Lowered:'down', Withdrawn:'down'};
+    body = '<p class="dim rqsum">' + R.rows.length + ' guidance statement' + (R.rows.length === 1 ? '' : 's') + ' about ' + esc(R.metric.toLowerCase()) + (R.since === '1990-01-01' ? ' up to ' + dstr(R.until) : ' from ' + dstr(R.since) + (R.until ? ' to ' + dstr(R.until) : ' on')) + ', in ' + R.documents_read + ' document' + (R.documents_read === 1 ? '' : 's') + (R.downloaded_now ? ' (' + R.downloaded_now + ' downloaded from the SEC just now and kept for next time)' : '') + ' (' + R.seconds + 's). ' + R.notes.map(esc).join(' ') + '</p>'
+      + (R.rows.length ? '<div class="tw rqt"><table><thead><tr><th>Date</th><th>Metric</th><th>Source</th><th>Period</th><th>Action</th><th>Figure</th><th>Change</th></tr></thead><tbody>'
+        + R.rows.slice().reverse().map(x => '<tr><td>' + dstr(x.date) + '</td><td>' + esc(x.metric || R.metric) + '</td><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.source) + '</a>' : esc(x.source)) + '</td><td>' + esc(x.period) + '</td><td>' + (CL[x.action] ? '<span class="st ' + CL[x.action] + '">' + esc(x.action) + '</span>' : esc(x.action)) + '</td><td>' + esc(x.range || '–') + '</td><td>' + (x.change ? esc(CH[x.change.direction] + x.change.prev) + '<br><span class="dim">' + dstr(x.change.prev_date) + '</span>' : '') + '</td></tr><tr class="rqs"><td colspan="7">' + esc(x.sentence) + '</td></tr>').join('')
+        + '</tbody></table></div>' : '<div class="empty">No guidance statements found for this metric. Try another source, a longer period or the "Other…" metric with the company\'s own wording.</div>')
+      + '<p class="note">Found by rule: a sentence that names the metric and uses guidance wording (expect, outlook, range, raise…). The figure is the number nearest the metric, and "Change" compares it with the previous statement about the same period, so read the statement itself before relying on either.</p>';
+  } else body = '<div class="empty">Choose one or more metrics and press <b>Pull guidance</b>. Earnings calls are read straight from the database. Press releases and reports are downloaded from the SEC the first time they are needed, which can take a minute, and are kept after that.</div>';
+  return sec('s-guide', 'Data request', 'Financial guidance pull', sum, ctl, body);
+}
+async function reqRun(kind){
+  const sym = REQ.sym, o = REQ[kind]; if (o.busy) return;
+  if ((kind === 'q' ? o.which : o.years) === 'range' && !o.from && !o.to) { o.err = 'Pick a From date, a To date or both for the date range.'; o.res = null; return rerender(); }
+  if (o.from && o.to && o.from > o.to) { o.err = 'The From date is after the To date.'; o.res = null; return rerender(); }
+  o.busy = true; o.err = null; rerender();
+  const e = encodeURIComponent;
+  try {
+    o.res = await reqApi(kind === 'q' ? 'quotes?t=' + e(sym) + '&mode=' + [...o.modes].join(',') + '&sort=' + o.sort + '&from=' + (o.which === 'range' ? o.from : '') + '&to=' + (o.which === 'range' ? o.to : '') + '&part=' + o.part + '&n=' + o.n + '&which=' + e(o.which) + '&kw=' + e(o.kw)
+      : 'guidance?t=' + e(sym) + '&metric=' + [...o.metrics].join(',') + '&years=' + (o.years === 'range' ? '5' : o.years) + '&from=' + (o.years === 'range' ? o.from : '') + '&to=' + (o.years === 'range' ? o.to : '') + '&kw=' + e(o.kw) + '&src=' + ['calls','press','reports'].filter(k => o[k]).join(','));
+    if (kind === 'q' && !o.res.groups) o.res = {groups:[o.res], calls_scanned:o.res.calls_scanned, seconds:o.res.seconds, old:true};   // answer from an older master_local.py still running
+  } catch (err) { o.res = null; o.err = String(err.message || err) === 'not running' || /Failed to fetch|NetworkError/i.test(String(err)) ? 'The request service is not answering. Start master_local.bat and try again.' : String(err.message || err); }
+  o.busy = false; if (REQ.sym === sym) rerender();
+}
+function reqSet(path, v){ const p = path.split('.'); REQ[p[0]][p[1]] = v; }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-rq],[data-rqt],[data-rqgo],[data-rqm]'); if (!t) return;
+  if (t.dataset.rqm) { const p = t.dataset.rqm.split('.'), set = REQ[p[0]][p[1]], v = t.dataset.v; if (set.has(v) && set.size > 1) set.delete(v); else set.add(v); return rerender(); }
+  if (t.dataset.rqgo) return reqRun(t.dataset.rqgo);
+  if (t.dataset.rqt) { const g = REQ.g, k = t.dataset.rqt; g[k] = !g[k]; if (!g.calls && !g.press && !g.reports) g[k] = true; return rerender(); }
+  reqSet(t.dataset.rq, t.dataset.v);
+  if ((t.dataset.rq === 'q.sort' || t.dataset.rq === 'q.n') && REQ.q.res) return reqRun('q');     // re-pull so the new order or count applies
+  rerender();
+});
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-rqs]'); if (s) { reqSet(s.dataset.rqs, s.value); return rerender(); }
+  const d = e.target.closest('[data-rqd]'); if (d) { reqSet(d.dataset.rqd, d.value); if (d.dataset.rqd[0] === 'q') REQ.q.which = 'range'; else REQ.g.years = 'range'; rerender(); }
+});
+document.addEventListener('input', e => { const s = e.target.closest('[data-rqi]'); if (s) reqSet(s.dataset.rqi, s.value); });
+document.addEventListener('keydown', e => { const s = e.target.closest && e.target.closest('[data-rqi]'); if (s && e.key === 'Enter') reqRun(s.dataset.go); });
+
 function secFin(r){
   const fil = curS && curS.fil, f = fil && fil.fin, pending = !(r[F.flags] & 8) && (r[F.flags] & 32);
   if (!fil) return sec('s-fin', 'Filings', 'Financial statements', pending ? 'Filings data for ' + esc(r[0]) + ' has not been exported yet. Companies are added with every update, largest first.' : (r[F.cls] === 'stock' ? esc(r[0]) + ' is not in the filings database (it covers SEC filers above $50M market cap).' : 'Not a company, so there are no filings.'), '', '<div class="empty">No filings data.</div>');
@@ -1220,7 +1333,7 @@ function gDrawCycle(){
 }
 
 /* ------------------------------------------------------- contents in the margin */
-const TOCL = {'s-price':'Price','s-perf':'Performance','s-class':'Classification & momentum','s-peers':'Peers','s-trades':'Trades','s-research':'Research','s-cycle':'Cyclicality','s-fin':'Financials','s-calls':'Earnings calls','s-insiders':'Insiders','s-13f':'13F holders',
+const TOCL = {'s-price':'Price','s-perf':'Performance','s-class':'Classification & momentum','s-peers':'Peers','s-trades':'Trades','s-research':'Research','s-cycle':'Cyclicality','s-fin':'Financials','s-calls':'Earnings calls','s-quotes':'Quote pull','s-guide':'Guidance pull','s-insiders':'Insiders','s-13f':'13F holders',
   'g-perf':'Performance','g-mom':'Momentum','g-cycle':'Cyclicality','g-break':'Breakdown','g-lead':'Leaders & laggards','g-trades':'Trades','g-members':'Members'};
 let tocIds = [];
 function paintToc(){
@@ -1277,7 +1390,7 @@ document.addEventListener('change', e => { const s = e.target.closest('[data-sel
 $('#recentBtn').addEventListener('click', () => { recentOpen = !recentOpen; saveRecent(); paintRecent(); });
 document.addEventListener('click', e => { if (e.target.closest('#recentClear')) { RECENT = []; saveRecent(); paintRecent(); } });
 $('#rand').addEventListener('click', random); $('#prev').addEventListener('click', () => step(-1)); $('#next').addEventListener('click', () => step(1));
-$('#collapse').addEventListener('click', () => { document.querySelectorAll('.sec[id]').forEach(s => { closed.add(s.id); s.classList.add('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Show'; }); ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-fin','s-calls','s-insiders','s-13f','s-cycle','g-cycle','g-perf','g-mom','g-break','g-lead','g-trades','g-members'].forEach(i => closed.add(i)); });
+$('#collapse').addEventListener('click', () => { document.querySelectorAll('.sec[id]').forEach(s => { closed.add(s.id); s.classList.add('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Show'; }); ['s-price','s-perf','s-class','s-peers','s-trades','s-research','s-fin','s-calls','s-quotes','s-guide','s-insiders','s-13f','s-cycle','g-cycle','g-perf','g-mom','g-break','g-lead','g-trades','g-members'].forEach(i => closed.add(i)); });
 $('#expand').addEventListener('click', () => { closed.clear(); document.querySelectorAll('.sec[id]').forEach(s => { s.classList.remove('closed'); const b = s.querySelector('[data-toggle]'); if (b) b.textContent = 'Hide'; }); });
 $('#q').addEventListener('input', suggest); $('#q').addEventListener('focus', suggest);
 $('#q').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!sg.length) return; sgi = (sgi + (e.key === 'ArrowDown' ? 1 : -1) + sg.length) % sg.length; [...$('#sugg').children].forEach((d, i) => d.classList.toggle('on', i === sgi)); }
