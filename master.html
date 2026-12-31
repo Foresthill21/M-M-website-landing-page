@@ -797,6 +797,12 @@ function finInsights(f){
   const q = f.quarterly; if (q && q.ends.length >= 5) { const rev = finSeries(q, 'revenue'), n = rev.length; if (rev[n-1] != null && rev[n-5] > 0) { const yo = (rev[n-1] / rev[n-5] - 1) * 100, prev = n >= 6 && rev[n-2] != null && rev[n-6] > 0 ? (rev[n-2] / rev[n-6] - 1) * 100 : null; out.push('Latest quarter (' + perLabel(q.ends[n-1], 'q') + '): revenue ' + big(rev[n-1], cur) + ', ' + pct(yo) + ' on a year earlier' + (prev != null ? ' (' + (yo > prev ? 'faster' : 'slower') + ' than the prior quarter\'s ' + pct(prev) + ').' : '.')); } }
   return out;
 }
+function finNotes(f){
+  const out = [];
+  if (f.notes && f.notes.revenue) out.push('Revenue here is ' + esc(f.notes.revenue) + ' (banks do not report a single revenue line).');
+  if (f.short_years && f.short_years.length) out.push('The year ending ' + f.short_years.map(dstr).join(', ') + ' is shorter than 12 months because the company changed its fiscal year end.');
+  return out.length ? '<p class="dim" style="font-size:12px;margin:8px 0 0">' + out.join(' ') + '</p>' : '';
+}
 function secFin(r){
   const fil = curS && curS.fil, f = fil && fil.fin, pending = !(r[F.flags] & 8) && (r[F.flags] & 32);
   if (!fil) return sec('s-fin', 'Filings', 'Financial statements', pending ? 'Filings data for ' + esc(r[0]) + ' has not been exported yet. Companies are added with every update, largest first.' : (r[F.cls] === 'stock' ? esc(r[0]) + ' is not in the filings database (it covers SEC filers above $50M market cap).' : 'Not a company, so there are no filings.'), '', '<div class="empty">No filings data.</div>');
@@ -807,7 +813,7 @@ function secFin(r){
     const ins = finInsights(f);
     ctl = chipRow('Chart', 'finMetric', FIN_METRICS, ui.finMetric) + chipRow('Period', 'finFreq', [['annual','Annual'], ['quarterly','Quarterly']], ui.finFreq)
       + chipRow('Statement', 'stmt', [['income','Income statement'], ['balance','Balance sheet'], ['cashflow','Cash flow']], ui.stmt) + chipRow('Table period', 'stmtFreq', [['annual','Annual'], ['quarterly','Quarterly']], ui.stmtFreq);
-    body += '<div class="prose"><h4>What the numbers say</h4><ul>' + (ins.map(x => '<li>' + esc(x) + '</li>').join('') || '<li class="dim">Not enough tagged history to analyse.</li>') + '</ul></div>' + chartCard('c-fin', '', '') + stmtHTML(f, docs);
+    body += '<div class="prose"><h4>What the numbers say</h4><ul>' + (ins.map(x => '<li>' + esc(x) + '</li>').join('') || '<li class="dim">Not enough tagged history to analyse.</li>') + '</ul></div>' + chartCard('c-fin', '', '') + stmtHTML(f, docs) + finNotes(f);
   } else body += '<div class="empty">No tagged financial statements (XBRL) are stored for this company.</div>';
   const cnt = docs.counts || {};
   body += '<div class="prose"><h4>Filings on file</h4><p>' + (Object.keys(cnt).sort((a, b) => cnt[b][0] - cnt[a][0]).map(k => esc(k.replace(/_/g, ' ')) + ' <span class="mono">' + cnt[k][0].toLocaleString() + '</span>').join(' · ') || '–') + '</p>'
