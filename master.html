@@ -182,6 +182,13 @@ select{background:var(--bg);border:1px solid var(--border);border-radius:7px;pad
 .rqt{overflow-x:hidden;max-height:none}.rqt table{table-layout:fixed;width:100%}
 .rqt th,.rqt td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.rqt th{position:static}
 .rqt td{border-bottom:0;padding-top:9px}.rqt tr.rqs td{padding-top:0;padding-bottom:10px;border-bottom:1px solid var(--mm-panel2);font-size:13.5px;line-height:1.5;color:var(--text)}
+.rqsave{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;margin:0 0 12px;border:1px solid var(--border);border-radius:9px;font-size:13px}
+.rqlist{border:1px solid var(--border);border-radius:9px;margin-bottom:12px}.rqrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--mm-panel2);font-size:13.5px}
+.rqrow:last-child{border-bottom:0}.rqbtns{display:flex;gap:6px;flex-shrink:0}
+.rqchart{margin:0 0 12px}.rqchart h3,.rqrev h3{font:600 16px var(--mm-body);margin:0 0 3px}.rqchart svg{width:100%;height:auto;max-width:760px;display:block;margin-top:6px}
+.rqax{font:500 11px var(--mm-mono);fill:var(--dim)}.rqlb{font:600 12px var(--mm-mono);fill:var(--text)}
+.rqwarn{color:var(--text);border-left:3px solid var(--acc);padding-left:9px}.rqflag{color:var(--acc);font-weight:600}
+.rqpick{justify-content:flex-start;align-items:flex-start;cursor:pointer}.rqpick input{margin-top:3px;flex-shrink:0}
 .rqsum{margin:0 0 10px}.btn.go[disabled]{opacity:.6;cursor:default}
 footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--border);color:var(--dim);font-size:12.5px;max-width:100ch}
 .welcome{padding:26px 18px;color:var(--dim)}
@@ -819,13 +826,31 @@ function finNotes(f){
   return out.length ? '<p class="dim" style="font-size:12px;margin:8px 0 0">' + out.join(' ') + '</p>' : '';
 }
 // ---- data requests (answered by master_local.py on this PC; the public site cannot read the local database)
-const REQ = {sym:null, api:null, src:null,
-  q:{modes:new Set(['bullish']), sort:'tone', part:'all', kw:'', which:'latest:4', from:'', to:'', n:'20', res:null, busy:false, err:null},
-  g:{metrics:new Set(['revenue']), kw:'', calls:true, press:true, reports:false, years:'5', from:'', to:'', res:null, busy:false, err:null}};
+const REQV = 7;      // the version of master_local.py this page needs
+const REQ = {sym:null, api:null, src:null, pulls:[], pub:[],
+  q:{modes:new Set(['bullish']), sort:'tone', part:'all', kw:'', which:'latest:4', from:'', to:'', n:'20', res:null, view:null, busy:false, err:null},
+  g:{metrics:new Set(['revenue']), kw:'', calls:true, press:true, reports:false, years:'5', from:'', to:'', res:null, view:null, busy:false, err:null, cs:null, assumed:false, showT:false, review:null}};
 async function reqApi(path){ const r = await fetch('/api/' + path, {cache:'no-store'}); let j; try { j = await r.json(); } catch (e) { throw new Error('not running'); } if (!r.ok || j.error) throw new Error(j.error || r.status); return j; }
+function reqLoadPulls(sym){ return reqApi('pulls?t=' + encodeURIComponent(sym)).then(j => { if (REQ.sym === sym) { REQ.pulls = j.pulls; rerender(); } }).catch(() => {}); }
 function reqFor(sym){
-  if (REQ.sym === sym) return; REQ.sym = sym; REQ.src = null; REQ.q.res = REQ.g.res = null; REQ.q.err = REQ.g.err = null; if (REQ.q.which.slice(0, 3) === 'id:') REQ.q.which = 'latest:4';
-  if (LOCAL) reqApi('sources?t=' + encodeURIComponent(sym)).then(j => { if (REQ.sym === sym) { REQ.api = true; REQ.src = j; rerender(); } }).catch(() => { if (REQ.sym === sym) { REQ.api = false; rerender(); } });
+  if (REQ.sym === sym) return; REQ.sym = sym; REQ.src = null; REQ.pulls = []; REQ.pub = [];
+  REQ.q.res = REQ.g.res = null; REQ.q.err = REQ.g.err = null; REQ.q.view = REQ.g.view = null; REQ.g.review = null; REQ.g.cs = null; if (REQ.q.which.slice(0, 3) === 'id:') REQ.q.which = 'latest:4';
+  if (LOCAL) reqApi('sources?t=' + encodeURIComponent(sym)).then(j => { if (REQ.sym === sym) { REQ.api = true; REQ.src = j; rerender(); reqLoadPulls(sym); } }).catch(() => { if (REQ.sym === sym) { REQ.api = false; rerender(); } });
+  getJSON(BASE + 'req/index.json').then(ix => ix.files && ix.files[sym] ? getJSON(BASE + 'req/' + ix.files[sym]) : null).then(j => { if (j && REQ.sym === sym) { REQ.pub = j.pulls || []; rerender(); } }).catch(() => {});
+}
+function reqWhen(ts){ return dstr((ts || '').slice(0, 10)) + ((ts || '').length > 15 ? ', ' + (+ts.slice(11, 13) % 12 || 12) + ':' + ts.slice(14, 16) + (+ts.slice(11, 13) < 12 ? ' AM' : ' PM') : ''); }
+function reqOld(){ return LOCAL && REQ.src && (REQ.src.v || 0) < REQV ? '<div class="rqsave"><span><b>An older copy of the dashboard service is answering.</b> Saving and publishing pulls will not work until it is replaced: close every master_local window, start master_local.bat once, then reload this page.</span></div>' : ''; }
+function reqSavedBar(kind){
+  const o = REQ[kind], sv = o.res && o.res.saved; if (!sv || !LOCAL) return '';
+  return '<div class="rqsave"><span>' + (o.view ? 'Saved pull from ' + reqWhen(o.view) + '.' : sv.duplicate ? 'Same data as your pull from ' + reqWhen(sv.first_ts) + ', so it was not saved a second time.' : 'Saved to your log.') + '</span>'
+    + '<button class="chip" data-rqpub="' + sv.id + '" data-kind="' + kind + '" aria-pressed="' + !!sv.publish + '">' + (sv.publish ? 'Published' + (kind === 'g' && sv.picked ? ' (' + sv.picked.length + ' statement' + (sv.picked.length === 1 ? '' : 's') + ')' : '') + ' · click to take it off the website' : kind === 'g' ? 'Publish to the website: choose statements…' : 'Publish this one to the website') + '</button>'
+    + (sv.publish ? '<span class="dim">Goes online with the next site update.</span>' : '') + '</div>';
+}
+function reqSavedList(kind){
+  const useLog = LOCAL && REQ.api, list = (useLog ? REQ.pulls : REQ.pub).filter(p => p.kind === kind); if (!list.length) return '';
+  return '<div class="prose"><h4>' + (useLog ? 'Your saved pulls' : 'Saved pulls') + ' (' + list.length + ')</h4></div><div class="rqlist">' + list.map(p => '<div class="rqrow"><div><b>' + esc(p.label || 'Pull') + '</b><div class="rqm">' + reqWhen(p.ts) + (p.n != null ? ' · ' + p.n + ' result' + (p.n === 1 ? '' : 's') : '') + (useLog && p.runs > 1 ? ' · run ' + p.runs + ' times' : '') + '</div></div><div class="rqbtns">'
+    + (useLog ? '<button class="chip" data-rqpub="' + p.id + '" data-kind="' + kind + '" aria-pressed="' + !!p.publish + '">' + (p.publish ? 'Published' : 'Publish') + '</button>' : '')
+    + '<button class="btn" data-rqopen="' + p.id + '" data-kind="' + kind + '">Open</button></div></div>').join('') + '</div>';
 }
 function reqChips(label, key, opts, val){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-rq="' + key + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(val) === String(o[0])) + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
 function reqMulti(label, key, opts, set){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-rqm="' + key + '" data-v="' + esc(o[0]) + '" aria-pressed="' + set.has(o[0]) + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
@@ -833,17 +858,140 @@ function reqDates(key, o){ return '<span class="lab">From</span><input type="dat
 function reqChecks(label, opts){ return '<div class="chips" role="group" aria-label="' + esc(label) + '"><span class="lab">' + esc(label) + '</span>' + opts.map(o => '<button class="chip" data-rqt="' + o[0] + '" aria-pressed="' + !!REQ.g[o[0]] + '">' + esc(o[1]) + '</button>').join('') + '</div>'; }
 function reqOff(what){
   return '<div class="empty">' + (LOCAL ? (REQ.api === null ? 'Checking the local database…' : 'The request service is not answering. Start it by double-clicking <b>master_local.bat</b> in D:\\Trading\\system, then reload this page.')
-    : what + ' are read from the database on your PC, so this panel only works there. Double-click <b>master_local.bat</b> in D:\\Trading\\system: it opens this dashboard at http://localhost:8765 with the panel switched on.') + '</div>';
+    : what + ' are read from a database that is not online, so new pulls only run in the local copy of the dashboard (started with <b>master_local.bat</b>). Pulls chosen for publishing are listed here.') + '</div>';
 }
 function reqMark(text, words){
   let h = esc(text); const ws = (words || []).filter(w => w && w.length > 1).sort((a, b) => b.length - a.length);
   if (ws.length) h = h.replace(new RegExp('(^|[^A-Za-z0-9])(' + ws.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi'), '$1<mark>$2</mark>');
   return h;
 }
+function reqQuotesHTML(R){
+    const PART = {prepared:'Prepared remarks', qa:'Q&A'}, NAME = {bullish:'Bullish quotes', bearish:'Bearish quotes', keyword:'Keyword quotes'};
+    return (R.old ? '<div class="empty">An older copy of master_local.py is still running, so the newest options (several kinds at once, date range) are ignored. Close its window and start master_local.bat again.</div>' : '') + '<p class="dim rqsum">' + R.calls_scanned + ' transcript' + (R.calls_scanned === 1 ? '' : 's') + ' read' + (R.seconds != null ? ' (' + R.seconds + 's)' : '') + '.</p>'
+      + '<div class="rqcols">' + R.groups.map(G => '<div class="rqcol ' + G.mode + '"><h3>' + NAME[G.mode] + '</h3><div class="rqm">' + (G.error ? '' : G.matches.toLocaleString() + ' found' + (G.quotes.length < G.matches ? ', ' + (G.sort === 'date' ? 'newest ' : 'strongest ') + G.quotes.length + ' shown' : '') + ' · ' + (G.sort === 'date' ? 'newest first' : G.mode === 'keyword' ? 'most keyword hits first' : 'strongest tone first')) + '</div>'
+        + (G.error ? '<div class="empty">' + esc(G.error) + '</div>' : G.quotes.length ? G.quotes.map(x => '<div class="rq"><div class="rqm">' + dstr(x.date) + ' · ' + esc(x.title || 'Transcript') + ' · ' + PART[x.part] + (G.mode === 'keyword' ? '' : ' · tone ' + (x.score > 0 ? '+' : '') + x.score) + '</div><blockquote>' + reqMark(x.quote, x.words) + '</blockquote></div>').join('') : '<div class="empty">Nothing matched' + (R.calls_scanned ? '. Try the whole call, more transcripts or other keywords.' : ': no transcripts in that date range.') + '</div>') + '</div>').join('') + '</div>'
+      + '<p class="note">Picked by counting bullish and bearish words in each sentence (highlighted), not by reading for meaning, so check the context. Stored transcripts carry no speaker names: operator lines, legal wording and questions are removed, but in Q&A an analyst\'s remark can slip through.</p>';
+}
+function reqGuideTableHTML(R){
+    const CH = {up:'▲ up from ', down:'▼ down from ', same:'= same as '}, CL = {Raised:'up', Lowered:'down', Withdrawn:'down'};
+    return '<p class="dim rqsum">' + R.rows.length + ' guidance statement' + (R.rows.length === 1 ? '' : 's') + ' about ' + esc(R.metric.toLowerCase()) + (R.since === '1990-01-01' ? ' up to ' + dstr(R.until) : ' from ' + dstr(R.since) + (R.until ? ' to ' + dstr(R.until) : ' on')) + ', in ' + R.documents_read + ' document' + (R.documents_read === 1 ? '' : 's') + (R.downloaded_now ? ' (' + R.downloaded_now + ' downloaded from the SEC just now and kept for next time)' : '') + (R.seconds != null ? ' (' + R.seconds + 's)' : '') + '. ' + R.notes.map(esc).join(' ') + '</p>'
+      + (R.rows.length ? '<div class="tw rqt"><table><thead><tr><th>Date</th><th>Metric</th><th>Source</th><th>Period</th><th>Action</th><th>Figure</th><th>Change</th></tr></thead><tbody>'
+        + R.rows.slice().reverse().map(x => '<tr><td>' + dstr(x.date) + '</td><td>' + esc(x.metric || R.metric) + '</td><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.source) + '</a>' : esc(x.source)) + '</td><td>' + esc(x.period) + '</td><td>' + (CL[x.action] ? '<span class="st ' + CL[x.action] + '">' + esc(x.action) + '</span>' : esc(x.action)) + '</td><td>' + esc(x.range || '–') + '</td><td>' + (x.change ? esc(CH[x.change.direction] + x.change.prev) + '<br><span class="dim">' + dstr(x.change.prev_date) + '</span>' : '') + '</td></tr><tr class="rqs"><td colspan="7">' + esc(x.sentence) + '</td></tr>').join('')
+        + '</tbody></table></div>' : '<div class="empty">No guidance statements found for this metric. Try another source, a longer period or the "Other…" metric with the company\'s own wording.</div>')
+      + '<p class="note">Found by rule: a sentence that names the metric and uses guidance wording (expect, outlook, range, raise…). The figure is the number nearest the metric, and "Change" compares it with the previous statement about the same period, so read the statement itself before relying on either.</p>';
+}
+// ---- guidance chart: only statements that name the period and give a figure are plotted
+const REQ_FIN = {revenue:'revenue', eps:'eps', netinc:'netinc', opinc:'opinc', capex:'capex', gm:'gross'};
+function reqFmt(v, kind){
+  if (kind === 'pct') return (+v.toFixed(2)) + '%';
+  if (kind === 'bps') return Math.round(v) + ' bps';
+  if (kind === 'per_share') return (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2);
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  return s + (a >= 1e9 ? '$' + (+(a / 1e9).toFixed(2)) + 'B' : a >= 1e6 ? '$' + (+(a / 1e6).toFixed(1)) + 'M' : a >= 1e3 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a));
+}
+function reqRowFlags(x){
+  const f = [];
+  if (x.low == null) f.push('no figure');
+  if (!/^(FY|Q[1-4])-\d{4}$/.test(x.period_key || '')) f.push('period not stated');
+  else if (/assumed/.test(x.period || '')) f.push('year assumed');
+  if (x.action === 'No guidance given' || x.action === 'Withdrawn') f.push('not a figure for the period');
+  return f;
+}
+function reqSeries(R, withAssumed){
+  const skip = {nofig:0, noperiod:0, assumed:0, single:0, outlier:0}, groups = new Map();
+  R.rows.forEach((x, i) => {
+    const fl = reqRowFlags(x);
+    if (fl.includes('no figure') || fl.includes('not a figure for the period')) return void skip.nofig++;
+    if (fl.includes('period not stated')) return void skip.noperiod++;
+    if (fl.includes('year assumed') && !withAssumed) return void skip.assumed++;
+    const mk = x.metric_key || x.metric || R.metric, key = mk + '|' + x.period_key + '|' + x.kind;
+    if (!groups.has(key)) groups.set(key, {key, mk, metric: x.metric || R.metric, pk: x.period_key, period: x.period.replace(/ \(year assumed\)/, ''), kind: x.kind, raw: []});
+    groups.get(key).raw.push({i, date: x.date.slice(0, 10), low: x.low, high: x.high, mid: (x.low + x.high) / 2, action: x.action, source: x.source, sentence: x.sentence, assumed: fl.includes('year assumed')});
+  });
+  const list = [];
+  for (const g of groups.values()) {
+    g.raw.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    const pts = [];
+    for (const p of g.raw) { const q = pts.find(z => z.date === p.date && z.low === p.low && z.high === p.high); if (q) { q.n++; if (!q.sources.includes(p.source)) q.sources.push(p.source); } else pts.push(Object.assign({n: 1, sources: [p.source]}, p)); }
+    g.out = [];
+    if ((g.kind === 'usd' || g.kind === 'per_share') && pts.length >= 3) {
+      const m = pts.map(p => Math.abs(p.mid)).sort((a, b) => a - b)[Math.floor(pts.length / 2)];
+      g.pts = pts.filter(p => { const ok = !m || (Math.abs(p.mid) / m <= 3 && Math.abs(p.mid) / m >= 1 / 3); if (!ok) g.out.push(p); return ok; });
+    } else g.pts = pts;
+    skip.outlier += g.out.length;
+    g.dates = new Set(g.pts.map(p => p.date)).size;
+    g.clash = g.pts.length - g.dates;
+    if (g.dates >= 2) list.push(g); else skip.single += g.pts.length;
+  }
+  list.sort((a, b) => a.metric < b.metric ? -1 : a.metric > b.metric ? 1 : a.pk < b.pk ? -1 : 1);
+  return {list, skip};
+}
+function reqReported(g){
+  const f = curS && curS.fil && curS.fil.fin, line = REQ_FIN[g.mk];
+  if (!f || !line || f.currency !== 'USD' || !/^FY-/.test(g.pk) || (line === 'eps') !== (g.kind === 'per_share') || (line !== 'eps' && g.kind !== 'usd')) return null;
+  const A = f.annual, i = A.ends.findIndex(e => e.slice(0, 4) === g.pk.slice(3)), v = i >= 0 && A.rows[line] ? A.rows[line][i] : null;
+  return v == null ? null : {v, end: A.ends[i]};
+}
+function reqGuideChart(R){
+  if (!R.rows || !R.rows.length) return '';
+  const g0 = REQ.g, S = reqSeries(R, g0.assumed), k = S.skip, total = R.rows.length;
+  const left = [[k.nofig, 'give no figure'], [k.noperiod, 'do not name the period'], [k.assumed, 'only imply the year'], [k.single, 'are the only figure for their period'], [k.outlier, 'are far out of line with the rest']].filter(x => x[0]);
+  const why = left.length ? ' Left off the chart: ' + left.map(x => x[0] + ' that ' + x[1]).join(', ') + '.' : '';
+  const assumedChip = (k.assumed || g0.assumed) ? '<div class="chips"><span class="lab">Year</span><button class="chip" data-rqflag="assumed" aria-pressed="' + !!g0.assumed + '">Include statements that say "full year" without the year' + (k.assumed ? ' (' + k.assumed + ')' : '') + '</button></div>' : '';
+  if (!S.list.length) return '<div class="rqchart"><div class="empty">Nothing here can be charted honestly: a chart needs at least two statements, on different dates, that name the same period and give a figure.' + why + ' The statements are listed below.</div>' + assumedChip + '</div>';
+  const cur = S.list.find(x => x.key === g0.cs) || S.list.slice().sort((a, b) => b.dates - a.dates || (a.pk < b.pk ? 1 : -1))[0];
+  const metrics = [...new Set(S.list.map(x => x.metric))];
+  const chips = (metrics.length > 1 ? '<div class="chips"><span class="lab">Metric</span>' + metrics.map(m => { const first = S.list.find(x => x.metric === m && x.pk === cur.pk && x.kind === cur.kind) || S.list.find(x => x.metric === m); return '<button class="chip" data-rqcs="' + esc(first.key) + '" aria-pressed="' + (m === cur.metric) + '">' + esc(m) + '</button>'; }).join('') + '</div>' : '')
+    + '<div class="chips"><span class="lab">Period</span>' + S.list.filter(x => x.metric === cur.metric).map(x => '<button class="chip" data-rqcs="' + esc(x.key) + '" aria-pressed="' + (x.key === cur.key) + '">' + esc(x.period) + (x.kind === 'pct' ? ' · %' : x.kind === 'bps' ? ' · bps' : x.kind === 'per_share' ? ' · per share' : '') + ' (' + x.pts.length + ')</button>').join('') + '</div>' + assumedChip;
+  const P = cur.pts, rep = reqReported(cur), W = 680, H = 286, X0 = 74, X1 = 650, Y0 = 34, Y1 = 196;
+  let lo = Math.min(...P.map(p => p.low)), hi = Math.max(...P.map(p => p.high));
+  if (rep) { lo = Math.min(lo, rep.v); hi = Math.max(hi, rep.v); }
+  const pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.05 || 1; lo -= pad; hi += pad;
+  const y = v => Y1 - (v - lo) / (hi - lo) * (Y1 - Y0), x = i => P.length === 1 ? (X0 + X1) / 2 : X0 + 40 + i * (X1 - X0 - 80) / (P.length - 1);
+  const lab = P.length <= 6;
+  let g = '';
+  for (let t = 0; t <= 3; t++) { const v = lo + (hi - lo) * t / 3; g += '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="var(--border)" stroke-width="1"/><text x="' + (X0 - 8) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" class="rqax">' + esc(reqFmt(v, cur.kind)) + '</text>'; }
+  if (rep) g += '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + y(rep.v).toFixed(1) + '" y2="' + y(rep.v).toFixed(1) + '" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + X1 + '" y="' + (y(rep.v) - 6).toFixed(1) + '" text-anchor="end" class="rqax">Reported ' + esc(reqFmt(rep.v, cur.kind)) + ' (year ended ' + dstr(rep.end) + ')</text>';
+  g += '<polyline fill="none" stroke="var(--acc)" stroke-width="2" points="' + P.map((p, i) => x(i).toFixed(1) + ',' + y(p.mid).toFixed(1)).join(' ') + '"/>';
+  P.forEach((p, i) => {
+    const cx = x(i).toFixed(1), txt = p.low === p.high ? reqFmt(p.low, cur.kind) : reqFmt(p.low, cur.kind) + ' to ' + reqFmt(p.high, cur.kind);
+    g += '<g><title>' + esc(dstr(p.date) + ' · ' + p.sources.join(', ') + ' · ' + txt + ' — ' + p.sentence) + '</title>'
+      + (p.low !== p.high ? '<line x1="' + cx + '" x2="' + cx + '" y1="' + y(p.low).toFixed(1) + '" y2="' + y(p.high).toFixed(1) + '" stroke="var(--acc)" stroke-opacity=".35" stroke-width="9" stroke-linecap="round"/>' : '')
+      + '<circle cx="' + cx + '" cy="' + y(p.mid).toFixed(1) + '" r="5" fill="var(--acc)"/>'
+      + (lab ? '<text x="' + cx + '" y="' + (y(p.high) - 10).toFixed(1) + '" text-anchor="middle" class="rqlb">' + esc(txt) + '</text>' : '')
+      + ((lab || i === 0 || i === P.length - 1) ? '<text x="' + cx + '" y="' + (Y1 + 22) + '" text-anchor="middle" class="rqax">' + dstr(p.date) + '</text><text x="' + cx + '" y="' + (Y1 + 38) + '" text-anchor="middle" class="rqax">' + esc(p.sources.length > 1 ? p.sources.length + ' documents' : p.sources[0]) + '</text>' : '') + '</g>';
+  });
+  let up = 0, down = 0; for (let i = 1; i < P.length; i++) { if (P[i].mid > P[i - 1].mid) up++; else if (P[i].mid < P[i - 1].mid) down++; }
+  const a = P[0].mid, b = P[P.length - 1].mid, pc = a ? (b - a) / Math.abs(a) * 100 : null;
+  const head = esc(cur.metric) + ' guidance for ' + esc(cur.period);
+  const sum = 'Midpoint went from ' + reqFmt(a, cur.kind) + ' on ' + dstr(P[0].date) + ' to ' + reqFmt(b, cur.kind) + ' on ' + dstr(P[P.length - 1].date) + (pc != null && cur.kind !== 'pct' && cur.kind !== 'bps' ? ' (' + (pc >= 0 ? '+' : '') + pc.toFixed(1) + '%)' : '') + ': ' + up + ' move' + (up === 1 ? '' : 's') + ' up, ' + down + ' down, across ' + P.length + ' figures.';
+  const warn = (cur.clash ? '<p class="note rqwarn">' + cur.clash + ' date' + (cur.clash === 1 ? ' has' : 's have') + ' two different figures for this period (for example a call and a press release read differently). Both are plotted; check the statements.</p>' : '')
+    + (cur.out.length ? '<p class="note rqwarn">Not plotted because far out of line with the rest: ' + cur.out.map(p => reqFmt(p.mid, cur.kind) + ' on ' + dstr(p.date)).join(', ') + '. Usually the rule picked up the wrong number in the sentence.</p>' : '')
+    + (P.some(p => p.assumed) ? '<p class="note rqwarn">Some of these statements say "full year" without naming the year; the year was taken from the document date.</p>' : '');
+  const rv = R.review ? ' The site owner chose which statements to publish (' + R.review.published + ' of the ' + R.review.found + ' the search found' + (R.review.reviewed_at ? ', on ' + dstr(R.review.reviewed_at.slice(0, 10)) : '') + ').' : (LOCAL ? ' These statements have not been reviewed yet.' : '');
+  return '<div class="rqchart"><h3>' + head + '</h3><p class="dim rqsum">' + esc(sum) + '</p>' + chips
+    + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(head + '. ' + sum) + '">' + g + '</svg>' + warn
+    + '<p class="note">Each bar is the low-to-high range and each dot the midpoint, read by rule from one sentence; hover a point to see it. Points are spaced evenly, not by time. The figures were not checked by hand.' + rv + ' Charted here: ' + P.reduce((n, p) => n + p.n, 0) + ' of the ' + total + ' statements.' + why + '</p></div>';
+}
+function reqReview(){
+  const g = REQ.g, R = g.res, v = g.review; if (!v || !R) return '';
+  const S = reqSeries(R, true), outl = new Set(S.list.flatMap(s => s.out.map(p => p.i)));
+  return '<div class="rqrev"><h3>Choose what to publish</h3><p class="dim rqsum">Tick only the statements that are real guidance for the period shown. Unticked statements stay on your PC and never reach the website. Nothing is ticked for you.</p>'
+    + '<div class="chips"><button class="chip" data-rqrevall="1">Tick all</button><button class="chip" data-rqrevall="0">Untick all</button><button class="btn go" data-rqrevgo="1"' + (v.sel.size ? '' : ' disabled') + '>Publish ' + v.sel.size + ' ticked statement' + (v.sel.size === 1 ? '' : 's') + '</button><button class="btn" data-rqrevgo="0">Cancel</button></div>'
+    + '<div class="rqlist">' + R.rows.map((x, i) => { const fl = reqRowFlags(x).concat(outl.has(i) ? ['figure out of line'] : []); return '<label class="rqrow rqpick"><input type="checkbox" data-rqpick="' + i + '"' + (v.sel.has(i) ? ' checked' : '') + '><div><div class="rqm">' + dstr(x.date) + ' · ' + esc(x.metric || R.metric) + ' · ' + esc(x.source) + ' · ' + esc(x.period) + ' · ' + esc(x.action) + ' · ' + esc(x.range || 'no figure') + (fl.length ? ' · <span class="rqflag">' + fl.map(esc).join(', ') + '</span>' : '') + '</div>' + esc(x.sentence) + '</div></label>'; }).join('') + '</div></div>';
+}
+function reqGuideHTML(R){
+  const full = reqGuideTableHTML(R), cut = full.indexOf('<div class="tw rqt">'); if (cut < 0) return full;
+  const end = full.indexOf('</table></div>', cut) + 14, n = R.rows.length;
+  if (REQ.g.review) return full.slice(0, cut) + reqReview();
+  return full.slice(0, cut) + reqGuideChart(R)
+    + '<div class="rqsave"><span>' + n + ' statement' + (n === 1 ? '' : 's') + ' behind this' + '</span><button class="chip" data-rqflag="showT" aria-pressed="' + !!REQ.g.showT + '">' + (REQ.g.showT ? 'Hide the statements' : 'Show the statements') + '</button></div>'
+    + (REQ.g.showT ? full.slice(cut, end) + full.slice(end) : '');
+}
 function secQuotes(r){
   reqFor(r[0]); const q = REQ.q, S = REQ.src;
   const sum = 'Pull the most bullish or most bearish statements, or every sentence containing your keywords, from any stored earnings-call or presentation transcript.';
-  if (!LOCAL || !REQ.api || !S) return sec('s-quotes', 'Data request', 'Management quote pull', sum, '', reqOff('Transcripts'));
+  if (!LOCAL || !REQ.api || !S) return sec('s-quotes', 'Data request', 'Management quote pull', sum, '', reqSavedList('q') + (q.res ? '<p class="dim rqsum">Saved pull from ' + reqWhen(q.view) + '.</p>' + reqQuotesHTML(q.res) : '') + reqOff('Transcripts'));
   if (!S.calls.length) return sec('s-quotes', 'Data request', 'Management quote pull', sum, '', '<div class="empty">No transcripts are stored for ' + esc(r[0]) + ' yet.</div>');
   const inRange = S.calls.filter(c => (!q.from || c.date >= q.from) && (!q.to || c.date.slice(0, 10) <= q.to)).length;
   const opts = [['latest:4', 'Last 4 transcripts'], ['latest:8', 'Last 8 transcripts'], ['all', 'All ' + S.calls.length + ' transcripts'], ['range', 'Date range' + (q.which === 'range' ? ' (' + inRange + ' transcript' + (inRange === 1 ? '' : 's') + ')' : '')]].concat(S.calls.map(c => ['id:' + c.id, dstr(c.date) + ' · ' + (c.title || 'Transcript').slice(0, 70)]));
@@ -857,18 +1005,14 @@ function secQuotes(r){
   let body = '';
   if (q.err) body = '<div class="empty">' + esc(q.err) + '</div>';
   else if (q.res) {
-    const R = q.res, PART = {prepared:'Prepared remarks', qa:'Q&A'}, NAME = {bullish:'Bullish quotes', bearish:'Bearish quotes', keyword:'Keyword quotes'};
-    body = (R.old ? '<div class="empty">An older copy of master_local.py is still running, so the newest options (several kinds at once, date range) are ignored. Close its window and start master_local.bat again.</div>' : '') + '<p class="dim rqsum">' + R.calls_scanned + ' transcript' + (R.calls_scanned === 1 ? '' : 's') + ' read (' + R.seconds + 's).</p>'
-      + '<div class="rqcols">' + R.groups.map(G => '<div class="rqcol ' + G.mode + '"><h3>' + NAME[G.mode] + '</h3><div class="rqm">' + (G.error ? '' : G.matches.toLocaleString() + ' found' + (G.quotes.length < G.matches ? ', ' + (G.sort === 'date' ? 'newest ' : 'strongest ') + G.quotes.length + ' shown' : '') + ' · ' + (G.sort === 'date' ? 'newest first' : G.mode === 'keyword' ? 'most keyword hits first' : 'strongest tone first')) + '</div>'
-        + (G.error ? '<div class="empty">' + esc(G.error) + '</div>' : G.quotes.length ? G.quotes.map(x => '<div class="rq"><div class="rqm">' + dstr(x.date) + ' · ' + esc(x.title || 'Transcript') + ' · ' + PART[x.part] + (G.mode === 'keyword' ? '' : ' · tone ' + (x.score > 0 ? '+' : '') + x.score) + '</div><blockquote>' + reqMark(x.quote, x.words) + '</blockquote></div>').join('') : '<div class="empty">Nothing matched' + (R.calls_scanned ? '. Try the whole call, more transcripts or other keywords.' : ': no transcripts in that date range.') + '</div>') + '</div>').join('') + '</div>'
-      + '<p class="note">Picked by counting bullish and bearish words in each sentence (highlighted), not by reading for meaning, so check the context. Stored transcripts carry no speaker names: operator lines, legal wording and questions are removed, but in Q&A an analyst\'s remark can slip through.</p>';
+    body = reqSavedBar('q') + reqQuotesHTML(q.res);
   } else body = '<div class="empty">Choose what to pull and press <b>Pull quotes</b>. ' + S.calls.length + ' transcript' + (S.calls.length === 1 ? '' : 's') + ' on file, ' + dstr(S.calls[S.calls.length - 1].date) + ' to ' + dstr(S.calls[0].date) + '.</div>';
-  return sec('s-quotes', 'Data request', 'Management quote pull', sum, ctl, body);
+  return sec('s-quotes', 'Data request', 'Management quote pull', sum, ctl, reqOld() + body + reqSavedList('q'));
 }
 function secGuide(r){
   reqFor(r[0]); const g = REQ.g, S = REQ.src;
   const sum = 'See how the company\'s guidance for one metric changed over time, from its earnings calls, 8-K press releases and 10-K / 10-Q reports.';
-  if (!LOCAL || !REQ.api || !S) return sec('s-guide', 'Data request', 'Financial guidance pull', sum, '', reqOff('Calls and filings'));
+  if (!LOCAL || !REQ.api || !S) return sec('s-guide', 'Data request', 'Financial guidance pull', sum, '', reqSavedList('g') + (g.res ? '<p class="dim rqsum">Saved pull from ' + reqWhen(g.view) + '.</p>' + reqGuideHTML(g.res) : '') + reqOff('Calls and filings'));
   const ctl = reqMulti('Metric', 'g.metrics', S.metrics.concat([['custom', 'Other…']]), g.metrics)
     + reqChecks('Read', [['calls', 'Earnings calls (' + S.calls.length + ')'], ['press', '8-K press releases (' + S.press_releases + ')'], ['reports', '10-K / 10-Q (newest 12)']])
     + '<div class="chips" role="group" aria-label="Period"><span class="lab">Period</span>' + [['2','Last 2 years'], ['5','Last 5 years'], ['10','Last 10 years'], ['range','Date range']].map(o => '<button class="chip" data-rq="g.years" data-v="' + o[0] + '" aria-pressed="' + (g.years === o[0]) + '">' + o[1] + '</button>').join('') + reqDates('g', g) + '</div>'
@@ -877,31 +1021,49 @@ function secGuide(r){
   let body = '';
   if (g.err) body = '<div class="empty">' + esc(g.err) + '</div>';
   else if (g.res) {
-    const R = g.res, CH = {up:'▲ up from ', down:'▼ down from ', same:'= same as '}, CL = {Raised:'up', Lowered:'down', Withdrawn:'down'};
-    body = '<p class="dim rqsum">' + R.rows.length + ' guidance statement' + (R.rows.length === 1 ? '' : 's') + ' about ' + esc(R.metric.toLowerCase()) + (R.since === '1990-01-01' ? ' up to ' + dstr(R.until) : ' from ' + dstr(R.since) + (R.until ? ' to ' + dstr(R.until) : ' on')) + ', in ' + R.documents_read + ' document' + (R.documents_read === 1 ? '' : 's') + (R.downloaded_now ? ' (' + R.downloaded_now + ' downloaded from the SEC just now and kept for next time)' : '') + ' (' + R.seconds + 's). ' + R.notes.map(esc).join(' ') + '</p>'
-      + (R.rows.length ? '<div class="tw rqt"><table><thead><tr><th>Date</th><th>Metric</th><th>Source</th><th>Period</th><th>Action</th><th>Figure</th><th>Change</th></tr></thead><tbody>'
-        + R.rows.slice().reverse().map(x => '<tr><td>' + dstr(x.date) + '</td><td>' + esc(x.metric || R.metric) + '</td><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.source) + '</a>' : esc(x.source)) + '</td><td>' + esc(x.period) + '</td><td>' + (CL[x.action] ? '<span class="st ' + CL[x.action] + '">' + esc(x.action) + '</span>' : esc(x.action)) + '</td><td>' + esc(x.range || '–') + '</td><td>' + (x.change ? esc(CH[x.change.direction] + x.change.prev) + '<br><span class="dim">' + dstr(x.change.prev_date) + '</span>' : '') + '</td></tr><tr class="rqs"><td colspan="7">' + esc(x.sentence) + '</td></tr>').join('')
-        + '</tbody></table></div>' : '<div class="empty">No guidance statements found for this metric. Try another source, a longer period or the "Other…" metric with the company\'s own wording.</div>')
-      + '<p class="note">Found by rule: a sentence that names the metric and uses guidance wording (expect, outlook, range, raise…). The figure is the number nearest the metric, and "Change" compares it with the previous statement about the same period, so read the statement itself before relying on either.</p>';
+    body = reqSavedBar('g') + reqGuideHTML(g.res);
   } else body = '<div class="empty">Choose one or more metrics and press <b>Pull guidance</b>. Earnings calls are read straight from the database. Press releases and reports are downloaded from the SEC the first time they are needed, which can take a minute, and are kept after that.</div>';
-  return sec('s-guide', 'Data request', 'Financial guidance pull', sum, ctl, body);
+  return sec('s-guide', 'Data request', 'Financial guidance pull', sum, ctl, reqOld() + body + reqSavedList('g'));
 }
 async function reqRun(kind){
   const sym = REQ.sym, o = REQ[kind]; if (o.busy) return;
   if ((kind === 'q' ? o.which : o.years) === 'range' && !o.from && !o.to) { o.err = 'Pick a From date, a To date or both for the date range.'; o.res = null; return rerender(); }
   if (o.from && o.to && o.from > o.to) { o.err = 'The From date is after the To date.'; o.res = null; return rerender(); }
-  o.busy = true; o.err = null; rerender();
+  o.busy = true; o.err = null; o.view = null; o.review = null; rerender();
   const e = encodeURIComponent;
   try {
     o.res = await reqApi(kind === 'q' ? 'quotes?t=' + e(sym) + '&mode=' + [...o.modes].join(',') + '&sort=' + o.sort + '&from=' + (o.which === 'range' ? o.from : '') + '&to=' + (o.which === 'range' ? o.to : '') + '&part=' + o.part + '&n=' + o.n + '&which=' + e(o.which) + '&kw=' + e(o.kw)
       : 'guidance?t=' + e(sym) + '&metric=' + [...o.metrics].join(',') + '&years=' + (o.years === 'range' ? '5' : o.years) + '&from=' + (o.years === 'range' ? o.from : '') + '&to=' + (o.years === 'range' ? o.to : '') + '&kw=' + e(o.kw) + '&src=' + ['calls','press','reports'].filter(k => o[k]).join(','));
     if (kind === 'q' && !o.res.groups) o.res = {groups:[o.res], calls_scanned:o.res.calls_scanned, seconds:o.res.seconds, old:true};   // answer from an older master_local.py still running
   } catch (err) { o.res = null; o.err = String(err.message || err) === 'not running' || /Failed to fetch|NetworkError/i.test(String(err)) ? 'The request service is not answering. Start master_local.bat and try again.' : String(err.message || err); }
-  o.busy = false; if (REQ.sym === sym) rerender();
+  o.busy = false; if (REQ.sym === sym) { rerender(); if (o.res && o.res.saved) reqLoadPulls(sym); }
+}
+async function reqOpen(kind, id){
+  const o = REQ[kind], sym = REQ.sym; o.err = null; o.review = null;
+  if (LOCAL && REQ.api) { try { const j = await reqApi('pull?id=' + id); o.res = j.result; o.view = j.ts; } catch (err) { o.res = null; o.err = String(err.message || err); } }
+  else { const p = REQ.pub.find(x => String(x.id) === String(id)); if (p) { o.res = p.result; o.view = p.ts; } }
+  if (REQ.sym === sym) rerender();
+}
+async function reqPublish(kind, id, on, rows){
+  const o = REQ[kind];
+  if (kind === 'g' && on && !rows) {            // guidance is only published after you tick the statements
+    if (!(o.res && o.res.saved && o.res.saved.id === id)) await reqOpen('g', id);
+    if (o.res && o.res.saved && o.res.saved.id === id) { o.review = {id, sel: new Set()}; o.showT = false; }
+    return rerender();
+  }
+  try { const j = await reqApi('publish?id=' + id + '&on=' + (on ? 1 : 0) + (rows ? '&rows=' + rows.join(',') : '')); if (o.res && o.res.saved && o.res.saved.id === j.id) o.res.saved.picked = j.picked; o.review = null; const p = REQ.pulls.find(x => x.id === j.id); if (p) p.publish = j.publish; if (o.res && o.res.saved && o.res.saved.id === j.id) o.res.saved.publish = j.publish; }
+  catch (err) { REQ[kind].err = String(err.message || err); }
+  rerender();
 }
 function reqSet(path, v){ const p = path.split('.'); REQ[p[0]][p[1]] = v; }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-rq],[data-rqt],[data-rqgo],[data-rqm]'); if (!t) return;
+  const t = e.target.closest('[data-rq],[data-rqt],[data-rqgo],[data-rqm],[data-rqopen],[data-rqpub],[data-rqcs],[data-rqflag],[data-rqrevall],[data-rqrevgo]'); if (!t) return;
+  if (t.dataset.rqcs) { REQ.g.cs = t.dataset.rqcs; return rerender(); }
+  if (t.dataset.rqflag) { REQ.g[t.dataset.rqflag] = !REQ.g[t.dataset.rqflag]; return rerender(); }
+  if (t.dataset.rqrevall) { const v = REQ.g.review; if (v) { v.sel = new Set(t.dataset.rqrevall === '1' ? REQ.g.res.rows.map((_, i) => i) : []); } return rerender(); }
+  if (t.dataset.rqrevgo) { const v = REQ.g.review; if (!v) return; if (t.dataset.rqrevgo === '0') { REQ.g.review = null; return rerender(); } return reqPublish('g', v.id, true, [...v.sel].sort((a, b) => a - b)); }
+  if (t.dataset.rqopen) return reqOpen(t.dataset.kind, t.dataset.rqopen);
+  if (t.dataset.rqpub) return reqPublish(t.dataset.kind, +t.dataset.rqpub, t.getAttribute('aria-pressed') !== 'true');
   if (t.dataset.rqm) { const p = t.dataset.rqm.split('.'), set = REQ[p[0]][p[1]], v = t.dataset.v; if (set.has(v) && set.size > 1) set.delete(v); else set.add(v); return rerender(); }
   if (t.dataset.rqgo) return reqRun(t.dataset.rqgo);
   if (t.dataset.rqt) { const g = REQ.g, k = t.dataset.rqt; g[k] = !g[k]; if (!g.calls && !g.press && !g.reports) g[k] = true; return rerender(); }
@@ -910,6 +1072,7 @@ document.addEventListener('click', e => {
   rerender();
 });
 document.addEventListener('change', e => {
+  const k = e.target.closest('[data-rqpick]'); if (k && REQ.g.review) { const i = +k.dataset.rqpick; if (k.checked) REQ.g.review.sel.add(i); else REQ.g.review.sel.delete(i); return rerender(); }
   const s = e.target.closest('[data-rqs]'); if (s) { reqSet(s.dataset.rqs, s.value); return rerender(); }
   const d = e.target.closest('[data-rqd]'); if (d) { reqSet(d.dataset.rqd, d.value); if (d.dataset.rqd[0] === 'q') REQ.q.which = 'range'; else REQ.g.years = 'range'; rerender(); }
 });
