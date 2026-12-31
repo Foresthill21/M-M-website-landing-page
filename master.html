@@ -826,7 +826,7 @@ function finNotes(f){
   return out.length ? '<p class="dim" style="font-size:12px;margin:8px 0 0">' + out.join(' ') + '</p>' : '';
 }
 // ---- data requests (answered by master_local.py on this PC; the public site cannot read the local database)
-const REQV = 7;      // the version of master_local.py this page needs
+const REQV = 9;      // the version of master_local.py this page needs
 const REQ = {sym:null, api:null, src:null, pulls:[], pub:[],
   q:{modes:new Set(['bullish']), sort:'tone', part:'all', kw:'', which:'latest:4', from:'', to:'', n:'20', res:null, view:null, busy:false, err:null},
   g:{metrics:new Set(['revenue']), kw:'', calls:true, press:true, reports:false, years:'5', from:'', to:'', res:null, view:null, busy:false, err:null, cs:null, assumed:false, showT:false, review:null}};
@@ -887,7 +887,7 @@ function reqFmt(v, kind){
   if (kind === 'bps') return Math.round(v) + ' bps';
   if (kind === 'per_share') return (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2);
   const a = Math.abs(v), s = v < 0 ? '-' : '';
-  return s + (a >= 1e9 ? '$' + (+(a / 1e9).toFixed(2)) + 'B' : a >= 1e6 ? '$' + (+(a / 1e6).toFixed(1)) + 'M' : a >= 1e3 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a));
+  return s + (a >= 1e9 ? '$' + (+(a / 1e9).toFixed(3)) + 'B' : a >= 1e6 ? '$' + (+(a / 1e6).toFixed(1)) + 'M' : a >= 1e3 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a));
 }
 function reqRowFlags(x){
   const f = [];
@@ -918,6 +918,8 @@ function reqSeries(R, withAssumed){
       const m = pts.map(p => Math.abs(p.mid)).sort((a, b) => a - b)[Math.floor(pts.length / 2)];
       g.pts = pts.filter(p => { const ok = !m || (Math.abs(p.mid) / m <= 3 && Math.abs(p.mid) / m >= 1 / 3); if (!ok) g.out.push(p); return ok; });
     } else g.pts = pts;
+    const ref = reqRef(g);                          // the company's own reported figure: anything a third or three times its size is not this metric
+    if (ref) g.pts = g.pts.filter(p => { const ok = Math.abs(p.mid) / Math.abs(ref) <= 3 && Math.abs(p.mid) / Math.abs(ref) >= 1 / 3; if (!ok) g.out.push(p); return ok; });
     skip.outlier += g.out.length;
     g.dates = new Set(g.pts.map(p => p.date)).size;
     g.clash = g.pts.length - g.dates;
@@ -925,6 +927,14 @@ function reqSeries(R, withAssumed){
   }
   list.sort((a, b) => a.metric < b.metric ? -1 : a.metric > b.metric ? 1 : a.pk < b.pk ? -1 : 1);
   return {list, skip};
+}
+function reqRef(g){
+  const f = curS && curS.fil && curS.fil.fin, line = REQ_FIN[g.mk];
+  if (!f || !line || f.currency !== 'USD' || !/^FY-/.test(g.pk) || (line === 'eps') !== (g.kind === 'per_share') || (line !== 'eps' && g.kind !== 'usd')) return null;
+  const A = f.annual, row = A.rows[line]; if (!row) return null;
+  let best = null, y = +g.pk.slice(3);
+  A.ends.forEach((e, i) => { if (row[i] && (best === null || Math.abs(+e.slice(0, 4) - y) < Math.abs(+A.ends[best].slice(0, 4) - y))) best = i; });
+  return best === null ? null : row[best];
 }
 function reqReported(g){
   const f = curS && curS.fil && curS.fil.fin, line = REQ_FIN[g.mk];
@@ -935,9 +945,9 @@ function reqReported(g){
 function reqGuideChart(R){
   if (!R.rows || !R.rows.length) return '';
   const g0 = REQ.g, S = reqSeries(R, g0.assumed), k = S.skip, total = R.rows.length;
-  const left = [[k.nofig, 'give no figure'], [k.noperiod, 'do not name the period'], [k.assumed, 'only imply the year'], [k.single, 'are the only figure for their period'], [k.outlier, 'are far out of line with the rest']].filter(x => x[0]);
+  const left = [[k.nofig, 'give no figure'], [k.noperiod, 'do not name the period'], [k.assumed, 'do not say the year (switch on above to include them)'], [k.single, 'are the only figure for their period'], [k.outlier, 'are far out of line with the rest']].filter(x => x[0]);
   const why = left.length ? ' Left off the chart: ' + left.map(x => x[0] + ' that ' + x[1]).join(', ') + '.' : '';
-  const assumedChip = (k.assumed || g0.assumed) ? '<div class="chips"><span class="lab">Year</span><button class="chip" data-rqflag="assumed" aria-pressed="' + !!g0.assumed + '">Include statements that say "full year" without the year' + (k.assumed ? ' (' + k.assumed + ')' : '') + '</button></div>' : '';
+  const assumedChip = (k.assumed || g0.assumed) ? '<div class="chips"><span class="lab">Year</span><button class="chip" data-rqflag="assumed" aria-pressed="' + !!g0.assumed + '">Include statements that do not say the year' + (k.assumed ? ' (' + k.assumed + ')' : '') + '</button><span class="dim" style="font-size:12px">the year is then taken from the call they were made on</span></div>' : '';
   if (!S.list.length) return '<div class="rqchart"><div class="empty">Nothing here can be charted honestly: a chart needs at least two statements, on different dates, that name the same period and give a figure.' + why + ' The statements are listed below.</div>' + assumedChip + '</div>';
   const cur = S.list.find(x => x.key === g0.cs) || S.list.slice().sort((a, b) => b.dates - a.dates || (a.pk < b.pk ? 1 : -1))[0];
   const metrics = [...new Set(S.list.map(x => x.metric))];
@@ -966,8 +976,8 @@ function reqGuideChart(R){
   const head = esc(cur.metric) + ' guidance for ' + esc(cur.period);
   const sum = 'Midpoint went from ' + reqFmt(a, cur.kind) + ' on ' + dstr(P[0].date) + ' to ' + reqFmt(b, cur.kind) + ' on ' + dstr(P[P.length - 1].date) + (pc != null && cur.kind !== 'pct' && cur.kind !== 'bps' ? ' (' + (pc >= 0 ? '+' : '') + pc.toFixed(1) + '%)' : '') + ': ' + up + ' move' + (up === 1 ? '' : 's') + ' up, ' + down + ' down, across ' + P.length + ' figures.';
   const warn = (cur.clash ? '<p class="note rqwarn">' + cur.clash + ' date' + (cur.clash === 1 ? ' has' : 's have') + ' two different figures for this period (for example a call and a press release read differently). Both are plotted; check the statements.</p>' : '')
-    + (cur.out.length ? '<p class="note rqwarn">Not plotted because far out of line with the rest: ' + cur.out.map(p => reqFmt(p.mid, cur.kind) + ' on ' + dstr(p.date)).join(', ') + '. Usually the rule picked up the wrong number in the sentence.</p>' : '')
-    + (P.some(p => p.assumed) ? '<p class="note rqwarn">Some of these statements say "full year" without naming the year; the year was taken from the document date.</p>' : '');
+    + (cur.out.length ? '<p class="note rqwarn">Not plotted because far out of line with the rest: ' + cur.out.map(p => reqFmt(p.mid, cur.kind) + ' on ' + dstr(p.date)).join(', ') + '. Usually the number belongs to something else in the sentence (a segment, or a different measure).</p>' : '')
+    + (P.some(p => p.assumed) ? '<p class="note rqwarn">Some of these statements do not name the year. It was taken from the call they were made on: that call\'s fiscal year, or the following year for a fourth-quarter call. Check the statements before relying on those points.</p>' : '');
   const rv = R.review ? ' The site owner chose which statements to publish (' + R.review.published + ' of the ' + R.review.found + ' the search found' + (R.review.reviewed_at ? ', on ' + dstr(R.review.reviewed_at.slice(0, 10)) : '') + ').' : (LOCAL ? ' These statements have not been reviewed yet.' : '');
   return '<div class="rqchart"><h3>' + head + '</h3><p class="dim rqsum">' + esc(sum) + '</p>' + chips
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(head + '. ' + sum) + '">' + g + '</svg>' + warn
