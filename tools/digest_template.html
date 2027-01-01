@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+:root{
+  --ground:#EEF1F4; --surface:#FFFFFF; --sunk:#E4E9EE; --ink:#16202B; --ink-2:#3B4A5A; --muted:#5A6878;
+  --rule:#D3DAE2; --accent:#2B4C9B; --accent-soft:#E3E9F6;
+  --m5:#B42318; --m5-bg:#FDECEA; --m4:#9A4A06; --m4-bg:#FDF1E2; --m3:#3F5872; --m3-bg:#E7ECF2; --m2:#768596; --m2-bg:#EEF1F4; --m1:#8D99A6; --m1-bg:#F4F6F8;
+  --up:#1F7A4D; --down:#B42318;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D131A; --surface:#141C25; --sunk:#1A2430; --ink:#E3E9EF; --ink-2:#BFCAD6; --muted:#93A1B0;
+    --rule:#263342; --accent:#93ABF0; --accent-soft:#1C2740;
+    --m5:#F97066; --m5-bg:#3A1716; --m4:#F5A524; --m4-bg:#33230C; --m3:#A9BBD0; --m3-bg:#1E2A38; --m2:#7C8B9C; --m2-bg:#18212B; --m1:#6B7987; --m1-bg:#151D26;
+    --up:#4ACB8A; --down:#F97066;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D131A; --surface:#141C25; --sunk:#1A2430; --ink:#E3E9EF; --ink-2:#BFCAD6; --muted:#93A1B0;
+  --rule:#263342; --accent:#93ABF0; --accent-soft:#1C2740;
+  --m5:#F97066; --m5-bg:#3A1716; --m4:#F5A524; --m4-bg:#33230C; --m3:#A9BBD0; --m3-bg:#1E2A38; --m2:#7C8B9C; --m2-bg:#18212B; --m1:#6B7987; --m1-bg:#151D26;
+  --up:#4ACB8A; --down:#F97066;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding-inline:clamp(16px,4vw,40px);padding-block:0 64px}
+a{color:inherit}
+a:focus-visible,button:focus-visible,select:focus-visible,th:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1180px;margin:0 auto}
+.mono{font-family:var(--f-mono)}
+
+/* masthead */
+.mast{padding-block:36px 20px;display:grid;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.eyebrow b{color:var(--accent);font-weight:500}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance;max-width:22ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2)}
+.meta span{white-space:nowrap}
+.meta .mono{font-size:12.5px}
+
+/* tape */
+.tape{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));border:1px solid var(--rule);background:var(--surface);border-radius:6px;overflow:hidden;margin-block:8px 0}
+.tick{padding:10px 14px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 -1px -1px 0;display:grid;gap:2px}
+.tick dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tick dd{margin:0;font-family:var(--f-mono);font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tick .chg{font-size:12px;font-weight:400}
+.up{color:var(--up)} .down{color:var(--down)}
+.tape-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+
+/* filter bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ground);padding-block:10px;margin-block:18px 6px;border-bottom:1px solid var(--rule);display:grid;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.chip{flex:none;font-family:var(--f-body);font-size:13px;border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);padding:5px 11px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.chip .n{font-family:var(--f-mono);font-size:11px;opacity:.7}
+
+/* sections */
+section{padding-block:26px;border-bottom:1px solid var(--rule);scroll-margin-top:110px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h2{font-family:var(--f-display);font-weight:600;font-size:22px;letter-spacing:.005em;margin:0;text-wrap:balance}
+.count{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+
+/* top stories */
+.tops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.top{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.top h3{font-family:var(--f-display);font-weight:600;font-size:19px;line-height:1.2;margin:0;text-wrap:balance}
+.top p{margin:0;color:var(--ink-2);font-size:14.5px}
+
+/* sector rows */
+.sector{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:20px 36px}
+.sector .lede{display:grid;gap:8px;align-content:start}
+.sector .lede p{margin:0;font-size:14px;color:var(--ink-2)}
+.sector .lede h2{font-size:21px}
+.items{display:grid;gap:0}
+.item{padding-block:12px;border-top:1px solid var(--rule);display:grid;gap:5px}
+.item:first-child{border-top:0;padding-top:2px}
+.item h3{font-family:var(--f-body);font-weight:600;font-size:15.5px;line-height:1.3;margin:0}
+.item h3 a,.top h3 a,.tbl a,.ahead a{text-decoration:none;background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .2s}
+.item h3 a:hover,.top h3 a:hover,.tbl a:hover,.ahead a:hover{background-size:100% 1px}
+.item p{margin:0;font-size:14px;color:var(--ink-2);max-width:72ch}
+.row{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.row .src{color:var(--ink-2);font-weight:500}
+.row .t{font-family:var(--f-mono);font-size:11.5px}
+.also{font-size:12px;color:var(--muted)}
+.empty{font-size:14px;color:var(--muted);font-style:italic;padding-top:2px}
+
+/* badges */
+.b{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:3px;border:1px solid var(--rule);color:var(--ink-2);background:transparent;white-space:nowrap;line-height:1.6}
+.b.m5{color:var(--m5);background:var(--m5-bg);border-color:transparent}
+.b.m4{color:var(--m4);background:var(--m4-bg);border-color:transparent}
+.b.m3{color:var(--m3);background:var(--m3-bg);border-color:transparent}
+.b.m2{color:var(--m2);background:var(--m2-bg);border-color:transparent}
+.b.m1{color:var(--m1);background:var(--m1-bg);border-color:transparent}
+.b.flag{border-style:dashed}
+.b.upd{color:var(--accent);border-color:var(--accent)}
+.tk{font-family:var(--f-mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--accent-soft);padding:0 5px;border-radius:3px}
+
+/* company table */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+select{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:4px 8px}
+.tblwrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+.tbl{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+.tbl th,.tbl td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--sunk);cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0}
+.tbl th[aria-sort="ascending"]::after{content:" ↑"} .tbl th[aria-sort="descending"]::after{content:" ↓"}
+.tbl td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;color:var(--muted)}
+.tbl td.tkc{white-space:nowrap}
+
+/* look-ahead */
+.ahead{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ahead li{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 20px;padding-block:9px;border-top:1px solid var(--rule)}
+.ahead li:first-child{border-top:0}
+.ahead .when{font-family:var(--f-mono);font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ahead .what{font-size:14px}
+.ahead .what span{color:var(--muted);font-size:12.5px}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px;font-size:13.5px;color:var(--ink-2)}
+.notes h3{font-family:var(--f-display);font-weight:600;font-size:15px;margin:0 0 6px;color:var(--ink);letter-spacing:.01em}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.disclaim{font-size:12.5px;color:var(--muted);margin-top:22px}
+
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .tops,.notes{grid-template-columns:1fr}
+  .sector{grid-template-columns:1fr;gap:12px}
+  .ahead li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.runnote{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px dashed var(--rule);border-radius:6px;padding:8px 12px;max-width:80ch;margin:0}
+.runnote b{font-weight:600;color:var(--ink)}
+.minrow{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);min-width:0}
+.minrow label,.minrow select,.tylab{flex:none}
+.tylab{margin-left:6px}
+.types{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;min-width:0;flex:1}
+.chip.ty{font-size:12px;padding:3px 9px}
+.scope{display:flex;gap:0;flex:none;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
+.scope button{font:inherit;font-size:12px;border:0;background:transparent;color:var(--ink-2);padding:4px 10px;cursor:pointer;white-space:nowrap}
+.scope button+button{border-left:1px solid var(--rule)}
+.scope button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.scope button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* every toggle visible at once: chip rows wrap onto extra lines instead of scrolling sideways */
+.chips,.types{flex-wrap:wrap;overflow-x:visible;padding-bottom:0}
+.minrow{flex-wrap:wrap}
+.types{flex:1 1 320px}
+section{scroll-margin-top:calc(var(--bar-h,150px) + 10px)}
+@media (max-width:760px){.bar{position:static}section{scroll-margin-top:10px}.types{flex-basis:100%}}
+.ulogwrap{display:grid;gap:4px;max-width:80ch}
+.ulogh{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.ulog{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px;color:var(--ink-2)}
+.ulog li{display:grid;grid-template-columns:minmax(0,5.5rem) minmax(0,1fr);gap:2px 12px}
+.ulog .ud{font-family:var(--f-mono);font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ulog .uw{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.dist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);background:var(--surface);border-radius:6px;overflow:hidden;max-width:560px}
+.dist div{padding:8px 12px;border-right:1px solid var(--rule);display:grid;gap:2px}
+.dist div:last-child{border-right:0}
+.dist dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dist dd{margin:0;font-family:var(--f-mono);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+</style>
+</head><body>
+<div class="wrap">
+  <header class="mast">
+    <div class="eyebrow"><b>{{NAME}}</b><span>{{SUB}}</span></div>
+    <h1>{{H1}}</h1>
+    <div class="meta">
+      {{META}}
+      <span id="counts" class="mono" style="white-space:normal"></span>
+    </div>
+    <p class="runnote">Weekly news digest, sorted into company-specific news and sector pass-through. Sector pass-through items are about peers, customers, prices or policy rather than a company's own news. Use the Added filter to see just the latest update.</p>
+    <div class="ulogwrap"><h2 class="ulogh">Update log</h2><ol class="ulog" id="ulog"></ol></div>
+    <dl class="dist" id="dist" aria-label="Items by impact"></dl>
+  </header>
+
+  <nav class="bar" aria-label="Filters">
+    <div class="chips" id="chips"></div>
+    <div class="minrow"><label for="addSel" style="margin-left:0">Added</label><select id="addSel"></select><label for="minImp">Impact</label><select id="minImp"><optgroup label="Range"><option value="1">All (1–5)</option><option value="2">2 and up</option><option value="3">3 and up</option><option value="4">4 and up</option></optgroup><optgroup label="Single level"><option value="=5">5 only</option><option value="=4">4 only</option><option value="=3">3 only</option><option value="=2">2 only</option><option value="=1">1 only</option></optgroup></select><span class="tylab">Type</span><div class="types" id="types" role="group" aria-label="Filter by news type"></div></div>
+  </nav>
+
+  <main id="main"></main>
+
+  <section id="ahead" data-sec="ahead">
+    <div class="sec-head"><h2>Look-Ahead · next 7 days</h2><span class="count">Dates as stated in sources</span></div>
+    <ul class="ahead" id="aheadList"></ul>
+  </section>
+</div>
+<script>
+"use strict";
+/* ===== DATA ===== */
+{{DATA}}
+/* ===== END DATA ===== */
+const SECTORS=["Company-specific news","Sector pass-through"];
+const secOf=i=>i.g==="s"?SECTORS[1]:SECTORS[0];
+const addOf=i=>i.add||UPDATES[0][0];
+const LATEST=UPDATES[UPDATES.length-1][0];
+let addF="";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z]+/g,"-");
+const TY={pr:"Press release / filing",op:"Analysis"};
+function badges(i,withGroup){
+  let b=`<span class="b m${i.m}" title="Impact ${i.m} of 5">Impact ${i.m}</span><span class="b">${esc(i.c)}</span>`;
+  if(withGroup) b+=`<span class="b${i.g==="s"?" flag":""}">${i.g==="s"?"Sector pass-through":"Company news"}</span>`;
+  if(TY[i.ty]) b+=`<span class="b flag">${TY[i.ty]}</span>`;
+  if(i.r) b+=`<span class="b flag">Report</span>`;
+  if(i.pw) b+=`<span class="b flag">Paywall</span>`;
+  if(i.up) b+=`<span class="b flag upd">Update</span>`;
+  if(UPDATES.length>1&&addOf(i)===LATEST) b+=`<span class="b upd">New · ${esc(LATEST)}</span>`;
+  return b;
+}
+const safeU=u=>/^https?:\/\//i.test(u)?u:"#";
+const link=i=>`<a href="${esc(safeU(i.u))}" target="_blank" rel="noopener">${esc(i.h)}</a>`;
+function meta(i,withGroup){return `<div class="row">${badges(i,withGroup)}<span class="src">${esc(i.src)}</span><span class="t">${esc(i.t)}</span></div>`;}
+const byImp=(a,b)=>b.m-a.m;
+
+let minImp=1, impExact=false, chipKey="all";
+const impOk=m=>impExact?m===minImp:m>=minImp;
+const CAT={"M&A":"M&A","price-move":"Price move","security-incident":"Security incident","exec":"Executive"};
+const catName=c=>CAT[c]||c.charAt(0).toUpperCase()+c.slice(1);
+const types=new Set();
+const pass=i=>impOk(i.m)&&(!types.size||types.has(i.c))&&(!addF||addOf(i)===addF);
+const addSel=document.getElementById("addSel");
+addSel.innerHTML=`<option value="">All updates</option>`+UPDATES.slice().reverse().map(([d],k)=>`<option value="${esc(d)}">${k===0&&UPDATES.length>1?"Latest · ":""}${esc(d)} (${I.filter(i=>addOf(i)===d).length})</option>`).join("");
+addSel.addEventListener("change",e=>{addF=e.target.value;render();});
+document.getElementById("ulog").innerHTML=UPDATES.slice().reverse().map(([d,w,s])=>`<li><span class="ud">${esc(d)}</span><span>${esc(s)} <span class="uw">${esc(w)}</span></span></li>`).join("");
+const typeBox=document.getElementById("types");
+typeBox.innerHTML=`<button class="chip ty" type="button" data-c="" aria-pressed="true">All types</button>`+[...new Set(I.map(i=>i.c))].map(c=>[c,I.filter(i=>i.c===c).length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([c,n])=>`<button class="chip ty" type="button" data-c="${esc(c)}" aria-pressed="false">${esc(catName(c))}<span class="n">${n}</span></button>`).join("");
+typeBox.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  const c=b.dataset.c;
+  if(!c) types.clear(); else if(types.has(c)) types.delete(c); else types.add(c);
+  typeBox.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c?types.has(x.dataset.c):!types.size));
+  render();
+});
+
+function render(){
+  const V=I.filter(pass);
+  const tops=V.filter(i=>i.top).sort(byImp);
+  let html=`<section id="top" data-sec="top"><div class="sec-head"><h2>Top Stories</h2><span class="count">${tops.length} stor${tops.length===1?"y":"ies"}</span></div><div class="tops">`+
+   tops.map(i=>`<article class="top">${meta(i,true)}<h3>${link(i)}</h3><p>${esc(i.sum)}</p></article>`).join("")+`</div></section>`;
+  SECTORS.forEach(s=>{
+    const its=V.filter(i=>secOf(i)===s).sort(byImp);
+    const all=I.filter(i=>secOf(i)===s).length;
+    html+=`<section id="${slug(s)}" data-sec="${slug(s)}"><div class="sector"><div class="lede"><h2>${esc(s)}</h2><span class="count">${its.length}${its.length!==all?" of "+all:""} item${all===1?"":"s"}</span></div><div class="items">`+
+    (its.length?its.map(i=>`<article class="item"><h3>${link(i)}</h3><p>${esc(i.sum)}</p>${meta(i,false)}${i.also?`<div class="also">Also: ${esc(i.also)}</div>`:""}</article>`).join(""):`<p class="empty">${all?"No items match the current filters.":"No material news in window."}</p>`)+
+    `</div></div></section>`;
+  });
+  document.getElementById("main").innerHTML=html;
+  applyChip();
+  const cnt={all:V.length,top:V.filter(i=>i.top).length};
+  SECTORS.forEach(s=>cnt[slug(s)]=V.filter(i=>secOf(i)===s).length);
+  document.querySelectorAll("#chips .chip").forEach(c=>{const n=c.querySelector(".n");if(n&&c.dataset.k in cnt)n.textContent=cnt[c.dataset.k];});
+}
+
+document.getElementById("dist").innerHTML=[5,4,3,2,1].map(n=>`<div><dt>Impact ${n}</dt><dd>${I.filter(i=>i.m===n).length}</dd></div>`).join("");
+document.getElementById("counts").textContent=`${I.length} items · ${I.filter(i=>i.g!=="s").length} company · ${I.filter(i=>i.g==="s").length} sector · ${I.filter(i=>i.top).length} top stories`;
+
+const chips=[["all","All",I.length],["top","Top",I.filter(i=>i.top).length]].concat(SECTORS.map(s=>[slug(s),s,I.filter(i=>secOf(i)===s).length]),[["ahead","Look-ahead",null]]);
+const chipBox=document.getElementById("chips");
+chipBox.innerHTML=chips.map(([k,l,n])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k==="all"}">${esc(l)}${n!=null?`<span class="n">${n}</span>`:""}</button>`).join("");
+function applyChip(){document.querySelectorAll("section[data-sec]").forEach(sec=>{sec.hidden=chipKey!=="all"&&sec.dataset.sec!==chipKey;});}
+chipBox.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  chipKey=b.dataset.k;
+  chipBox.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
+  applyChip();
+  if(chipKey!=="all") document.getElementById(chipKey)?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+});
+document.getElementById("minImp").addEventListener("change",e=>{const v=e.target.value;impExact=v[0]==="=";minImp=+v.replace("=","");render();});
+
+document.getElementById("aheadList").innerHTML=AHEAD.map(([w,what,src,u])=>`<li><span class="when">${esc(w)}</span><span class="what"><a href="${esc(safeU(u))}" target="_blank" rel="noopener">${esc(what)}</a> <span>· ${esc(src)}</span></span></li>`).join("");
+(()=>{const bar=document.querySelector(".bar");if(!bar)return;const set=()=>document.documentElement.style.setProperty("--bar-h",bar.offsetHeight+"px");set();addEventListener("resize",set);if(window.ResizeObserver)new ResizeObserver(set).observe(bar);})();
+render();
+</script>
+</body></html>
