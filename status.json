@@ -1,0 +1,29 @@
+{
+ "bundles": {
+  "dashboard_data": 200,
+  "sixmo_dashboard_data": 100
+ },
+ "combined": {
+  "trades": 8021,
+  "updated": "2027-01-01T18:53:02-05:00"
+ },
+ "criteria": {
+  "price_files": 3009,
+  "updated": "2027-01-01T23:53:02Z"
+ },
+ "master": {
+  "files": 303,
+  "updated": "2027-01-01T21:16:29-05:00"
+ },
+ "perfect": {
+  "updated": "2027-01-01T23:53:02Z"
+ },
+ "research": {
+  "updated": "2027-01-02T00:35:18Z"
+ },
+ "sixmo": {
+  "price_files": 1313,
+  "updated": "2027-01-01T22:04:31Z"
+ },
+ "updated": "2027-01-01T23:53:02Z"
+}
